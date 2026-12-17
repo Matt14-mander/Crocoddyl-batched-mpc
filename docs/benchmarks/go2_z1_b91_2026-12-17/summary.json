@@ -1,0 +1,1652 @@
+{
+  "inside": {
+    "fixed": {
+      "n": 36,
+      "ok": 28,
+      "requests": 576,
+      "accepted": 528,
+      "converged": 526,
+      "iterations": 2073,
+      "solver_ms": 86.41866415104177,
+      "fallback_s": 1.211111111111111,
+      "warnings": 13,
+      "negative": 7,
+      "shared": 28,
+      "worst": {
+        "RR": 24,
+        "RL": 12
+      },
+      "tcp_mm": 1.089053980389761,
+      "rmse_mm": 0.5499849070553868,
+      "margin_N": 7.204479895768959,
+      "FL": 42.951978418776996,
+      "FR": 42.93567277019177,
+      "RL": 7.989723449472459,
+      "RR": 7.963772285031878,
+      "below3": 5,
+      "minimum": 1.983468753930902,
+      "ok_at3": 23,
+      "max_J3_ratio": 0.9546934081997537,
+      "min_J3_headroom": 1.3591977540073898,
+      "force_breaches": 7,
+      "early_returns": 8,
+      "J3_headroom": 9.623916492608606,
+      "comparisons": {
+        "xyz": {
+          "gains": [],
+          "losses": [
+            "d268_m3.1_y0"
+          ],
+          "gains_at3": 0,
+          "paired": 28,
+          "delta": {
+            "J3_headroom": -0.014241627624732165,
+            "margin_N": 2.5998225708207987,
+            "tcp_mm": 0.10165026718681675,
+            "rmse_mm": 0.09573873362143046
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y0",
+            "d268_m3.1_y45"
+          ],
+          "gains_at3": 0,
+          "paired": 28,
+          "delta": {
+            "J3_headroom": -0.027566516081907633,
+            "margin_N": 1.2596098117931163,
+            "tcp_mm": -0.007787793268261519,
+            "rmse_mm": 0.030142969750794397
+          }
+        }
+      }
+    },
+    "xyz": {
+      "n": 36,
+      "ok": 29,
+      "requests": 576,
+      "accepted": 551,
+      "converged": 544,
+      "iterations": 2055,
+      "solver_ms": 82.65575355902678,
+      "fallback_s": 1.105,
+      "warnings": 9,
+      "negative": 6,
+      "shared": 28,
+      "worst": {
+        "RR": 24,
+        "RL": 12
+      },
+      "tcp_mm": 0.9874037132029443,
+      "rmse_mm": 0.4542461734339564,
+      "margin_N": 4.6046573249481595,
+      "FL": 43.610540449156325,
+      "FR": 43.588566924853815,
+      "RL": 4.688420204084505,
+      "RR": 4.669017064577327,
+      "below3": 1,
+      "minimum": 2.0212050904518346,
+      "ok_at3": 27,
+      "max_J3_ratio": 0.9500600121483358,
+      "min_J3_headroom": 1.498199635549927,
+      "force_breaches": 6,
+      "early_returns": 7,
+      "J3_headroom": 9.638158120233339,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d268_m3.1_y0"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 28,
+          "delta": {
+            "J3_headroom": 0.014241627624732165,
+            "margin_N": -2.5998225708207987,
+            "tcp_mm": -0.10165026718681675,
+            "rmse_mm": -0.09573873362143046
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y45"
+          ],
+          "gains_at3": 0,
+          "paired": 29,
+          "delta": {
+            "J3_headroom": -0.013289106644775362,
+            "margin_N": -1.34056151049304,
+            "tcp_mm": -0.10932504305507391,
+            "rmse_mm": -0.06600891627088737
+          }
+        }
+      }
+    },
+    "pitch": {
+      "n": 36,
+      "ok": 33,
+      "requests": 576,
+      "accepted": 561,
+      "converged": 560,
+      "iterations": 2029,
+      "solver_ms": 79.30117484895857,
+      "fallback_s": 1.0638888888888889,
+      "warnings": 8,
+      "negative": 3,
+      "shared": 28,
+      "worst": {
+        "RR": 24,
+        "RL": 12
+      },
+      "tcp_mm": 1.0968417736580225,
+      "rmse_mm": 0.5198419373045925,
+      "margin_N": 5.944870083975842,
+      "FL": 43.714531973529574,
+      "FR": 43.69291291861464,
+      "RL": 6.1960469931767435,
+      "RR": 6.176730581998057,
+      "below3": 0,
+      "minimum": 3.329860634522179,
+      "ok_at3": 28,
+      "max_J3_ratio": 0.9442454633203925,
+      "min_J3_headroom": 1.6726361003882246,
+      "force_breaches": 3,
+      "early_returns": 3,
+      "J3_headroom": 9.651483008690514,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y0",
+            "d268_m3.1_y45"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 28,
+          "delta": {
+            "J3_headroom": 0.027566516081907633,
+            "margin_N": -1.2596098117931163,
+            "tcp_mm": 0.007787793268261519,
+            "rmse_mm": -0.030142969750794397
+          }
+        },
+        "xyz": {
+          "gains": [
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y45"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 29,
+          "delta": {
+            "J3_headroom": 0.013289106644775362,
+            "margin_N": 1.34056151049304,
+            "tcp_mm": 0.10932504305507391,
+            "rmse_mm": 0.06600891627088737
+          }
+        }
+      }
+    },
+    "both": {
+      "n": 36,
+      "ok": 33,
+      "requests": 576,
+      "accepted": 563,
+      "converged": 562,
+      "iterations": 2041,
+      "solver_ms": 79.81689282291784,
+      "fallback_s": 1.0672222222222223,
+      "warnings": 8,
+      "negative": 3,
+      "shared": 28,
+      "worst": {
+        "RR": 24,
+        "RL": 12
+      },
+      "tcp_mm": 1.0996844483574464,
+      "rmse_mm": 0.5258076729622281,
+      "margin_N": 5.805634515751912,
+      "FL": 43.66384520363386,
+      "FR": 43.6422446830349,
+      "RL": 6.111477522601142,
+      "RR": 6.091666994029658,
+      "below3": 0,
+      "minimum": 3.329860634522179,
+      "ok_at3": 28,
+      "max_J3_ratio": 0.9447924440264939,
+      "min_J3_headroom": 1.656226679205183,
+      "force_breaches": 3,
+      "early_returns": 3,
+      "J3_headroom": 9.626038444083088,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y0",
+            "d268_m3.1_y45"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 28,
+          "delta": {
+            "J3_headroom": 0.0021219514744814333,
+            "margin_N": -1.3988453800170464,
+            "tcp_mm": 0.010630467967685329,
+            "rmse_mm": -0.024177234093158733
+          }
+        },
+        "xyz": {
+          "gains": [
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y45"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 29,
+          "delta": {
+            "J3_headroom": -0.011278059183084417,
+            "margin_N": 1.2061271687595903,
+            "tcp_mm": 0.11206969448900035,
+            "rmse_mm": 0.07176893690584595
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 33,
+          "delta": {
+            "J3_headroom": -0.027838525135314953,
+            "margin_N": -0.09281133542005786,
+            "tcp_mm": 0.002810942619417201,
+            "rmse_mm": 0.005954781035516637
+          }
+        }
+      }
+    }
+  },
+  "reach": {
+    "fixed": {
+      "n": 8,
+      "ok": 1,
+      "requests": 128,
+      "accepted": 87,
+      "converged": 79,
+      "iterations": 513,
+      "solver_ms": 118.38283590625086,
+      "fallback_s": 1.5975,
+      "warnings": 8,
+      "negative": 7,
+      "shared": 1,
+      "worst": {
+        "RL": 4,
+        "RR": 4
+      },
+      "tcp_mm": 1.1503805987278313,
+      "rmse_mm": 0.5942250337225105,
+      "margin_N": 1.486966439599458,
+      "FL": 44.294145816176425,
+      "FR": 43.299713737316836,
+      "RL": 2.9198074793219906,
+      "RR": 1.486966439599458,
+      "below3": 1,
+      "minimum": 1.486966439599458,
+      "ok_at3": 0,
+      "max_J3_ratio": 0.8970890664769885,
+      "min_J3_headroom": 3.0873280056903454,
+      "force_breaches": 7,
+      "early_returns": 7,
+      "J3_headroom": 9.139978350987256,
+      "comparisons": {
+        "xyz": {
+          "gains": [],
+          "losses": [
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "gains_at3": 0,
+          "paired": 1,
+          "delta": {
+            "J3_headroom": -0.023654841448141894,
+            "margin_N": -0.7780121954918862,
+            "tcp_mm": 0.012452673794087099,
+            "rmse_mm": 0.043530582603619083
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "gains_at3": 0,
+          "paired": 1,
+          "delta": {
+            "J3_headroom": -0.03504850734509546,
+            "margin_N": -2.0302091216388494,
+            "tcp_mm": -0.09345558627862616,
+            "rmse_mm": -0.03698311025687728
+          }
+        }
+      }
+    },
+    "xyz": {
+      "n": 8,
+      "ok": 4,
+      "requests": 128,
+      "accepted": 100,
+      "converged": 96,
+      "iterations": 492,
+      "solver_ms": 104.24843478124667,
+      "fallback_s": 1.545,
+      "warnings": 8,
+      "negative": 4,
+      "shared": 1,
+      "worst": {
+        "RL": 4,
+        "RR": 4
+      },
+      "tcp_mm": 1.1379279249337442,
+      "rmse_mm": 0.5506944511188914,
+      "margin_N": 2.264978635091344,
+      "FL": 44.7590288680214,
+      "FR": 43.8405555106122,
+      "RL": 2.316787447383396,
+      "RR": 2.264978635091344,
+      "below3": 1,
+      "minimum": 2.264978635091344,
+      "ok_at3": 0,
+      "max_J3_ratio": 0.8926589832230943,
+      "min_J3_headroom": 3.220230503307171,
+      "force_breaches": 4,
+      "early_returns": 4,
+      "J3_headroom": 9.163633192435398,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 1,
+          "delta": {
+            "J3_headroom": 0.023654841448141894,
+            "margin_N": 0.7780121954918862,
+            "tcp_mm": -0.012452673794087099,
+            "rmse_mm": -0.043530582603619083
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 4,
+          "delta": {
+            "J3_headroom": -0.012012565708421796,
+            "margin_N": -1.1978331087791863,
+            "tcp_mm": -0.10610978639819496,
+            "rmse_mm": -0.08024060446754572
+          }
+        }
+      }
+    },
+    "pitch": {
+      "n": 8,
+      "ok": 4,
+      "requests": 128,
+      "accepted": 104,
+      "converged": 104,
+      "iterations": 494,
+      "solver_ms": 102.10419512499902,
+      "fallback_s": 1.53,
+      "warnings": 4,
+      "negative": 4,
+      "shared": 1,
+      "worst": {
+        "RL": 4,
+        "RR": 4
+      },
+      "tcp_mm": 1.2438361850064574,
+      "rmse_mm": 0.6312081439793877,
+      "margin_N": 3.5171755612383073,
+      "FL": 44.884719148161764,
+      "FR": 44.12349952057959,
+      "RL": 3.9007335785026918,
+      "RR": 3.5171755612383073,
+      "below3": 0,
+      "minimum": 3.5171755612383073,
+      "ok_at3": 4,
+      "max_J3_ratio": 0.8869729031018266,
+      "min_J3_headroom": 3.3908129069452,
+      "force_breaches": 4,
+      "early_returns": 4,
+      "J3_headroom": 9.175026858332352,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "losses": [],
+          "gains_at3": 3,
+          "paired": 1,
+          "delta": {
+            "J3_headroom": 0.03504850734509546,
+            "margin_N": 2.0302091216388494,
+            "tcp_mm": 0.09345558627862616,
+            "rmse_mm": 0.03698311025687728
+          }
+        },
+        "xyz": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 4,
+          "delta": {
+            "J3_headroom": 0.012012565708421796,
+            "margin_N": 1.1978331087791863,
+            "tcp_mm": 0.10610978639819496,
+            "rmse_mm": 0.08024060446754572
+          }
+        }
+      }
+    },
+    "both": {
+      "n": 8,
+      "ok": 4,
+      "requests": 128,
+      "accepted": 106,
+      "converged": 104,
+      "iterations": 500,
+      "solver_ms": 101.50377010937551,
+      "fallback_s": 1.545,
+      "warnings": 6,
+      "negative": 4,
+      "shared": 1,
+      "worst": {
+        "RR": 4,
+        "RL": 4
+      },
+      "tcp_mm": 1.2446369017124104,
+      "rmse_mm": 0.6370670567886321,
+      "margin_N": 2.9299515675886276,
+      "FL": 44.671691503624245,
+      "FR": 44.08117649370463,
+      "RL": 2.9299515675886276,
+      "RR": 4.320772478639322,
+      "below3": 1,
+      "minimum": 2.9299515675886276,
+      "ok_at3": 2,
+      "max_J3_ratio": 0.8881912357317856,
+      "min_J3_headroom": 3.354262928046431,
+      "force_breaches": 4,
+      "early_returns": 4,
+      "J3_headroom": 9.160668857791073,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "losses": [],
+          "gains_at3": 2,
+          "paired": 1,
+          "delta": {
+            "J3_headroom": 0.02069050680381679,
+            "margin_N": 1.4429851279891697,
+            "tcp_mm": 0.0942563029845791,
+            "rmse_mm": 0.042842023066121615
+          }
+        },
+        "xyz": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 4,
+          "delta": {
+            "J3_headroom": -0.015075484905099579,
+            "margin_N": 0.7903609988138469,
+            "tcp_mm": 0.1085183784991241,
+            "rmse_mm": 0.08599312339720622
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 4,
+          "delta": {
+            "J3_headroom": -0.027088050613521375,
+            "margin_N": -0.40747210996533934,
+            "tcp_mm": 0.002408592100929141,
+            "rmse_mm": 0.0057525189296604995
+          }
+        }
+      }
+    }
+  },
+  "mass": {
+    "fixed": {
+      "n": 8,
+      "ok": 0,
+      "requests": 128,
+      "accepted": 78,
+      "converged": 71,
+      "iterations": 546,
+      "solver_ms": 124.90521864843717,
+      "fallback_s": 1.84,
+      "warnings": 8,
+      "negative": 8,
+      "shared": 0,
+      "worst": {
+        "RL": 4,
+        "RR": 4
+      },
+      "ok_at3": 0,
+      "max_J3_ratio": 0.9999999999999974,
+      "min_J3_headroom": 7.815970093361102e-14,
+      "force_breaches": 8,
+      "early_returns": 8,
+      "comparisons": {
+        "xyz": {
+          "gains": [],
+          "losses": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45"
+          ],
+          "gains_at3": 0,
+          "paired": 0,
+          "delta": {}
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45"
+          ],
+          "gains_at3": 0,
+          "paired": 0,
+          "delta": {}
+        }
+      }
+    },
+    "xyz": {
+      "n": 8,
+      "ok": 4,
+      "requests": 128,
+      "accepted": 96,
+      "converged": 94,
+      "iterations": 534,
+      "solver_ms": 111.29137822655943,
+      "fallback_s": 1.53,
+      "warnings": 8,
+      "negative": 4,
+      "shared": 0,
+      "worst": {
+        "RL": 4,
+        "RR": 4
+      },
+      "ok_at3": 0,
+      "max_J3_ratio": 0.9999999999999735,
+      "min_J3_headroom": 7.958078640513122e-13,
+      "force_breaches": 4,
+      "early_returns": 4,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 0,
+          "delta": {}
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 4,
+          "delta": {
+            "J3_headroom": -0.017407876354159413,
+            "margin_N": -0.8168359829865697,
+            "tcp_mm": -0.10794185997346922,
+            "rmse_mm": -0.07190019920036692
+          }
+        }
+      }
+    },
+    "pitch": {
+      "n": 8,
+      "ok": 4,
+      "requests": 128,
+      "accepted": 96,
+      "converged": 96,
+      "iterations": 530,
+      "solver_ms": 108.34560332812603,
+      "fallback_s": 1.53,
+      "warnings": 6,
+      "negative": 4,
+      "shared": 0,
+      "worst": {
+        "RL": 4,
+        "RR": 4
+      },
+      "ok_at3": 2,
+      "max_J3_ratio": 0.9999287454428978,
+      "min_J3_headroom": 0.0021376367130656604,
+      "force_breaches": 4,
+      "early_returns": 4,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45"
+          ],
+          "losses": [],
+          "gains_at3": 2,
+          "paired": 0,
+          "delta": {}
+        },
+        "xyz": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 4,
+          "delta": {
+            "J3_headroom": 0.017407876354159413,
+            "margin_N": 0.8168359829865697,
+            "tcp_mm": 0.10794185997346922,
+            "rmse_mm": 0.07190019920036692
+          }
+        }
+      }
+    },
+    "both": {
+      "n": 8,
+      "ok": 4,
+      "requests": 128,
+      "accepted": 96,
+      "converged": 96,
+      "iterations": 532,
+      "solver_ms": 104.86911292968949,
+      "fallback_s": 1.53,
+      "warnings": 4,
+      "negative": 4,
+      "shared": 0,
+      "worst": {
+        "RR": 4,
+        "RL": 4
+      },
+      "ok_at3": 4,
+      "max_J3_ratio": 0.9999999999999335,
+      "min_J3_headroom": 1.9966250874858815e-12,
+      "force_breaches": 4,
+      "early_returns": 4,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45"
+          ],
+          "losses": [],
+          "gains_at3": 4,
+          "paired": 0,
+          "delta": {}
+        },
+        "xyz": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 4,
+          "delta": {
+            "J3_headroom": -0.022699015988603577,
+            "margin_N": 1.0309377411962464,
+            "tcp_mm": 0.10910668540934115,
+            "rmse_mm": 0.08041983051718538
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 4,
+          "delta": {
+            "J3_headroom": -0.04010689234276299,
+            "margin_N": 0.2141017582096767,
+            "tcp_mm": 0.00116482543587193,
+            "rmse_mm": 0.00851963131681846
+          }
+        }
+      }
+    }
+  },
+  "offset": {
+    "fixed": {
+      "n": 8,
+      "ok": 6,
+      "requests": 128,
+      "accepted": 112,
+      "converged": 112,
+      "iterations": 470,
+      "solver_ms": 78.04170063281202,
+      "fallback_s": 1.2650000000000001,
+      "warnings": 4,
+      "negative": 2,
+      "shared": 6,
+      "worst": {
+        "RL": 4,
+        "RR": 4
+      },
+      "tcp_mm": 1.1815292659569787,
+      "rmse_mm": 0.5818776540769381,
+      "margin_N": 4.46752044993252,
+      "FL": 43.822133985485635,
+      "FR": 43.80619087903304,
+      "RL": 6.561419093755918,
+      "RR": 6.535529813012216,
+      "below3": 2,
+      "minimum": 2.7071109820619377,
+      "ok_at3": 4,
+      "max_J3_ratio": 0.8967835186590208,
+      "min_J3_headroom": 3.0964944402293746,
+      "force_breaches": 2,
+      "early_returns": 2,
+      "J3_headroom": 8.319974095436995,
+      "comparisons": {
+        "xyz": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 6,
+          "delta": {
+            "J3_headroom": 0.018885588759443905,
+            "margin_N": -0.7307374265961971,
+            "tcp_mm": 0.03363342961861463,
+            "rmse_mm": 0.053414330484294524
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70"
+          ],
+          "gains_at3": 0,
+          "paired": 6,
+          "delta": {
+            "J3_headroom": 0.0008966159550893119,
+            "margin_N": -1.6641921443153804,
+            "tcp_mm": -0.07660261568026472,
+            "rmse_mm": -0.016998908109147743
+          }
+        }
+      }
+    },
+    "xyz": {
+      "n": 8,
+      "ok": 6,
+      "requests": 128,
+      "accepted": 122,
+      "converged": 116,
+      "iterations": 466,
+      "solver_ms": 73.80080917968534,
+      "fallback_s": 1.045,
+      "warnings": 2,
+      "negative": 2,
+      "shared": 6,
+      "worst": {
+        "RL": 4,
+        "RR": 4
+      },
+      "tcp_mm": 1.1478958363383642,
+      "rmse_mm": 0.5284633235926436,
+      "margin_N": 5.198257876528717,
+      "FL": 44.29846111191247,
+      "FR": 44.277926426982106,
+      "RL": 5.4610071689534525,
+      "RR": 5.434903112683775,
+      "below3": 0,
+      "minimum": 4.424721623779819,
+      "ok_at3": 6,
+      "max_J3_ratio": 0.7906800440782727,
+      "min_J3_headroom": 6.279598677651819,
+      "force_breaches": 2,
+      "early_returns": 2,
+      "J3_headroom": 8.301088506677551,
+      "comparisons": {
+        "fixed": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 6,
+          "delta": {
+            "J3_headroom": -0.018885588759443905,
+            "margin_N": 0.7307374265961971,
+            "tcp_mm": -0.03363342961861463,
+            "rmse_mm": -0.053414330484294524
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70"
+          ],
+          "gains_at3": 0,
+          "paired": 6,
+          "delta": {
+            "J3_headroom": -0.017988972804354592,
+            "margin_N": -0.9334547177191833,
+            "tcp_mm": -0.11023604529887936,
+            "rmse_mm": -0.07041323859344227
+          }
+        }
+      }
+    },
+    "pitch": {
+      "n": 8,
+      "ok": 8,
+      "requests": 128,
+      "accepted": 128,
+      "converged": 128,
+      "iterations": 448,
+      "solver_ms": 70.06539959374791,
+      "fallback_s": 1.0,
+      "warnings": 2,
+      "negative": 0,
+      "shared": 6,
+      "worst": {
+        "RL": 4,
+        "RR": 4
+      },
+      "tcp_mm": 1.2581318816372435,
+      "rmse_mm": 0.5988765621860859,
+      "margin_N": 6.1317125942479,
+      "FL": 44.342553007140154,
+      "FR": 44.322479991852205,
+      "RL": 6.8701964727699645,
+      "RR": 6.8454439321343665,
+      "below3": 0,
+      "minimum": 5.356415579178394,
+      "ok_at3": 6,
+      "max_J3_ratio": 0.7769842500418583,
+      "min_J3_headroom": 6.690472498744249,
+      "force_breaches": 0,
+      "early_returns": 0,
+      "J3_headroom": 8.319077479481905,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 6,
+          "delta": {
+            "J3_headroom": -0.0008966159550893119,
+            "margin_N": 1.6641921443153804,
+            "tcp_mm": 0.07660261568026472,
+            "rmse_mm": 0.016998908109147743
+          }
+        },
+        "xyz": {
+          "gains": [
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 6,
+          "delta": {
+            "J3_headroom": 0.017988972804354592,
+            "margin_N": 0.9334547177191833,
+            "tcp_mm": 0.11023604529887936,
+            "rmse_mm": 0.07041323859344227
+          }
+        }
+      }
+    },
+    "both": {
+      "n": 8,
+      "ok": 8,
+      "requests": 128,
+      "accepted": 128,
+      "converged": 128,
+      "iterations": 456,
+      "solver_ms": 68.55482071875096,
+      "fallback_s": 1.0,
+      "warnings": 2,
+      "negative": 0,
+      "shared": 6,
+      "worst": {
+        "RR": 4,
+        "RL": 4
+      },
+      "tcp_mm": 1.2672548455076118,
+      "rmse_mm": 0.6082090578157101,
+      "margin_N": 6.511520301346316,
+      "FL": 44.22082223676891,
+      "FR": 44.20082499511125,
+      "RL": 6.6950356246863505,
+      "RR": 6.670352586918556,
+      "below3": 0,
+      "minimum": 5.5920232016210925,
+      "ok_at3": 6,
+      "max_J3_ratio": 0.780112261377342,
+      "min_J3_headroom": 6.596632158679739,
+      "force_breaches": 0,
+      "early_returns": 0,
+      "J3_headroom": 8.236498587521593,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 6,
+          "delta": {
+            "J3_headroom": -0.08347550791540215,
+            "margin_N": 2.0439998514137967,
+            "tcp_mm": 0.08572557955063291,
+            "rmse_mm": 0.026331403738771946
+          }
+        },
+        "xyz": {
+          "gains": [
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 6,
+          "delta": {
+            "J3_headroom": -0.06458991915595824,
+            "margin_N": 1.3132624248175995,
+            "tcp_mm": 0.11935900916924753,
+            "rmse_mm": 0.07974573422306647
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 8,
+          "delta": {
+            "J3_headroom": -0.08453961518396014,
+            "margin_N": 0.4445392476972718,
+            "tcp_mm": 0.0089069063102091,
+            "rmse_mm": 0.009021256972896602
+          }
+        }
+      }
+    }
+  },
+  "outside": {
+    "fixed": {
+      "n": 24,
+      "ok": 7,
+      "requests": 384,
+      "accepted": 277,
+      "converged": 262,
+      "iterations": 1529,
+      "solver_ms": 107.10991839583336,
+      "fallback_s": 1.5675000000000001,
+      "warnings": 20,
+      "negative": 17,
+      "shared": 7,
+      "worst": {
+        "RL": 12,
+        "RR": 12
+      },
+      "tcp_mm": 1.1770794563528149,
+      "rmse_mm": 0.583641565454877,
+      "margin_N": 4.04172701988494,
+      "FL": 43.88956424701289,
+      "FR": 43.733837001645014,
+      "RL": 6.041188863122499,
+      "RR": 5.81430647395325,
+      "below3": 3,
+      "minimum": 1.486966439599458,
+      "ok_at3": 4,
+      "max_J3_ratio": 0.9999999999999974,
+      "min_J3_headroom": 7.815970093361102e-14,
+      "force_breaches": 17,
+      "early_returns": 17,
+      "J3_headroom": 8.437117560515604,
+      "comparisons": {
+        "xyz": {
+          "gains": [],
+          "losses": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45",
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "gains_at3": 0,
+          "paired": 7,
+          "delta": {
+            "J3_headroom": 0.012808384444074505,
+            "margin_N": -0.737490965009867,
+            "tcp_mm": 0.03060760735796784,
+            "rmse_mm": 0.05200236650134089
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45",
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70",
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "gains_at3": 0,
+          "paired": 7,
+          "delta": {
+            "J3_headroom": -0.004238401659222798,
+            "margin_N": -1.7164802839330189,
+            "tcp_mm": -0.07901018290860207,
+            "rmse_mm": -0.019853794130251963
+          }
+        }
+      }
+    },
+    "xyz": {
+      "n": 24,
+      "ok": 14,
+      "requests": 384,
+      "accepted": 318,
+      "converged": 306,
+      "iterations": 1492,
+      "solver_ms": 96.44687406249717,
+      "fallback_s": 1.3733333333333333,
+      "warnings": 18,
+      "negative": 10,
+      "shared": 7,
+      "worst": {
+        "RL": 12,
+        "RR": 12
+      },
+      "tcp_mm": 1.146471848994847,
+      "rmse_mm": 0.5316391989535362,
+      "margin_N": 4.779217984894807,
+      "FL": 44.36425650564232,
+      "FR": 44.215444867500686,
+      "RL": 5.011832923014873,
+      "RR": 4.982056758741999,
+      "below3": 1,
+      "minimum": 2.264978635091344,
+      "ok_at3": 6,
+      "max_J3_ratio": 0.9999999999999735,
+      "min_J3_headroom": 7.958078640513122e-13,
+      "force_breaches": 10,
+      "early_returns": 10,
+      "J3_headroom": 8.42430917607153,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45",
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 7,
+          "delta": {
+            "J3_headroom": -0.012808384444074505,
+            "margin_N": 0.737490965009867,
+            "tcp_mm": -0.03060760735796784,
+            "rmse_mm": -0.05200236650134089
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70"
+          ],
+          "gains_at3": 0,
+          "paired": 14,
+          "delta": {
+            "J3_headroom": -0.016115400362603744,
+            "margin_N": -0.9756717623841517,
+            "tcp_mm": -0.10840163266285234,
+            "rmse_mm": -0.07364590330230744
+          }
+        }
+      }
+    },
+    "pitch": {
+      "n": 24,
+      "ok": 16,
+      "requests": 384,
+      "accepted": 328,
+      "converged": 328,
+      "iterations": 1472,
+      "solver_ms": 93.50506601562432,
+      "fallback_s": 1.3533333333333333,
+      "warnings": 12,
+      "negative": 8,
+      "shared": 7,
+      "worst": {
+        "RL": 12,
+        "RR": 12
+      },
+      "tcp_mm": 1.256089639261417,
+      "rmse_mm": 0.603495359585129,
+      "margin_N": 5.758207303817958,
+      "FL": 44.42000531300038,
+      "FR": 44.29405421024183,
+      "RL": 6.44598748787464,
+      "RR": 6.369977022006358,
+      "below3": 0,
+      "minimum": 3.5171755612383073,
+      "ok_at3": 12,
+      "max_J3_ratio": 0.9999287454428978,
+      "min_J3_headroom": 0.0021376367130656604,
+      "force_breaches": 8,
+      "early_returns": 8,
+      "J3_headroom": 8.441355962174827,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45",
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70",
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "losses": [],
+          "gains_at3": 5,
+          "paired": 7,
+          "delta": {
+            "J3_headroom": 0.004238401659222798,
+            "margin_N": 1.7164802839330189,
+            "tcp_mm": 0.07901018290860207,
+            "rmse_mm": 0.019853794130251963
+          }
+        },
+        "xyz": {
+          "gains": [
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 14,
+          "delta": {
+            "J3_headroom": 0.016115400362603744,
+            "margin_N": 0.9756717623841517,
+            "tcp_mm": 0.10840163266285234,
+            "rmse_mm": 0.07364590330230744
+          }
+        }
+      }
+    },
+    "both": {
+      "n": 24,
+      "ok": 16,
+      "requests": 384,
+      "accepted": 330,
+      "converged": 328,
+      "iterations": 1488,
+      "solver_ms": 91.64256791927198,
+      "fallback_s": 1.3583333333333334,
+      "warnings": 12,
+      "negative": 8,
+      "shared": 7,
+      "worst": {
+        "RR": 12,
+        "RL": 12
+      },
+      "tcp_mm": 1.2640237106797259,
+      "rmse_mm": 0.6123316290975561,
+      "margin_N": 5.999867625095217,
+      "FL": 44.28523213203396,
+      "FR": 44.18373235205316,
+      "RL": 6.15716647367239,
+      "RR": 6.334698285735808,
+      "below3": 1,
+      "minimum": 2.9299515675886276,
+      "ok_at3": 12,
+      "max_J3_ratio": 0.9999999999999335,
+      "min_J3_headroom": 1.9966250874858815e-12,
+      "force_breaches": 8,
+      "early_returns": 8,
+      "J3_headroom": 8.368522911845805,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45",
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70",
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "losses": [],
+          "gains_at3": 6,
+          "paired": 7,
+          "delta": {
+            "J3_headroom": -0.06859464866979945,
+            "margin_N": 1.9581406052102783,
+            "tcp_mm": 0.08694425432691093,
+            "rmse_mm": 0.02869006364267904
+          }
+        },
+        "xyz": {
+          "gains": [
+            "d268_m3.1_y-70",
+            "d268_m3.1_y70"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 14,
+          "delta": {
+            "J3_headroom": -0.038474108465040145,
+            "margin_N": 1.0831978220675693,
+            "tcp_mm": 0.11333245076066759,
+            "rmse_mm": 0.0817233014997118
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 16,
+          "delta": {
+            "J3_headroom": -0.05906854333105116,
+            "margin_N": 0.17392703590972025,
+            "tcp_mm": 0.005346807539304818,
+            "rmse_mm": 0.00807866604806804
+          }
+        }
+      }
+    }
+  },
+  "all": {
+    "fixed": {
+      "n": 60,
+      "ok": 35,
+      "requests": 960,
+      "accepted": 805,
+      "converged": 788,
+      "iterations": 3602,
+      "solver_ms": 94.69516584895841,
+      "fallback_s": 1.3536666666666666,
+      "warnings": 33,
+      "negative": 24,
+      "shared": 35,
+      "worst": {
+        "RR": 36,
+        "RL": 24
+      },
+      "tcp_mm": 1.1066590755823718,
+      "rmse_mm": 0.5567162387352849,
+      "margin_N": 6.5719293205921545,
+      "FL": 43.139495584424175,
+      "FR": 43.09530561648242,
+      "RL": 7.600016532202467,
+      "RR": 7.533879122816153,
+      "below3": 8,
+      "minimum": 1.486966439599458,
+      "ok_at3": 27,
+      "max_J3_ratio": 0.9999999999999974,
+      "min_J3_headroom": 7.815970093361102e-14,
+      "force_breaches": 24,
+      "early_returns": 25,
+      "J3_headroom": 9.386556706190007,
+      "comparisons": {
+        "xyz": {
+          "gains": [],
+          "losses": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45",
+            "d268_m3.1_y0",
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "gains_at3": 0,
+          "paired": 35,
+          "delta": {
+            "J3_headroom": -0.008831625210970832,
+            "margin_N": 1.9323598636546657,
+            "tcp_mm": 0.08744173522104697,
+            "rmse_mm": 0.08699146019741254
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45",
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y-70",
+            "d268_m3.1_y0",
+            "d268_m3.1_y45",
+            "d268_m3.1_y70",
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "gains_at3": 0,
+          "paired": 35,
+          "delta": {
+            "J3_headroom": -0.022900893197370667,
+            "margin_N": 0.6643917926478893,
+            "tcp_mm": -0.02203227119632963,
+            "rmse_mm": 0.020143616974585127
+          }
+        }
+      }
+    },
+    "xyz": {
+      "n": 60,
+      "ok": 43,
+      "requests": 960,
+      "accepted": 869,
+      "converged": 850,
+      "iterations": 3547,
+      "solver_ms": 88.17220176041491,
+      "fallback_s": 1.2123333333333333,
+      "warnings": 27,
+      "negative": 16,
+      "shared": 35,
+      "worst": {
+        "RR": 36,
+        "RL": 24
+      },
+      "tcp_mm": 1.019217340361325,
+      "rmse_mm": 0.46972477853787237,
+      "margin_N": 4.6395694569374895,
+      "FL": 43.76128366045352,
+      "FR": 43.71394251338319,
+      "RL": 4.753102747870579,
+      "RR": 4.731625003410261,
+      "below3": 2,
+      "minimum": 2.0212050904518346,
+      "ok_at3": 33,
+      "max_J3_ratio": 0.9999999999999735,
+      "min_J3_headroom": 7.958078640513122e-13,
+      "force_breaches": 16,
+      "early_returns": 17,
+      "J3_headroom": 9.395388331400977,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45",
+            "d268_m3.1_y0",
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 35,
+          "delta": {
+            "J3_headroom": 0.008831625210970832,
+            "margin_N": -1.9323598636546657,
+            "tcp_mm": -0.08744173522104697,
+            "rmse_mm": -0.08699146019741254
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y-70",
+            "d268_m3.1_y45",
+            "d268_m3.1_y70"
+          ],
+          "gains_at3": 0,
+          "paired": 43,
+          "delta": {
+            "J3_headroom": -0.014209295297091579,
+            "margin_N": -1.2217601971552623,
+            "tcp_mm": -0.1090243978110948,
+            "rmse_mm": -0.0684953771648381
+          }
+        }
+      }
+    },
+    "pitch": {
+      "n": 60,
+      "ok": 49,
+      "requests": 960,
+      "accepted": 889,
+      "converged": 888,
+      "iterations": 3501,
+      "solver_ms": 84.98273131562489,
+      "fallback_s": 1.1796666666666666,
+      "warnings": 20,
+      "negative": 11,
+      "shared": 35,
+      "worst": {
+        "RR": 36,
+        "RL": 24
+      },
+      "tcp_mm": 1.1286913467787014,
+      "rmse_mm": 0.5365726217606998,
+      "margin_N": 5.907537527944266,
+      "FL": 43.85562664142374,
+      "FR": 43.81314117694008,
+      "RL": 6.246035092116323,
+      "RR": 6.215379869999717,
+      "below3": 0,
+      "minimum": 3.329860634522179,
+      "ok_at3": 40,
+      "max_J3_ratio": 0.9999287454428978,
+      "min_J3_headroom": 0.0021376367130656604,
+      "force_breaches": 11,
+      "early_returns": 11,
+      "J3_headroom": 9.409457599387377,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45",
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y-70",
+            "d268_m3.1_y0",
+            "d268_m3.1_y45",
+            "d268_m3.1_y70",
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "losses": [],
+          "gains_at3": 5,
+          "paired": 35,
+          "delta": {
+            "J3_headroom": 0.022900893197370667,
+            "margin_N": -0.6643917926478893,
+            "tcp_mm": 0.02203227119632963,
+            "rmse_mm": -0.020143616974585127
+          }
+        },
+        "xyz": {
+          "gains": [
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y-70",
+            "d268_m3.1_y45",
+            "d268_m3.1_y70"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 43,
+          "delta": {
+            "J3_headroom": 0.014209295297091579,
+            "margin_N": 1.2217601971552623,
+            "tcp_mm": 0.1090243978110948,
+            "rmse_mm": 0.0684953771648381
+          }
+        }
+      }
+    },
+    "both": {
+      "n": 60,
+      "ok": 49,
+      "requests": 960,
+      "accepted": 893,
+      "converged": 890,
+      "iterations": 3529,
+      "solver_ms": 84.5471628614595,
+      "fallback_s": 1.1836666666666666,
+      "warnings": 20,
+      "negative": 11,
+      "shared": 35,
+      "worst": {
+        "RR": 36,
+        "RL": 24
+      },
+      "tcp_mm": 1.1325523008219023,
+      "rmse_mm": 0.5431124641892937,
+      "margin_N": 5.844481137620574,
+      "FL": 43.78812258931388,
+      "FR": 43.750542216838554,
+      "RL": 6.120615312815391,
+      "RR": 6.140273252370888,
+      "below3": 1,
+      "minimum": 2.9299515675886276,
+      "ok_at3": 40,
+      "max_J3_ratio": 0.9999999999999335,
+      "min_J3_headroom": 1.9966250874858815e-12,
+      "force_breaches": 11,
+      "early_returns": 11,
+      "J3_headroom": 9.374535337635631,
+      "comparisons": {
+        "fixed": {
+          "gains": [
+            "d238_m3.7_y-25",
+            "d238_m3.7_y-45",
+            "d238_m3.7_y25",
+            "d238_m3.7_y45",
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y-70",
+            "d268_m3.1_y0",
+            "d268_m3.1_y45",
+            "d268_m3.1_y70",
+            "d285_m2.6_y-25",
+            "d285_m2.6_y-45",
+            "d285_m2.6_y45"
+          ],
+          "losses": [],
+          "gains_at3": 6,
+          "paired": 35,
+          "delta": {
+            "J3_headroom": -0.012021368554374742,
+            "margin_N": -0.7274481829715814,
+            "tcp_mm": 0.02589322523953045,
+            "rmse_mm": -0.01360377454599118
+          }
+        },
+        "xyz": {
+          "gains": [
+            "d252_m3.4_y-45",
+            "d252_m3.4_y45",
+            "d268_m3.1_y-45",
+            "d268_m3.1_y-70",
+            "d268_m3.1_y45",
+            "d268_m3.1_y70"
+          ],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 43,
+          "delta": {
+            "J3_headroom": -0.020132586856279305,
+            "margin_N": 1.1661036605342812,
+            "tcp_mm": 0.11248082443791527,
+            "rmse_mm": 0.07500989282012785
+          }
+        },
+        "pitch": {
+          "gains": [],
+          "losses": [],
+          "gains_at3": 0,
+          "paired": 49,
+          "delta": {
+            "J3_headroom": -0.038036082097188,
+            "margin_N": -0.005713091720538473,
+            "tcp_mm": 0.0036389801442784637,
+            "rmse_mm": 0.006648294509002809
+          }
+        }
+      }
+    }
+  }
+}
