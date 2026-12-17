@@ -1,0 +1,18 @@
+{"snapshot": "hold-0-20", "sha": "b1a5961c2587bd05e9404c9a9484b46da50bb735fa963d0c49d4b5c312adb1f8", "accepted": false, "failures": ["friction", "normal", "foot_position", "foot_velocity"], "error": null, "converged": false}
+{"snapshot": "hold-0-50", "sha": "0562062bd5ccf445741fff17571cf9a20c6e1216a5b33e767620f810a94fd40f", "accepted": false, "failures": ["friction", "normal", "velocity", "base_translation", "foot_position", "foot_velocity"], "error": null, "converged": false}
+{"snapshot": "hold-0-80", "sha": "8b720311a387165183b6e7bc87f32d50a90754458fda8b1e3eb6669bb9299d91", "accepted": false, "failures": ["friction", "normal", "velocity", "foot_position", "foot_velocity"], "error": null, "converged": false}
+{"snapshot": "hold-1-20", "sha": "4163e809421d592fdd38d9c5cb53b3997f43f1f84fb3555d10c9c9b5ec2e02bb", "accepted": false, "failures": ["friction", "normal", "velocity", "base_translation", "foot_position", "foot_velocity"], "error": null, "converged": false}
+{"snapshot": "hold-1-50", "sha": "827c7d3c7adabfb174ad24e572e8146771093a1d449a45ef4e1c36a1d6ec074a", "accepted": false, "failures": ["friction", "foot_position", "foot_velocity"], "error": null, "converged": false}
+{"snapshot": "hold-1-80", "sha": "d8fcaf5ee7ed0d5682c2e59492f7c3da629fe37a960ace76e24f48843c090a20", "accepted": false, "failures": ["friction", "velocity", "foot_position", "foot_velocity"], "error": null, "converged": false}
+{"snapshot": "reach-0-20", "sha": "bab4bc022df28b48247718210af410ed37fc980e3df276c075f1542d2f8b6e11", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
+{"snapshot": "reach-0-50", "sha": "1e27c4213f5476455e07a24e26752afb0848a4badab1508e70d6e93acaf6f957", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
+{"snapshot": "reach-0-80", "sha": "c93467ead70576464d165089ebf3cb03903a7cd63e8976c6f13be1a65d758380", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
+{"snapshot": "reach-1-20", "sha": "28dd1359a10a4743cc009b60be38da83dfbfcf504c69e944ed1aff1bda171092", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
+{"snapshot": "reach-1-50", "sha": "8045ec5884b303dba79a7325c9ac19878def2791f0f7a1365c662ee5fac22b7d", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
+{"snapshot": "reach-1-80", "sha": "c4c7417cb7da11152c8d7676ba498cbd1b620d3f899e6f8fb512ff25165a0c34", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
+{"snapshot": "high_low-0-20", "sha": "70498cb1bbe65c69a8f45d20fc7f26332283574884e91890de8b9973afc063a6", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
+{"snapshot": "high_low-0-50", "sha": "f8e989b9149c74fddcf69586c3b8128feaad1606258cb697638d92d1b7c33ad5", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
+{"snapshot": "high_low-0-80", "sha": "af9e91d111a28e8fae1117477ba41d304f4773b15397fadbdfda370d3c6c5553", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
+{"snapshot": "high_low-1-20", "sha": "8ff196dd12e1416be127228d2dd63bc192d3ef9b66f02e84d73627878a4a082b", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
+{"snapshot": "high_low-1-50", "sha": "897ed9a6832e58b3d4b22493d74a8f60a2d3fd76b1a9bf8cdc9c5133e120acd9", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
+{"snapshot": "high_low-1-80", "sha": "ca4e0284f4c3543c62d9ebb13049d8ec079f854063773b4c68de2d4a40081529", "accepted": false, "failures": ["nonfinite"], "error": null, "converged": false}
