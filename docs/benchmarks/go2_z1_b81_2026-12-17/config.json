@@ -1,0 +1,1843 @@
+{
+  "baseline": "W-CPU-2026-11-14-v1",
+  "manifest": "13e629c400a37a4ed5e1c9be7826332479c4880585ea7ee3783adf8c462ee9d8",
+  "model": "4492b2ce17d65fe64a85b00235242a80ee065c839b2f47990d5393a16e0e5a70",
+  "source_count": 41,
+  "asset_count": 19,
+  "settings": {
+    "nodes": 24,
+    "dt": 0.05,
+    "max_iterations": 100,
+    "stopping_threshold": 1e-07,
+    "friction": 0.6,
+    "normal_min": 2.0,
+    "normal_max": 200.0,
+    "contact_kp": 100.0,
+    "contact_kd": 20.0,
+    "tcp_position_weight": 20000.0,
+    "tcp_rotation_weight": 500.0,
+    "tcp_velocity_weight": 5.0,
+    "com_weight": 100.0,
+    "base_weight": 200.0,
+    "posture_weight": 1.0,
+    "torque_weight": 0.0001,
+    "torque_change_weight": 0.01,
+    "barrier_weight": 100000.0,
+    "base_translation_bound": [
+      0.08,
+      0.08,
+      0.05
+    ],
+    "base_rotation_bound": 0.25,
+    "base_linear_velocity_bound": 0.5,
+    "base_angular_velocity_bound": 1.0,
+    "gap_tolerance": 1e-06,
+    "dynamics_tolerance": 1e-07,
+    "bound_tolerance": 1e-06,
+    "foot_position_tolerance": 0.001,
+    "foot_velocity_tolerance": 0.01,
+    "tcp_position_tolerance": 0.005,
+    "tcp_rotation_tolerance": 0.02
+  },
+  "seed": 20261216,
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "python": "3.11.16 (main, Sep  1 2026, 14:18:37) [Clang 22.1.3 ]",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "versions": {
+    "torch": "2.2.2+cpu",
+    "numpy": "1.26.4",
+    "scipy": "1.15.2",
+    "pinocchio": "4.0.0",
+    "crocoddyl": "3.2.1"
+  },
+  "scripts": {
+    "go2_z1_b81.py": "f6155fae20fea7c8903af05a666861b2760949d748500e507847ea5adb9eb7bf",
+    "phase_b81.py": "cf5a649f52f494c60af3887c850bb87f6af316ac18cb7d033baeff6eecc27662",
+    "phase_b_rule.py": "607a7147d12cbc4a37425f3ee55c23c9505bdef03e1e5ab9f06d727ac02921fd",
+    "go2_z1_loaded_loop.py": "8dd5a6923fc5ddfbd0e3d42958b9f28855eeacb5b39de8514829cc928e1eb251",
+    "phase_b_loaded.py": "d559dd144afdd7ef3d5e6a7c2166e19a7accc0437c3af30c1c74c51f6daca495"
+  },
+  "rule": {
+    "weights": [
+      4.852669645021844,
+      -4.052039781677408,
+      -3.9796906280378206,
+      3.44716004817463,
+      -0.48242631916914186,
+      -0.3689670614285367,
+      -0.5125265693602838,
+      0.2820870958081807
+    ],
+    "target_N": 3.0,
+    "fit_count": 57,
+    "train_sha": "bfdc0c79e4303308c8ab64119570147a0564b07cdd7141336e14f5eb301d9669",
+    "train_rmse_N": 0.21769010980348713
+  },
+  "jobs": [
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": 0,
+        "rule120": 0
+      },
+      "order": [
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120"
+      ],
+      "pred120_N": 5.944070168747235,
+      "name": "d225_m0.25_center",
+      "d": 225,
+      "kg": 0.25,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": 0,
+        "rule120": 0
+      },
+      "order": [
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90"
+      ],
+      "pred120_N": 5.866757510081941,
+      "name": "d225_m0.25_front",
+      "d": 225,
+      "kg": 0.25,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": 0,
+        "rule120": 0
+      },
+      "order": [
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105"
+      ],
+      "pred120_N": 6.02138282741253,
+      "name": "d225_m0.25_rear",
+      "d": 225,
+      "kg": 0.25,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": 0,
+        "rule120": 0
+      },
+      "order": [
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120"
+      ],
+      "pred120_N": 5.944070168747235,
+      "name": "d225_m0.25_side",
+      "d": 225,
+      "kg": 0.25,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -10,
+        "rule120": -10
+      },
+      "order": [
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90"
+      ],
+      "pred120_N": 3.2339308333355197,
+      "name": "d225_m1.25_center",
+      "d": 225,
+      "kg": 1.25,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -15,
+        "rule120": -15
+      },
+      "order": [
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90"
+      ],
+      "pred120_N": 3.3585459171220013,
+      "name": "d225_m1.25_front",
+      "d": 225,
+      "kg": 1.25,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -5,
+        "rule120": -5
+      },
+      "order": [
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105"
+      ],
+      "pred120_N": 3.107321956610495,
+      "name": "d225_m1.25_rear",
+      "d": 225,
+      "kg": 1.25,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -10,
+        "rule120": -10
+      },
+      "order": [
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120"
+      ],
+      "pred120_N": 3.2339308333355197,
+      "name": "d225_m1.25_side",
+      "d": 225,
+      "kg": 1.25,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -30,
+        "rule120": -30
+      },
+      "order": [
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90"
+      ],
+      "pred120_N": 3.353163144383943,
+      "name": "d225_m1.75_center",
+      "d": 225,
+      "kg": 1.75,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -35,
+        "rule120": -35
+      },
+      "order": [
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120"
+      ],
+      "pred120_N": 3.283066370595704,
+      "name": "d225_m1.75_front",
+      "d": 225,
+      "kg": 1.75,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -25,
+        "rule120": -25
+      },
+      "order": [
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120"
+      ],
+      "pred120_N": 3.4142000059291506,
+      "name": "d225_m1.75_rear",
+      "d": 225,
+      "kg": 1.75,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -30,
+        "rule120": -30
+      },
+      "order": [
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90"
+      ],
+      "pred120_N": 3.353163144383943,
+      "name": "d225_m1.75_side",
+      "d": 225,
+      "kg": 1.75,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -50,
+        "rule120": -50
+      },
+      "order": [
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105"
+      ],
+      "pred120_N": 3.3814551610216697,
+      "name": "d225_m2.25_center",
+      "d": 225,
+      "kg": 2.25,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -55,
+        "rule120": -55
+      },
+      "order": [
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120"
+      ],
+      "pred120_N": 3.088382052440762,
+      "name": "d225_m2.25_front",
+      "d": 225,
+      "kg": 2.25,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -40,
+        "rule120": -40
+      },
+      "order": [
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90"
+      ],
+      "pred120_N": 3.0962192080724984,
+      "name": "d225_m2.25_rear",
+      "d": 225,
+      "kg": 2.25,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -50,
+        "rule120": -50
+      },
+      "order": [
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90"
+      ],
+      "pred120_N": 3.3814551610216697,
+      "name": "d225_m2.25_side",
+      "d": 225,
+      "kg": 2.25,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -70,
+        "rule120": -70
+      },
+      "order": [
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105"
+      ],
+      "pred120_N": 3.318806883248703,
+      "name": "d225_m2.75_center",
+      "d": 225,
+      "kg": 2.75,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -80,
+        "rule120": -80
+      },
+      "order": [
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120"
+      ],
+      "pred120_N": 3.3683353859293366,
+      "name": "d225_m2.75_front",
+      "d": 225,
+      "kg": 2.75,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -60,
+        "rule120": -60
+      },
+      "order": [
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90"
+      ],
+      "pred120_N": 3.254237089509406,
+      "name": "d225_m2.75_rear",
+      "d": 225,
+      "kg": 2.75,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -70,
+        "rule120": -70
+      },
+      "order": [
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120"
+      ],
+      "pred120_N": 3.318806883248703,
+      "name": "d225_m2.75_side",
+      "d": 225,
+      "kg": 2.75,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -90
+      },
+      "order": [
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120"
+      ],
+      "pred120_N": 3.16521831106504,
+      "name": "d225_m3.25_center",
+      "d": 225,
+      "kg": 3.25,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -105
+      },
+      "order": [
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90"
+      ],
+      "pred120_N": 3.577640281495487,
+      "name": "d225_m3.25_front",
+      "d": 225,
+      "kg": 3.25,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -80,
+        "rule120": -80
+      },
+      "order": [
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105"
+      ],
+      "pred120_N": 3.34957915375357,
+      "name": "d225_m3.25_rear",
+      "d": 225,
+      "kg": 3.25,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -90
+      },
+      "order": [
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120"
+      ],
+      "pred120_N": 3.16521831106504,
+      "name": "d225_m3.25_side",
+      "d": 225,
+      "kg": 3.25,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -15,
+        "rule120": -15
+      },
+      "order": [
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90"
+      ],
+      "pred120_N": 3.409218018789732,
+      "name": "d275_m0.25_center",
+      "d": 275,
+      "kg": 0.25,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -15,
+        "rule120": -15
+      },
+      "order": [
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90"
+      ],
+      "pred120_N": 3.3237029642132923,
+      "name": "d275_m0.25_front",
+      "d": 275,
+      "kg": 0.25,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -15,
+        "rule120": -15
+      },
+      "order": [
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105"
+      ],
+      "pred120_N": 3.494733073366172,
+      "name": "d275_m0.25_rear",
+      "d": 275,
+      "kg": 0.25,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -15,
+        "rule120": -15
+      },
+      "order": [
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120"
+      ],
+      "pred120_N": 3.409218018789732,
+      "name": "d275_m0.25_side",
+      "d": 275,
+      "kg": 0.25,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -55,
+        "rule120": -55
+      },
+      "order": [
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90"
+      ],
+      "pred120_N": 3.305679652237102,
+      "name": "d275_m1.25_center",
+      "d": 275,
+      "kg": 1.25,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -60,
+        "rule120": -60
+      },
+      "order": [
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120"
+      ],
+      "pred120_N": 3.4219093115256616,
+      "name": "d275_m1.25_front",
+      "d": 275,
+      "kg": 1.25,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -50,
+        "rule120": -50
+      },
+      "order": [
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120"
+      ],
+      "pred120_N": 3.1888058471601055,
+      "name": "d275_m1.25_rear",
+      "d": 275,
+      "kg": 1.25,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -55,
+        "rule120": -55
+      },
+      "order": [
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90"
+      ],
+      "pred120_N": 3.305679652237102,
+      "name": "d275_m1.25_side",
+      "d": 275,
+      "kg": 1.25,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -75,
+        "rule120": -75
+      },
+      "order": [
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105"
+      ],
+      "pred120_N": 3.1175000273447466,
+      "name": "d275_m1.75_center",
+      "d": 275,
+      "kg": 1.75,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -80,
+        "rule120": -80
+      },
+      "order": [
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120"
+      ],
+      "pred120_N": 3.007623056213303,
+      "name": "d275_m1.75_front",
+      "d": 275,
+      "kg": 1.75,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -70,
+        "rule120": -70
+      },
+      "order": [
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90"
+      ],
+      "pred120_N": 3.2202065922433016,
+      "name": "d275_m1.75_rear",
+      "d": 275,
+      "kg": 1.75,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -75,
+        "rule120": -75
+      },
+      "order": [
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90"
+      ],
+      "pred120_N": 3.1175000273447466,
+      "name": "d275_m1.75_side",
+      "d": 275,
+      "kg": 1.75,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -100
+      },
+      "order": [
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105"
+      ],
+      "pred120_N": 3.495556417900511,
+      "name": "d275_m2.25_center",
+      "d": 275,
+      "kg": 2.25,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -105
+      },
+      "order": [
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120"
+      ],
+      "pred120_N": 3.1344551938939524,
+      "name": "d275_m2.25_front",
+      "d": 275,
+      "kg": 2.25,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -90
+      },
+      "order": [
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90"
+      ],
+      "pred120_N": 3.1867720846935876,
+      "name": "d275_m2.25_rear",
+      "d": 275,
+      "kg": 2.25,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -100
+      },
+      "order": [
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120"
+      ],
+      "pred120_N": 3.495556417900511,
+      "name": "d275_m2.25_side",
+      "d": 275,
+      "kg": 2.25,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -120
+      },
+      "order": [
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120"
+      ],
+      "pred120_N": 3.1454716780307788,
+      "name": "d275_m2.75_center",
+      "d": 275,
+      "kg": 2.75,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -120
+      },
+      "order": [
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90"
+      ],
+      "pred120_N": 1.827914537023144,
+      "name": "d275_m2.75_front",
+      "d": 275,
+      "kg": 2.75,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -110
+      },
+      "order": [
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105"
+      ],
+      "pred120_N": 3.0885023245109657,
+      "name": "d275_m2.75_rear",
+      "d": 275,
+      "kg": 2.75,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -120
+      },
+      "order": [
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120"
+      ],
+      "pred120_N": 3.1454716780307788,
+      "name": "d275_m2.75_side",
+      "d": 275,
+      "kg": 2.75,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -120
+      },
+      "order": [
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90"
+      ],
+      "pred120_N": 0.00996664549901638,
+      "name": "d275_m3.25_center",
+      "d": 275,
+      "kg": 3.25,
+      "dx": 0,
+      "dy": 0,
+      "label": "center"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -120
+      },
+      "order": [
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90"
+      ],
+      "pred120_N": -1.5471463393281866,
+      "name": "d275_m3.25_front",
+      "d": 275,
+      "kg": 3.25,
+      "dx": 50,
+      "dy": 0,
+      "label": "front"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -120
+      },
+      "order": [
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105"
+      ],
+      "pred120_N": 1.5670796303262176,
+      "name": "d275_m3.25_rear",
+      "d": 275,
+      "kg": 3.25,
+      "dx": -50,
+      "dy": 0,
+      "label": "rear"
+    },
+    {
+      "panel": "B7",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -120
+      },
+      "order": [
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120"
+      ],
+      "pred120_N": 0.00996664549901638,
+      "name": "d275_m3.25_side",
+      "d": 275,
+      "kg": 3.25,
+      "dx": 0,
+      "dy": 50,
+      "label": "side"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": 0,
+        "rule120": 0
+      },
+      "order": [
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90"
+      ],
+      "pred120_N": 3.1920595303097574,
+      "name": "d235_m0.75_minusY",
+      "d": 235,
+      "kg": 0.75,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": 0,
+        "rule120": 0
+      },
+      "order": [
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120"
+      ],
+      "pred120_N": 3.1920595303097574,
+      "name": "d235_m0.75_plusY",
+      "d": 235,
+      "kg": 0.75,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -30,
+        "rule120": -30
+      },
+      "order": [
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120"
+      ],
+      "pred120_N": 3.3869848894653947,
+      "name": "d235_m1.5_minusY",
+      "d": 235,
+      "kg": 1.5,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -30,
+        "rule120": -30
+      },
+      "order": [
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90"
+      ],
+      "pred120_N": 3.3869848894653947,
+      "name": "d235_m1.5_plusY",
+      "d": 235,
+      "kg": 1.5,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -50,
+        "rule120": -50
+      },
+      "order": [
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105"
+      ],
+      "pred120_N": 3.403259760889118,
+      "name": "d235_m2.0_minusY",
+      "d": 235,
+      "kg": 2.0,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -50,
+        "rule120": -50
+      },
+      "order": [
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120"
+      ],
+      "pred120_N": 3.403259760889118,
+      "name": "d235_m2.0_plusY",
+      "d": 235,
+      "kg": 2.0,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -70,
+        "rule120": -70
+      },
+      "order": [
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90"
+      ],
+      "pred120_N": 3.3285943379021425,
+      "name": "d235_m2.5_minusY",
+      "d": 235,
+      "kg": 2.5,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -70,
+        "rule120": -70
+      },
+      "order": [
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90"
+      ],
+      "pred120_N": 3.3285943379021425,
+      "name": "d235_m2.5_plusY",
+      "d": 235,
+      "kg": 2.5,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -90
+      },
+      "order": [
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105"
+      ],
+      "pred120_N": 3.162988620504475,
+      "name": "d235_m3.0_minusY",
+      "d": 235,
+      "kg": 3.0,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -90
+      },
+      "order": [
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120"
+      ],
+      "pred120_N": 3.162988620504475,
+      "name": "d235_m3.0_plusY",
+      "d": 235,
+      "kg": 3.0,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -115
+      },
+      "order": [
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90"
+      ],
+      "pred120_N": 3.5530526740967048,
+      "name": "d235_m3.5_minusY",
+      "d": 235,
+      "kg": 3.5,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -115
+      },
+      "order": [
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120"
+      ],
+      "pred120_N": 3.5530526740967048,
+      "name": "d235_m3.5_plusY",
+      "d": 235,
+      "kg": 3.5,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -25,
+        "rule120": -25
+      },
+      "order": [
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120"
+      ],
+      "pred120_N": 3.1997001364822046,
+      "name": "d265_m0.75_minusY",
+      "d": 265,
+      "kg": 0.75,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -25,
+        "rule120": -25
+      },
+      "order": [
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90"
+      ],
+      "pred120_N": 3.1997001364822046,
+      "name": "d265_m0.75_plusY",
+      "d": 265,
+      "kg": 0.75,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -55,
+        "rule120": -55
+      },
+      "order": [
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105"
+      ],
+      "pred120_N": 3.1059694689847297,
+      "name": "d265_m1.5_minusY",
+      "d": 265,
+      "kg": 1.5,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -55,
+        "rule120": -55
+      },
+      "order": [
+        "rule90",
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120"
+      ],
+      "pred120_N": 3.1059694689847297,
+      "name": "d265_m1.5_plusY",
+      "d": 265,
+      "kg": 1.5,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -80,
+        "rule120": -80
+      },
+      "order": [
+        "rule120",
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90"
+      ],
+      "pred120_N": 3.5579514536454475,
+      "name": "d265_m2.0_minusY",
+      "d": 265,
+      "kg": 2.0,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -80,
+        "rule120": -80
+      },
+      "order": [
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90"
+      ],
+      "pred120_N": 3.5579514536454475,
+      "name": "d265_m2.0_plusY",
+      "d": 265,
+      "kg": 2.0,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -100
+      },
+      "order": [
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120",
+        "fixed105"
+      ],
+      "pred120_N": 3.3108241534004197,
+      "name": "d265_m2.5_minusY",
+      "d": 265,
+      "kg": 2.5,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -100
+      },
+      "order": [
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90",
+        "fixed120"
+      ],
+      "pred120_N": 3.3108241534004197,
+      "name": "d265_m2.5_plusY",
+      "d": 265,
+      "kg": 2.5,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -120
+      },
+      "order": [
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120",
+        "rule90"
+      ],
+      "pred120_N": 2.972756558744692,
+      "name": "d265_m3.0_minusY",
+      "d": 265,
+      "kg": 3.0,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -120
+      },
+      "order": [
+        "rule90",
+        "fixed120",
+        "fixed105",
+        "fixed90",
+        "rule120"
+      ],
+      "pred120_N": 2.972756558744692,
+      "name": "d265_m3.0_plusY",
+      "d": 265,
+      "kg": 3.0,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -120
+      },
+      "order": [
+        "fixed90",
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120"
+      ],
+      "pred120_N": -0.11450584187015522,
+      "name": "d265_m3.5_minusY",
+      "d": 265,
+      "kg": 3.5,
+      "dx": 0,
+      "dy": -50,
+      "label": "minusY"
+    },
+    {
+      "panel": "new",
+      "actions": {
+        "fixed90": -90,
+        "fixed105": -105,
+        "fixed120": -120,
+        "rule90": -90,
+        "rule120": -120
+      },
+      "order": [
+        "fixed105",
+        "fixed120",
+        "rule90",
+        "rule120",
+        "fixed90"
+      ],
+      "pred120_N": -0.11450584187015522,
+      "name": "d265_m3.5_plusY",
+      "d": 265,
+      "kg": 3.5,
+      "dx": 0,
+      "dy": 50,
+      "label": "plusY"
+    }
+  ],
+  "cap": 5,
+  "method": "BC",
+  "init": "shift",
+  "latency_s": 0.25
+}
