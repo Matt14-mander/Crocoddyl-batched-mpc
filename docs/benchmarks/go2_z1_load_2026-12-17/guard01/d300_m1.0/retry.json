@@ -1,0 +1,12 @@
+[
+  {
+    "seq": 10,
+    "first_iterations": 3,
+    "first_ms": 67.84085000026607,
+    "failures": [
+      "dynamics_gap"
+    ],
+    "retry_valid": true,
+    "elapsed_ms": 176.25622000014118
+  }
+]
