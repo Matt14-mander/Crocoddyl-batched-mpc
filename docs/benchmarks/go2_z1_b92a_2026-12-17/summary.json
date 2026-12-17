@@ -1,0 +1,210 @@
+{
+  "archived": 644,
+  "new": 220,
+  "unique": 713,
+  "duplicates": 151,
+  "baseline": {
+    "n": 75,
+    "ok": 69,
+    "strict": 60,
+    "accepted": 1172,
+    "converged": 1163,
+    "requests": 1200,
+    "means": {
+      "tcp_mm": 1.1029121970663065,
+      "rmse_mm": 0.5303787810860447,
+      "J3_headroom": 9.75095702214333,
+      "margin_N": 5.261400577367351,
+      "FL": 43.410777481877126,
+      "FR": 43.40094577810176,
+      "RL": 5.617394748763224,
+      "RR": 5.594030361807441
+    }
+  },
+  "teachers": {
+    "n": 70,
+    "ok": 70,
+    "strict": 60,
+    "accepted": 1120,
+    "converged": 1118,
+    "requests": 1120,
+    "means": {
+      "tcp_mm": 1.082331887425734,
+      "rmse_mm": 0.51647893413936,
+      "J3_headroom": 9.705843794732727,
+      "margin_N": 5.223011126324887,
+      "FL": 43.374090909374026,
+      "FR": 43.36760069766932,
+      "RL": 5.337102254384289,
+      "RR": 5.324549010224831
+    }
+  },
+  "strict": {
+    "n": 60,
+    "ok": 60,
+    "strict": 60,
+    "accepted": 960,
+    "converged": 960,
+    "requests": 960,
+    "means": {
+      "tcp_mm": 1.0514883712396732,
+      "rmse_mm": 0.49702174086279066,
+      "J3_headroom": 10.432092018050616,
+      "margin_N": 5.798582291924211,
+      "FL": 42.81431297241632,
+      "FR": 42.80739356985323,
+      "RL": 5.919642602395488,
+      "RR": 5.905292253547643
+    }
+  },
+  "unresolved": [
+    {
+      "name": "d270_m3.5_y-35",
+      "n_candidates": 20,
+      "reason": "no eligible completion"
+    },
+    {
+      "name": "d270_m3.5_y-60",
+      "n_candidates": 20,
+      "reason": "no eligible completion"
+    },
+    {
+      "name": "d270_m3.5_y0",
+      "n_candidates": 19,
+      "reason": "no eligible completion"
+    },
+    {
+      "name": "d270_m3.5_y35",
+      "n_candidates": 20,
+      "reason": "no eligible completion"
+    },
+    {
+      "name": "d270_m3.5_y60",
+      "n_candidates": 20,
+      "reason": "no eligible completion"
+    }
+  ],
+  "min_pool": 5,
+  "max_pool": 20,
+  "matched_baseline": {
+    "n": 69,
+    "ok": 69,
+    "strict": 60,
+    "accepted": 1104,
+    "converged": 1102,
+    "requests": 1104,
+    "means": {
+      "tcp_mm": 1.1029121970663065,
+      "rmse_mm": 0.5303787810860447,
+      "J3_headroom": 9.75095702214333,
+      "margin_N": 5.261400577367351,
+      "FL": 43.410777481877126,
+      "FR": 43.40094577810176,
+      "RL": 5.617394748763224,
+      "RR": 5.594030361807441
+    }
+  },
+  "matched_teacher": {
+    "n": 69,
+    "ok": 69,
+    "strict": 60,
+    "accepted": 1104,
+    "converged": 1102,
+    "requests": 1104,
+    "means": {
+      "tcp_mm": 1.0798187763151676,
+      "rmse_mm": 0.5148126380814416,
+      "J3_headroom": 9.759775314762898,
+      "margin_N": 5.275780757619719,
+      "FL": 43.32593925128373,
+      "FR": 43.32501741129669,
+      "RL": 5.39134767595503,
+      "RR": 5.378790205054445
+    }
+  },
+  "tiers": {
+    "1": 50,
+    "0": 290,
+    "2": 373
+  },
+  "split": {
+    "train": 45,
+    "val": 15
+  },
+  "actions": {
+    "bias": [
+      -120,
+      -115,
+      -110,
+      -105,
+      -100,
+      -95,
+      -90,
+      -85,
+      -75,
+      -70,
+      -65,
+      -55,
+      -50,
+      -45,
+      -40,
+      -35,
+      -30,
+      -20,
+      -15
+    ],
+    "y": [
+      -20,
+      -17,
+      -14,
+      -12,
+      -11,
+      -10,
+      -8,
+      -6,
+      -4,
+      -3,
+      0,
+      3,
+      4,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      19,
+      20
+    ],
+    "height": [
+      0,
+      15,
+      30
+    ],
+    "pitch": [
+      -6,
+      -3,
+      0
+    ],
+    "roll": [
+      -4,
+      -2,
+      0,
+      2,
+      4
+    ]
+  },
+  "sources": {
+    "b85_regression:pitch": 19,
+    "b85_regression:both|b85_regression:pitch": 6,
+    "new:mid": 8,
+    "b85_regression:pitch|b85_regression:both": 5,
+    "b84_regression:z0": 5,
+    "new:fixed": 1,
+    "b85_regression:both": 10,
+    "new:relax": 3,
+    "b84_regression:z30|b85_regression:zero": 3
+  }
+}
