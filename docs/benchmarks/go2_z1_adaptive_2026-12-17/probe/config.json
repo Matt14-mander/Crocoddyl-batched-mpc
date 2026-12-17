@@ -1,0 +1,150 @@
+{
+  "post_hoc": true,
+  "jobs": [
+    {
+      "name": "d275_m2.25_front",
+      "d": 275,
+      "kg": 2.25,
+      "label": "front",
+      "dx": 50,
+      "dy": 0,
+      "rule": -90,
+      "pred_N": 1.2069785223175185,
+      "order": [
+        "rule",
+        "fixed"
+      ]
+    },
+    {
+      "name": "d275_m2.25_side",
+      "d": 275,
+      "kg": 2.25,
+      "label": "side",
+      "dx": 0,
+      "dy": 50,
+      "rule": -90,
+      "pred_N": 2.1968753035055517,
+      "order": [
+        "rule",
+        "fixed"
+      ]
+    },
+    {
+      "name": "d275_m2.75_center",
+      "d": 275,
+      "kg": 2.75,
+      "label": "center",
+      "dx": 0,
+      "dy": 0,
+      "rule": -90,
+      "pred_N": -0.6823664443460675,
+      "order": [
+        "rule",
+        "fixed"
+      ]
+    },
+    {
+      "name": "d275_m2.75_front",
+      "d": 275,
+      "kg": 2.75,
+      "label": "front",
+      "dx": 50,
+      "dy": 0,
+      "rule": -90,
+      "pred_N": -1.892240288020334,
+      "order": [
+        "fixed",
+        "rule"
+      ]
+    },
+    {
+      "name": "d275_m2.75_rear",
+      "d": 275,
+      "kg": 2.75,
+      "label": "rear",
+      "dx": -50,
+      "dy": 0,
+      "rule": -90,
+      "pred_N": 0.5275073993281953,
+      "order": [
+        "rule",
+        "fixed"
+      ]
+    },
+    {
+      "name": "d275_m2.75_side",
+      "d": 275,
+      "kg": 2.75,
+      "label": "side",
+      "dx": 0,
+      "dy": 50,
+      "rule": -90,
+      "pred_N": -0.6823664443460675,
+      "order": [
+        "fixed",
+        "rule"
+      ]
+    },
+    {
+      "name": "d275_m3.25_center",
+      "d": 275,
+      "kg": 3.25,
+      "label": "center",
+      "dx": 0,
+      "dy": 0,
+      "rule": -90,
+      "pred_N": -3.5616081921976903,
+      "order": [
+        "fixed",
+        "rule"
+      ]
+    },
+    {
+      "name": "d275_m3.25_front",
+      "d": 275,
+      "kg": 3.25,
+      "label": "front",
+      "dx": 50,
+      "dy": 0,
+      "rule": -90,
+      "pred_N": -4.991459098358183,
+      "order": [
+        "rule",
+        "fixed"
+      ]
+    },
+    {
+      "name": "d275_m3.25_rear",
+      "d": 275,
+      "kg": 3.25,
+      "label": "rear",
+      "dx": -50,
+      "dy": 0,
+      "rule": -90,
+      "pred_N": -2.131757286037196,
+      "order": [
+        "fixed",
+        "rule"
+      ]
+    },
+    {
+      "name": "d275_m3.25_side",
+      "d": 275,
+      "kg": 3.25,
+      "label": "side",
+      "dx": 0,
+      "dy": 50,
+      "rule": -90,
+      "pred_N": -3.5616081921976903,
+      "order": [
+        "rule",
+        "fixed"
+      ]
+    }
+  ],
+  "biases": [
+    -105,
+    -120
+  ],
+  "cap": 5
+}

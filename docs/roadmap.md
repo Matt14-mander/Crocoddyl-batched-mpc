@@ -1,5 +1,19 @@
 # 开发计划与验收条件
 
+## Go2-Z1 固定支撑操作研究（2026-12-17）
+
+以 Crocoddyl 全身最优控制为主线，保留直接 Bézier 和直接 B 样条。
+[第三轮配对实验](benchmarks/go2_z1_body_response_2026-12-17/README.md)已确认身体参考能够改变局部解。
+[第四轮 CPU 闭环](benchmarks/go2_z1_loop_2026-12-17/README.md)已确认身体参考传到动力学状态。
+[第五轮带载伸臂](benchmarks/go2_z1_load_2026-12-17/README.md)在三个选定工况观察到任务完成收益。
+[第六轮能力边界](benchmarks/go2_z1_boundary_2026-12-17/README.md)定位了计划拒收、回退和保持误差的时序。
+[第七轮泛化对照](benchmarks/go2_z1_adaptive_2026-12-17/README.md)发现规则提升精度但降低摩擦裕度。下一步统一偏置范围，检验侧向偏心、载荷识别误差与在线反馈收益，单独验证墙钟预算。详见[论文定位和实验计划](go2_z1_phase_b.md)。
+
+从[阶段 A 规划模型对照](standing_arm_phase_a_plan.md)进入
+[阶段 B 参考参数化实验及后续开发计划](go2_z1_phase_b.md)。
+先用冻结的 W 和相同状态快照判断参考生成方式是否改变限时可用率，再决定动力学约束与求解器反馈各自值得投入多少工作。
+阶段 A 的真实预算对照、带臂物理执行与带载验证继续推进。下列单 Go2 路线独立保留。
+
 Go2 接触显式 RL-MPC 的后续实施顺序、Crocoddyl 求解器对齐及实验验收见
 [AugMPC 核心方法对齐计划](augmpc_alignment_plan.md)（2026-11-11）。
 

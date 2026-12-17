@@ -1,0 +1,770 @@
+{
+  "d225_m0.25_center/fixed": {
+    "friction_margin_N": 19.042592683905998,
+    "worst_foot": "RR",
+    "worst_time_s": 3.5549999999999997,
+    "first_slack_breach_s": null,
+    "min_normal_N": 37.4753861610052,
+    "max_normal_N": 70.21155201339727
+  },
+  "d225_m0.25_center/rule": {
+    "friction_margin_N": 6.01221427647742,
+    "worst_foot": "RR",
+    "worst_time_s": 3.78,
+    "first_slack_breach_s": null,
+    "min_normal_N": 20.637459167592496,
+    "max_normal_N": 87.06132471245992
+  },
+  "d225_m0.25_front/fixed": {
+    "friction_margin_N": 18.927228122482816,
+    "worst_foot": "RR",
+    "worst_time_s": 3.5549999999999997,
+    "first_slack_breach_s": null,
+    "min_normal_N": 37.316049321951574,
+    "max_normal_N": 70.37110506759889
+  },
+  "d225_m0.25_front/rule": {
+    "friction_margin_N": 5.935327741334603,
+    "worst_foot": "RR",
+    "worst_time_s": 3.78,
+    "first_slack_breach_s": null,
+    "min_normal_N": 20.47812830803443,
+    "max_normal_N": 87.22068453814151
+  },
+  "d225_m0.25_rear/fixed": {
+    "friction_margin_N": 19.157971842363995,
+    "worst_foot": "RR",
+    "worst_time_s": 3.5549999999999997,
+    "first_slack_breach_s": null,
+    "min_normal_N": 37.6347467614643,
+    "max_normal_N": 70.05198708339738
+  },
+  "d225_m0.25_rear/rule": {
+    "friction_margin_N": 6.089110136103692,
+    "worst_foot": "RR",
+    "worst_time_s": 3.78,
+    "first_slack_breach_s": null,
+    "min_normal_N": 20.796792628499,
+    "max_normal_N": 86.9019650018666
+  },
+  "d225_m0.25_side/fixed": {
+    "friction_margin_N": 18.90533059367741,
+    "worst_foot": "RR",
+    "worst_time_s": 3.5549999999999997,
+    "first_slack_breach_s": null,
+    "min_normal_N": 37.2534344981974,
+    "max_normal_N": 70.42622635907985
+  },
+  "d225_m0.25_side/rule": {
+    "friction_margin_N": 5.870227973286141,
+    "worst_foot": "RR",
+    "worst_time_s": 3.78,
+    "first_slack_breach_s": null,
+    "min_normal_N": 20.388742660395405,
+    "max_normal_N": 87.24675749501237
+  },
+  "d225_m1.25_center/fixed": {
+    "friction_margin_N": 13.759800255826073,
+    "worst_foot": "RR",
+    "worst_time_s": 3.6149999999999998,
+    "first_slack_breach_s": null,
+    "min_normal_N": 32.076280441700185,
+    "max_normal_N": 80.57937782890043
+  },
+  "d225_m1.25_center/rule": {
+    "friction_margin_N": 3.3223416527300325,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 17.21041526927108,
+    "max_normal_N": 95.43617448170625
+  },
+  "d225_m1.25_front/fixed": {
+    "friction_margin_N": 13.180411738825043,
+    "worst_foot": "RR",
+    "worst_time_s": 3.6149999999999998,
+    "first_slack_breach_s": null,
+    "min_normal_N": 31.27926196977722,
+    "max_normal_N": 81.3763021719406
+  },
+  "d225_m1.25_front/rule": {
+    "friction_margin_N": 3.3785824491656378,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 17.396120407543258,
+    "max_normal_N": 95.24691157275085
+  },
+  "d225_m1.25_rear/fixed": {
+    "friction_margin_N": 14.338871644357736,
+    "worst_foot": "RR",
+    "worst_time_s": 3.5949999999999998,
+    "first_slack_breach_s": null,
+    "min_normal_N": 32.873299912494126,
+    "max_normal_N": 79.7824289689809
+  },
+  "d225_m1.25_rear/rule": {
+    "friction_margin_N": 3.2716710326000937,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 17.01976292032153,
+    "max_normal_N": 95.63179167561097
+  },
+  "d225_m1.25_side/fixed": {
+    "friction_margin_N": 13.077754759601163,
+    "worst_foot": "RR",
+    "worst_time_s": 3.5949999999999998,
+    "first_slack_breach_s": null,
+    "min_normal_N": 30.970094060611828,
+    "max_normal_N": 81.65005515762792
+  },
+  "d225_m1.25_side/rule": {
+    "friction_margin_N": 2.6146378458422133,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 15.984668212562132,
+    "max_normal_N": 96.38498737626988
+  },
+  "d225_m1.75_center/fixed": {
+    "friction_margin_N": 11.095659486830375,
+    "worst_foot": "RR",
+    "worst_time_s": 3.6149999999999998,
+    "first_slack_breach_s": null,
+    "min_normal_N": 29.367652659639933,
+    "max_normal_N": 85.77849364922952
+  },
+  "d225_m1.75_center/rule": {
+    "friction_margin_N": 3.283488192417588,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 18.39966113683162,
+    "max_normal_N": 96.71742584188925
+  },
+  "d225_m1.75_front/fixed": {
+    "friction_margin_N": 10.283875269639914,
+    "worst_foot": "RR",
+    "worst_time_s": 3.6149999999999998,
+    "first_slack_breach_s": null,
+    "min_normal_N": 28.25170716529859,
+    "max_normal_N": 86.8941906704352
+  },
+  "d225_m1.75_front/rule": {
+    "friction_margin_N": 3.16367375125032,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 18.242250940156506,
+    "max_normal_N": 96.87613515777744
+  },
+  "d225_m1.75_rear/fixed": {
+    "friction_margin_N": 11.907455006967062,
+    "worst_foot": "RR",
+    "worst_time_s": 3.6149999999999998,
+    "first_slack_breach_s": null,
+    "min_normal_N": 30.483555297413183,
+    "max_normal_N": 84.66276139004111
+  },
+  "d225_m1.75_rear/rule": {
+    "friction_margin_N": 3.398030171840091,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 18.55060652721233,
+    "max_normal_N": 96.566307355981
+  },
+  "d225_m1.75_side/fixed": {
+    "friction_margin_N": 10.142481722914628,
+    "worst_foot": "RR",
+    "worst_time_s": 3.6149999999999998,
+    "first_slack_breach_s": null,
+    "min_normal_N": 27.81911980013553,
+    "max_normal_N": 87.27864193368731
+  },
+  "d225_m1.75_side/rule": {
+    "friction_margin_N": 2.3026323882543593,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 16.73425535376757,
+    "max_normal_N": 98.09731379778708
+  },
+  "d225_m2.25_center/fixed": {
+    "friction_margin_N": 8.417856484866473,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 26.652389020068952,
+    "max_normal_N": 90.98038868379815
+  },
+  "d225_m2.25_center/rule": {
+    "friction_margin_N": 3.234515962410075,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 19.4775229090825,
+    "max_normal_N": 98.12673243734739
+  },
+  "d225_m2.25_front/fixed": {
+    "friction_margin_N": 7.3701858659597335,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 25.217551928692302,
+    "max_normal_N": 92.41486093725042
+  },
+  "d225_m2.25_front/rule": {
+    "friction_margin_N": 2.895947009098215,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 18.971571074209994,
+    "max_normal_N": 98.63776191618187
+  },
+  "d225_m2.25_rear/fixed": {
+    "friction_margin_N": 9.464721750952801,
+    "worst_foot": "RR",
+    "worst_time_s": 3.635,
+    "first_slack_breach_s": null,
+    "min_normal_N": 28.08721494260506,
+    "max_normal_N": 89.54587063762312
+  },
+  "d225_m2.25_rear/rule": {
+    "friction_margin_N": 3.012852089250636,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 19.03273711388444,
+    "max_normal_N": 98.5639836205895
+  },
+  "d225_m2.25_side/fixed": {
+    "friction_margin_N": 7.19632226389378,
+    "worst_foot": "RR",
+    "worst_time_s": 3.635,
+    "first_slack_breach_s": null,
+    "min_normal_N": 24.663631769682066,
+    "max_normal_N": 92.91048736298009
+  },
+  "d225_m2.25_side/rule": {
+    "friction_margin_N": 1.9891085460323108,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 17.3949656076855,
+    "max_normal_N": 99.96050683172646
+  },
+  "d225_m2.75_center/fixed": {
+    "friction_margin_N": 5.705530067125235,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 23.92824363734497,
+    "max_normal_N": 96.18481815973767
+  },
+  "d225_m2.75_center/rule": {
+    "friction_margin_N": 3.145808836811147,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 20.422866622667744,
+    "max_normal_N": 99.681381773807
+  },
+  "d225_m2.75_front/fixed": {
+    "friction_margin_N": 4.424101975301035,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 22.174449405341264,
+    "max_normal_N": 97.93808038778153
+  },
+  "d225_m2.75_front/rule": {
+    "friction_margin_N": 3.151789811781292,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 20.45138143867767,
+    "max_normal_N": 99.6688027227546
+  },
+  "d225_m2.75_rear/fixed": {
+    "friction_margin_N": 6.986679037034206,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 25.682035675117007,
+    "max_normal_N": 94.4315030785713
+  },
+  "d225_m2.75_rear/rule": {
+    "friction_margin_N": 3.1291669404320377,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 20.361475539175515,
+    "max_normal_N": 99.72888445428592
+  },
+  "d225_m2.75_side/fixed": {
+    "friction_margin_N": 4.223233430622647,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 21.49805651835329,
+    "max_normal_N": 98.54531940121976
+  },
+  "d225_m2.75_side/rule": {
+    "friction_margin_N": 1.6457764907602037,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 17.941240844638152,
+    "max_normal_N": 101.98741670040131
+  },
+  "d225_m3.25_center/fixed": {
+    "friction_margin_N": 2.9868617608292425,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 21.200529555346364,
+    "max_normal_N": 101.39157001100097
+  },
+  "d225_m3.25_center/rule": {
+    "friction_margin_N": 2.9868617608292425,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 21.200529555346364,
+    "max_normal_N": 101.39157001100097
+  },
+  "d225_m3.25_front/fixed": {
+    "friction_margin_N": 1.4735592630399168,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 19.127750063015387,
+    "max_normal_N": 103.46367149418938
+  },
+  "d225_m3.25_front/rule": {
+    "friction_margin_N": 1.4735592630399168,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 19.127750063015387,
+    "max_normal_N": 103.46367149418938
+  },
+  "d225_m3.25_rear/fixed": {
+    "friction_margin_N": 4.501918570396622,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 23.27331592262288,
+    "max_normal_N": 99.31943910506406
+  },
+  "d225_m3.25_rear/rule": {
+    "friction_margin_N": 3.2260882209115618,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 21.54877696717665,
+    "max_normal_N": 101.04610451176383
+  },
+  "d225_m3.25_side/fixed": {
+    "friction_margin_N": 1.2413800164364392,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 18.32800344962628,
+    "max_normal_N": 104.18292116537832
+  },
+  "d225_m3.25_side/rule": {
+    "friction_margin_N": 1.2413800164364392,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 18.32800344962628,
+    "max_normal_N": 104.18292116537832
+  },
+  "d275_m0.25_center/fixed": {
+    "friction_margin_N": 13.373355680899621,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 31.796069115535136,
+    "max_normal_N": 75.90263076305826
+  },
+  "d275_m0.25_center/rule": {
+    "friction_margin_N": 3.4488039156088792,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 17.67429174977408,
+    "max_normal_N": 90.03340949348801
+  },
+  "d275_m0.25_front/fixed": {
+    "friction_margin_N": 13.26463211427738,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 31.636654588012444,
+    "max_normal_N": 76.06198354423826
+  },
+  "d275_m0.25_front/rule": {
+    "friction_margin_N": 3.3722759607960846,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 17.51496802329689,
+    "max_normal_N": 90.19274006640512
+  },
+  "d275_m0.25_rear/fixed": {
+    "friction_margin_N": 13.482136536667326,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 31.955480809992846,
+    "max_normal_N": 75.74326408391889
+  },
+  "d275_m0.25_rear/rule": {
+    "friction_margin_N": 3.5252536084301003,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 17.833618988566776,
+    "max_normal_N": 89.87407253736619
+  },
+  "d275_m0.25_side/fixed": {
+    "friction_margin_N": 13.236436720418165,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 31.570330959700566,
+    "max_normal_N": 76.11046181429613
+  },
+  "d275_m0.25_side/rule": {
+    "friction_margin_N": 3.3059990019702923,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 17.423784990340746,
+    "max_normal_N": 90.21675575707425
+  },
+  "d275_m1.25_center/fixed": {
+    "friction_margin_N": 7.617249375080142,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 25.691152498746554,
+    "max_normal_N": 86.96506608493797
+  },
+  "d275_m1.25_center/rule": {
+    "friction_margin_N": 3.0638455445070125,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 19.30761801373455,
+    "max_normal_N": 93.32634725713783
+  },
+  "d275_m1.25_front/fixed": {
+    "friction_margin_N": 7.072330601953066,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 24.894176171596758,
+    "max_normal_N": 87.76187882538467
+  },
+  "d275_m1.25_front/rule": {
+    "friction_margin_N": 3.166243728448908,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 19.446013519189485,
+    "max_normal_N": 93.18875590325264
+  },
+  "d275_m1.25_rear/fixed": {
+    "friction_margin_N": 8.162203788047474,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 26.48815504607795,
+    "max_normal_N": 86.16822262032105
+  },
+  "d275_m1.25_rear/rule": {
+    "friction_margin_N": 2.9639752169164506,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 19.16199975072967,
+    "max_normal_N": 93.47210965885813
+  },
+  "d275_m1.25_side/fixed": {
+    "friction_margin_N": 6.931426557823901,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 24.560557889140554,
+    "max_normal_N": 88.00752118172639
+  },
+  "d275_m1.25_side/rule": {
+    "friction_margin_N": 2.362936591869378,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 18.12594293708473,
+    "max_normal_N": 94.31830260203466
+  },
+  "d275_m1.75_center/fixed": {
+    "friction_margin_N": 4.725011308910219,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 22.632048741509173,
+    "max_normal_N": 92.50101168748502
+  },
+  "d275_m1.75_center/rule": {
+    "friction_margin_N": 2.801567660053946,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 19.948555788980546,
+    "max_normal_N": 95.17086254085267
+  },
+  "d275_m1.75_front/fixed": {
+    "friction_margin_N": 3.961482101299941,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 21.516277164871795,
+    "max_normal_N": 93.6165368789702
+  },
+  "d275_m1.75_front/rule": {
+    "friction_margin_N": 2.687999657543397,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 19.735631022824695,
+    "max_normal_N": 95.3875307359498
+  },
+  "d275_m1.75_rear/fixed": {
+    "friction_margin_N": 5.488862883599346,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 23.747854781312352,
+    "max_normal_N": 91.38544636297549
+  },
+  "d275_m1.75_rear/rule": {
+    "friction_margin_N": 2.907034537274704,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 20.15329378457049,
+    "max_normal_N": 94.96295827003416
+  },
+  "d275_m1.75_side/fixed": {
+    "friction_margin_N": 3.7644900496487104,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 21.048726850728407,
+    "max_normal_N": 93.96178843860987
+  },
+  "d275_m1.75_side/rule": {
+    "friction_margin_N": 1.8325499978061917,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 18.33670526377435,
+    "max_normal_N": 96.60347928303038
+  },
+  "d275_m2.25_center/fixed": {
+    "friction_margin_N": 1.8258254442222377,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 19.569024866721183,
+    "max_normal_N": 98.03971932845288
+  },
+  "d275_m2.25_center/rule": {
+    "friction_margin_N": 1.8258254442222377,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 19.569024866721183,
+    "max_normal_N": 98.03971932845288
+  },
+  "d275_m2.25_front/fixed": {
+    "friction_margin_N": -0.001754745561379778,
+    "worst_foot": "RR",
+    "worst_time_s": 4.27,
+    "first_slack_breach_s": 4.255,
+    "min_normal_N": 13.051635003252569,
+    "max_normal_N": 105.34634626150198
+  },
+  "d275_m2.25_front/rule": {
+    "friction_margin_N": -0.001754745561379778,
+    "worst_foot": "RR",
+    "worst_time_s": 4.27,
+    "first_slack_breach_s": 4.255,
+    "min_normal_N": 13.051635003252569,
+    "max_normal_N": 105.34634626150198
+  },
+  "d275_m2.25_rear/fixed": {
+    "friction_margin_N": 2.807377710278276,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 21.003653344125162,
+    "max_normal_N": 96.60542745352413
+  },
+  "d275_m2.25_rear/rule": {
+    "friction_margin_N": 2.807377710278276,
+    "worst_foot": "RR",
+    "worst_time_s": 3.775,
+    "first_slack_breach_s": null,
+    "min_normal_N": 21.003653344125162,
+    "max_normal_N": 96.60542745352413
+  },
+  "d275_m2.25_side/fixed": {
+    "friction_margin_N": -0.0029356603723407204,
+    "worst_foot": "RR",
+    "worst_time_s": 4.29,
+    "first_slack_breach_s": 4.255,
+    "min_normal_N": 12.695658818150156,
+    "max_normal_N": 106.05958778329118
+  },
+  "d275_m2.25_side/rule": {
+    "friction_margin_N": -0.0029356603723407204,
+    "worst_foot": "RR",
+    "worst_time_s": 4.29,
+    "first_slack_breach_s": 4.255,
+    "min_normal_N": 12.695658818150156,
+    "max_normal_N": 106.05958778329118
+  },
+  "d275_m2.75_center/fixed": {
+    "friction_margin_N": -0.02355592810858287,
+    "worst_foot": "RR",
+    "worst_time_s": 3.27,
+    "first_slack_breach_s": 3.255,
+    "min_normal_N": 4.2884977763668815,
+    "max_normal_N": 117.84422265242392
+  },
+  "d275_m2.75_center/rule": {
+    "friction_margin_N": -0.02355592810858287,
+    "worst_foot": "RR",
+    "worst_time_s": 3.27,
+    "first_slack_breach_s": 3.255,
+    "min_normal_N": 4.2884977763668815,
+    "max_normal_N": 117.84422265242392
+  },
+  "d275_m2.75_front/fixed": {
+    "friction_margin_N": -0.028979434235871793,
+    "worst_foot": "RR",
+    "worst_time_s": 6.63,
+    "first_slack_breach_s": 3.235,
+    "min_normal_N": 2.4323032336126453,
+    "max_normal_N": 119.74291762309458
+  },
+  "d275_m2.75_front/rule": {
+    "friction_margin_N": -0.028979434235871793,
+    "worst_foot": "RR",
+    "worst_time_s": 6.63,
+    "first_slack_breach_s": 3.235,
+    "min_normal_N": 2.4323032336126453,
+    "max_normal_N": 119.74291762309458
+  },
+  "d275_m2.75_rear/fixed": {
+    "friction_margin_N": -0.010162409973180964,
+    "worst_foot": "RR",
+    "worst_time_s": 4.37,
+    "first_slack_breach_s": 4.242,
+    "min_normal_N": 9.099052044019956,
+    "max_normal_N": 115.70437025385554
+  },
+  "d275_m2.75_rear/rule": {
+    "friction_margin_N": -0.010162409973180964,
+    "worst_foot": "RR",
+    "worst_time_s": 4.37,
+    "first_slack_breach_s": 4.242,
+    "min_normal_N": 9.099052044019956,
+    "max_normal_N": 115.70437025385554
+  },
+  "d275_m2.75_side/fixed": {
+    "friction_margin_N": -0.02689393371877502,
+    "worst_foot": "RR",
+    "worst_time_s": 6.63,
+    "first_slack_breach_s": 3.235,
+    "min_normal_N": 2.1837908810726145,
+    "max_normal_N": 120.93960087334229
+  },
+  "d275_m2.75_side/rule": {
+    "friction_margin_N": -0.02689393371877502,
+    "worst_foot": "RR",
+    "worst_time_s": 6.63,
+    "first_slack_breach_s": 3.235,
+    "min_normal_N": 2.1837908810726145,
+    "max_normal_N": 120.93960087334229
+  },
+  "d275_m3.25_center/fixed": {
+    "friction_margin_N": -0.022250262702018242,
+    "worst_foot": "RL",
+    "worst_time_s": 3.53,
+    "first_slack_breach_s": 3.195,
+    "min_normal_N": 2.0005890031949383,
+    "max_normal_N": 124.92666311644213
+  },
+  "d275_m3.25_center/rule": {
+    "friction_margin_N": -0.022250262702018242,
+    "worst_foot": "RL",
+    "worst_time_s": 3.53,
+    "first_slack_breach_s": 3.195,
+    "min_normal_N": 2.0005890031949383,
+    "max_normal_N": 124.92666311644213
+  },
+  "d275_m3.25_front/fixed": {
+    "friction_margin_N": -0.009407761102488976,
+    "worst_foot": "RL",
+    "worst_time_s": 6.61,
+    "first_slack_breach_s": 2.9299999999999997,
+    "min_normal_N": 2.219406672539189,
+    "max_normal_N": 127.31282600471833
+  },
+  "d275_m3.25_front/rule": {
+    "friction_margin_N": -0.009407761102488976,
+    "worst_foot": "RL",
+    "worst_time_s": 6.61,
+    "first_slack_breach_s": 2.9299999999999997,
+    "min_normal_N": 2.219406672539189,
+    "max_normal_N": 127.31282600471833
+  },
+  "d275_m3.25_rear/fixed": {
+    "friction_margin_N": -0.025795690498684465,
+    "worst_foot": "RL",
+    "worst_time_s": 6.61,
+    "first_slack_breach_s": 3.235,
+    "min_normal_N": 2.6256805036522404,
+    "max_normal_N": 122.54555583801934
+  },
+  "d275_m3.25_rear/rule": {
+    "friction_margin_N": -0.025795690498684465,
+    "worst_foot": "RL",
+    "worst_time_s": 6.61,
+    "first_slack_breach_s": 3.235,
+    "min_normal_N": 2.6256805036522404,
+    "max_normal_N": 122.54555583801934
+  },
+  "d275_m3.25_side/fixed": {
+    "friction_margin_N": -0.012626666478227078,
+    "worst_foot": "RR",
+    "worst_time_s": 6.65,
+    "first_slack_breach_s": 2.9099999999999997,
+    "min_normal_N": 2.0019127106823795,
+    "max_normal_N": 129.40662463107256
+  },
+  "d275_m3.25_side/rule": {
+    "friction_margin_N": -0.012626666478227078,
+    "worst_foot": "RR",
+    "worst_time_s": 6.65,
+    "first_slack_breach_s": 2.9099999999999997,
+    "min_normal_N": 2.0019127106823795,
+    "max_normal_N": 129.40662463107256
+  }
+}
