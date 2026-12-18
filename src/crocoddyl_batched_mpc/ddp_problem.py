@@ -45,6 +45,15 @@ class DDPProblem:
     regularization_factor: float = 10.0
     gap_tolerance: float = 1e-9
     gap_penalty: float = 10.0
+    # Optional nonstationary shooting models. Costs include the terminal node.
+    stage_dynamics: tuple[DynamicsModel, ...] | None = None
+    stage_costs: tuple[CostModel, ...] | None = None
+
+    def dynamics_at(self, t: int) -> DynamicsModel:
+        return self.dynamics if self.stage_dynamics is None else self.stage_dynamics[t]
+
+    def cost_at(self, t: int) -> CostModel:
+        return self.cost if self.stage_costs is None else self.stage_costs[t]
 
     def __post_init__(self) -> None:
         """Validate problem dimensions and parameters."""
@@ -86,7 +95,22 @@ class DDPProblem:
         object.__setattr__(self, "dtype", inferred_dtype)
         if self.dtype not in (torch.float32, torch.float64):
             raise ValueError("DDP currently supports float32 and float64")
-        for name, model in (("dynamics", self.dynamics), ("cost", self.cost)):
+        models = [("dynamics", self.dynamics), ("cost", self.cost)]
+        for label, stages, expected in (
+            ("stage_dynamics", self.stage_dynamics, self.horizon),
+            ("stage_costs", self.stage_costs, self.horizon + 1),
+        ):
+            if stages is not None:
+                if not isinstance(stages, tuple) or len(stages) != expected:
+                    raise ValueError(f"{label} requires a tuple of {expected} models")
+                models.extend((f"{label}[{t}]", model) for t, model in enumerate(stages))
+        for name, model in models:
+            if (model.nx, getattr(model, "ndx", model.nx), model.nu) != (
+                self.nx,
+                self.ndx,
+                self.nu,
+            ):
+                raise ValueError(f"{name} incompatible state/control dimensions")
             model_device = getattr(model, "device", None)
             model_dtype = getattr(model, "dtype", None)
             if model_device is not None:

@@ -169,19 +169,19 @@ class TorchDDPBackend:
         )
         xs[:, 0] = x0
         for t in range(problem.horizon):
-            xs[:, t + 1] = problem.dynamics.calc(xs[:, t], us[:, t])
+            xs[:, t + 1] = problem.dynamics_at(t).calc(xs[:, t], us[:, t])
         return xs
 
     def _compute_cost(self, problem: DDPProblem, xs: Tensor, us: Tensor) -> Tensor:
         cost = torch.zeros(problem.batch_size, device=xs.device, dtype=xs.dtype)
         for t in range(problem.horizon):
-            cost += problem.cost.calc(xs[:, t], us[:, t])
-        return cost + problem.cost.calc(xs[:, problem.horizon], None)
+            cost += problem.cost_at(t).calc(xs[:, t], us[:, t])
+        return cost + problem.cost_at(problem.horizon).calc(xs[:, problem.horizon], None)
 
     def _compute_gaps(self, problem: DDPProblem, xs: Tensor, us: Tensor) -> Tensor:
         gaps = xs.new_empty(problem.batch_size, problem.horizon, problem.ndx)
         for t in range(problem.horizon):
-            predicted = problem.dynamics.calc(xs[:, t], us[:, t])
+            predicted = problem.dynamics_at(t).calc(xs[:, t], us[:, t])
             gaps[:, t] = problem.manifold.diff(predicted, xs[:, t + 1])
         return gaps
 
@@ -204,7 +204,7 @@ class TorchDDPBackend:
         offsets = torch.zeros(batch, horizon, nu, device=device, dtype=dtype)
         eye_nu = torch.eye(nu, device=device, dtype=dtype)
 
-        Vx, _, Vxx, _, _ = problem.cost.calc_diff(xs[:, horizon], None)
+        Vx, _, Vxx, _, _ = problem.cost_at(problem.horizon).calc_diff(xs[:, horizon], None)
         self._check_derivative("terminal lx", Vx, (batch, ndx))
         self._check_derivative("terminal lxx", Vxx, (batch, ndx, ndx))
         derivatives_finite = torch.isfinite(Vx).all(-1) & torch.isfinite(Vxx).flatten(1).all(-1)
@@ -212,8 +212,8 @@ class TorchDDPBackend:
         expected = torch.zeros(batch, device=device, dtype=dtype)
 
         for t in reversed(range(horizon)):
-            Fx, Fu = problem.dynamics.calc_diff(xs[:, t], us[:, t])
-            lx, lu, lxx, luu, lxu = problem.cost.calc_diff(xs[:, t], us[:, t])
+            Fx, Fu = problem.dynamics_at(t).calc_diff(xs[:, t], us[:, t])
+            lx, lu, lxx, luu, lxu = problem.cost_at(t).calc_diff(xs[:, t], us[:, t])
             assert lu is not None and luu is not None and lxu is not None
             for name, value, shape in (
                 ("Fx", Fx, (batch, ndx, ndx)),
@@ -234,7 +234,7 @@ class TorchDDPBackend:
             if self.feasibility_mode and not problem.manifold.is_flat:
                 # Dynamics derivatives live at f(x,u); Vx/Vxx live at nominal x[t+1].
                 # Pull output derivatives into that residual chart before applying gap.
-                predicted = problem.dynamics.calc(xs[:, t], us[:, t])
+                predicted = problem.dynamics_at(t).calc(xs[:, t], us[:, t])
                 transport = problem.manifold.diff_jacobian(predicted, xs[:, t + 1])
                 stage_finite &= torch.isfinite(transport).flatten(1).all(-1)
                 derivatives_finite &= stage_finite
@@ -312,7 +312,7 @@ class TorchDDPBackend:
             for t in range(horizon):
                 dx = problem.manifold.diff(xs_candidate[:, t], xs_nominal[:, t])
                 us_candidate[:, t] = us_nominal[:, t] + alpha * offsets[:, t] + _mv(gains[:, t], dx)
-                predicted = problem.dynamics.calc(xs_candidate[:, t], us_candidate[:, t])
+                predicted = problem.dynamics_at(t).calc(xs_candidate[:, t], us_candidate[:, t])
                 if self.feasibility_mode:
                     xs_candidate[:, t + 1] = problem.manifold.integrate(
                         predicted, (alpha - 1.0) * gaps_nominal[:, t]

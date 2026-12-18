@@ -69,7 +69,7 @@ class MPCController:
                     initial_states = torch.empty_like(self._warm_states)
                     initial_states[:, 0] = state
                     for t in range(problem.horizon):
-                        initial_states[:, t + 1] = problem.dynamics.calc(
+                        initial_states[:, t + 1] = problem.dynamics_at(t).calc(
                             initial_states[:, t], initial[:, t]
                         )
                 else:
@@ -87,7 +87,9 @@ class MPCController:
             )
             if getattr(self.solver.backend, "uses_state_guess", False):
                 assert self._warm_states is not None
-                tail = problem.dynamics.calc(result.xs[:, -1], result.us[:, -1])
+                tail = problem.dynamics_at(problem.horizon - 1).calc(
+                    result.xs[:, -1], result.us[:, -1]
+                )
                 shifted_states = torch.cat((result.xs[:, 1:], tail[:, None]), dim=1)
                 self._warm_states.copy_(
                     torch.where(result.usable[:, None, None], shifted_states, self._warm_states)
