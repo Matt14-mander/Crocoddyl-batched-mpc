@@ -108,7 +108,7 @@ class ScheduledSQP:
         cost = self.backend._compute_cost(p, x, u)
         return x, f, cost, violation
 
-    def _subproblem(self, x, u, f):
+    def _subproblem(self, x, u, f, *, sensitivities=None):
         p = self.p
         b, T, n = u.shape
         eye = torch.eye(T * n, dtype=u.dtype, device=u.device)
@@ -119,6 +119,8 @@ class ScheduledSQP:
         rows = []
         rhs = []
         for t in range(T + 1):
+            if sensitivities is not None:
+                sensitivities.append(X)
             lx, lu, lxx, luu, lxu = p.cost_at(t).calc_diff(x[:, t], u[:, t] if t < T else None)
             H = H + X.mT @ lxx @ X
             g = g + _mv(X.mT, lx)
@@ -157,6 +159,8 @@ class ScheduledSQP:
         limit = self.c.torque_limits
         G = torch.cat([*rows, box, -box], 1)
         h = torch.cat([*rhs, (limit - u).flatten(1), (limit + u).flatten(1)], 1)
+        if sensitivities is not None:
+            return (H + H.mT) * 0.5, g, G, h
         return solve_inequality_qp((H + H.mT) * 0.5, g, G, h, iterations=32, tolerance=1e-8)
 
     def solve(self, x0, guess, iterations=4):

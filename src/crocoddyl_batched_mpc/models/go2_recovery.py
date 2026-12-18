@@ -1,0 +1,206 @@
+"""Optional transition constraints and fixed-budget restoration for hybrid Go2 SQP."""
+
+import torch
+
+from ..qp import solve_inequality_qp
+from .go2_impact import plastic_impact
+from .go2_scheduled_sqp import ScheduledResult, ScheduledSQP
+
+
+def approach_velocity(stage, x, u):
+    pre = stage.flow.calc(x, u)
+    J = stage.target._contact_system(pre)[2]
+    return (J @ pre[:, 19:, None]).squeeze(-1)
+
+
+class RecoverySQP(ScheduledSQP):
+    """Flat ground, consecutive swing intervals and fixed commanded contacts.
+
+    Reserve the final two QPs (four in early/adaptive mode) for minimum-change
+    feasibility restoration where needed. Track the last cost step separately.
+    """
+
+    def __init__(self, p, *, mode, **kw):
+        super().__init__(p, **kw)
+        if mode not in (
+            "restore",
+            "speed",
+            "height",
+            "unload",
+            "motion",
+            "joint",
+            "scaled",
+            "early",
+            "adaptive",
+        ):
+            raise ValueError("unknown experiment mode")
+        self.adaptive = mode == "adaptive"
+        self.reserve = 4 if mode in ("early", "adaptive") else 2
+        if self.reserve == 4:
+            mode = "joint"
+        if not self.events or not self.constrain_anchors:
+            raise ValueError("expected hybrid impulse and landing constraints")
+        self.recover = mode in ("restore", "joint", "speed", "height", "unload")
+        self.scaled = self.recover or mode == "scaled"
+        self.speed = mode in ("speed", "motion", "joint")
+        self.height = mode in ("height", "motion", "joint")
+        self.unload = mode in ("unload", "motion", "joint")
+        self.stats = {}
+        # Last stance stage before a commanded release. No presumption about t=0 predecessors.
+        if self.unload:
+            release = self.mask[:, :-1] & ~self.mask[:, 1:]
+            upper = self.bound[:, :-1, 5::6]
+            if ((-self.bound[:, :-1, 4::6] >= 30.0) & release).any():
+                raise ValueError("unloading cap conflicts with force floor")
+            upper.copy_(torch.where(release, upper.clamp_max(30.0), upper))
+        self.interior = {}
+        if self.height:
+            for t in range(1, p.horizon):
+                swing = ~(self.mask[:, t - 1] | self.mask[:, t])
+                if swing.any():
+                    middle = (
+                        swing & ~self.mask[:, t - 2] & ~self.mask[:, t + 1]
+                        if 2 <= t < p.horizon - 1
+                        else torch.zeros_like(swing)
+                    )
+                    self.interior[t] = (swing, torch.where(middle, 5.0, 1.0).to(p.dtype))
+        speed_limit = self.bound.new_tensor([0.08, 0.08, -0.005] * 4)
+        self.upper = speed_limit
+        self.lower = self.bound.new_tensor([-0.08, -0.08, -0.24] * 4)
+
+    def _metrics(self, x, u, f):
+        # Use separate physical scales for the line search. The acceptance
+        # certificate always checks raw residuals using the inherited tolerance.
+        parts = []
+
+        def add(y, scale):
+            parts.append((y.flatten(1).amax(1).clamp_min(0), scale))
+
+        add(f.flatten(2) @ self.faces.mT - self.bound, 40.0)
+        add(u.abs() - self.c.torque_limits, 20.0)
+        for t, (faces, active) in self.events.items():
+            stage = self.p.dynamics_at(t)
+            pre = stage.flow.calc(x[:, t], u[:, t])
+            _, imp = plastic_impact(stage.target, pre)
+            add((faces @ imp.reshape(-1, 12, 1)).squeeze(-1).masked_fill(~active, 0.0), 1.0)
+            support = stage.target.contact_mask & stage.landing[:, None]
+            err = stage.target.foot_positions(x[:, t + 1, :19]) - stage.target.contact_positions
+            add((1000 * err.abs() - 1.1).masked_fill(~support[:, :, None], 0.0), 1.1)
+            if self.speed:
+                selected = (stage.target.contact_mask & ~stage.flow.contact_mask).repeat_interleave(
+                    3, 1
+                )
+                v = (stage.target._contact_system(pre)[2] @ pre[:, 19:, None]).squeeze(-1)
+                add(torch.maximum(v - self.upper, self.lower - v).masked_fill(~selected, 0.0), 0.1)
+        if self.interior:
+            z = 1000 * self.p.dynamics.foot_positions(x[:, :, :19])[..., 2]
+            for t, (active, required) in self.interior.items():
+                add((required - z[:, t]).masked_fill(~active, 0.0), 5.0)
+        raw = torch.stack([v for v, _ in parts], 1).amax(1)
+        norm = torch.stack([v / scale for v, scale in parts], 1).amax(1)
+        return raw, norm if self.scaled else raw
+
+    def _trial(self, x0, u):
+        p = self.p
+        x = self.backend._rollout(p, x0, u)
+        f = torch.stack(
+            [
+                p.dynamics_at(t).contact_dynamics(x[:, t], u[:, t]).forces_world
+                for t in range(p.horizon)
+            ],
+            1,
+        )
+        return x, f, self.backend._compute_cost(p, x, u), *self._metrics(x, u, f)
+
+    def evaluate(self, x0, u):
+        return self._trial(x0, u)[:4]
+
+    def _direction(self, x, u, f, restore):
+        states = []
+        H, g, G, b = super()._subproblem(x, u, f, sensitivities=states)
+        p = self.p
+        eye = torch.eye(g.shape[1], device=g.device, dtype=g.dtype)
+        rows = [G]
+        bounds = [b]
+        for t, (active, height) in self.interior.items():
+            # Full foot Jacobian, including rows suppressed in the stance KKT.
+            node = p.dynamics_at(t)
+            _, _, J, _ = node.quantities(x[:, t, :19], x[:, t, 19:])
+            z = node.foot_positions(x[:, t, :19])[:, :, 2]
+            rows.append(
+                (-1000 * J[:, 2::3] @ states[t][:, :18]).masked_fill(~active[:, :, None], 0.0)
+            )
+            bounds.append(torch.where(active, 1000 * z - height - 0.001, 1.0))
+        if self.speed:
+            for t in self.events:
+                stage = p.dynamics_at(t)
+                active = (stage.target.contact_mask & ~stage.flow.contact_mask).repeat_interleave(
+                    3, 1
+                )
+
+                def speed(y, w, stage=stage):
+                    return approach_velocity(stage, y, w)
+
+                vt = speed(x[:, t], u[:, t])
+                vx, vu = stage.flow._local_jacobians(speed, x[:, t], u[:, t])
+                jac = (vx @ states[t] + vu @ eye[t * p.nu : (t + 1) * p.nu]).masked_fill(
+                    ~active[:, :, None], 0.0
+                )
+                rows.extend((jac, -jac))
+                bounds.extend(
+                    (
+                        torch.where(active, self.upper - vt - 1e-5, 1.0),
+                        torch.where(active, vt - self.lower - 1e-5, 1.0),
+                    )
+                )
+        G, b = torch.cat(rows, 1), torch.cat(bounds, 1)
+        if self.scaled:
+            scale = G.norm(dim=2).clamp(0.1, 100.0)
+            G, b = G / scale[:, :, None], b / scale
+        H = torch.where(restore[:, None, None], eye, H)
+        g = torch.where(restore[:, None], 0.0, g)
+        return solve_inequality_qp(H, g, G, b, iterations=32, tolerance=1e-8)
+
+    def solve(self, x0, guess, iterations=8):
+        self.p.validate_state(x0)
+        if guess.shape != (self.p.batch_size, self.p.horizon, self.p.nu) or iterations < 1:
+            raise ValueError("invalid SQP input")
+        u = guess.clone()
+        x, f, c, v, m = self._trial(x0, u)
+        tol = self.c.tolerance
+        count = torch.zeros_like(v, dtype=torch.long)
+        restored = count.clone()
+        failures = count.clone()
+        tracking = torch.zeros_like(v)
+        alphas = (
+            (1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125) if self.scaled else (1.0, 0.5, 0.25, 0.125)
+        )
+        for i in range(iterations):
+            restore = (
+                (v > tol)
+                & self.recover
+                & ((i >= max(1, iterations - self.reserve)) | (self.adaptive & (failures > 0)))
+            )
+            qp = self._direction(x, u, f, restore)
+            norm = qp.x.abs().amax(1)
+            tracking = torch.where(restore, tracking, norm)
+            failures += (~qp.converged).long()
+            chosen = torch.zeros_like(restore)
+            start = u
+            for a in alphas:
+                un = start + a * qp.x.reshape_as(u)
+                xn, fn, cn, vn, mn = self._trial(x0, un)
+                better = torch.where(v > tol, (vn <= tol) | (mn < m), (vn <= tol) & (cn < c))
+                take = ~chosen & qp.converged & better & torch.isfinite(cn)
+                x = torch.where(take[:, None, None], xn, x)
+                f = torch.where(take[:, None, None, None], fn, f)
+                u = torch.where(take[:, None, None], un, u)
+                c, v, m = (torch.where(take, new, old) for new, old in ((cn, c), (vn, v), (mn, m)))
+                count += take.long()
+                restored += (take & restore).long()
+                chosen |= take
+                if (chosen | ~qp.converged | (norm < 1e-8)).all():
+                    break
+        feasible = (v <= tol) & torch.isfinite(c) & self.p.manifold.is_valid(x).all(1)
+        self.stats = dict(restored=restored, qp_failures=failures, tracking=tracking, normalized=m)
+        return ScheduledResult(x, u, f, c, v, feasible, qp.converged, count, norm, qp.iterations)
