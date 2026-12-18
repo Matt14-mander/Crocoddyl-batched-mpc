@@ -1,0 +1,208 @@
+"""Contact-scheduled condensed local MPC. One independent torque per stage."""
+
+import torch
+
+from .models.go2_torch import _mv
+from .qp import solve_inequality_qp
+from .result import MPCResult, SolveStatus
+
+
+class ContactPreviewMPC:
+    """Reuse Go2WalkMPC's physical model and limits, with independent warm state.
+    Linearize the acceleration map at measured state under each prescribed mode.
+    Couple controls via a semi-implicit double integrator and validate the
+    entire solution with nonlinear dynamics. Scheduled switches assume soft
+    touchdown (continuous velocity), no impact/reset is applied to the plant.
+    """
+
+    def __init__(self, tracker, horizon=5):
+        if horizon < 2:
+            raise ValueError("need at least two stages")
+        self.base = tracker
+        self.constraints = tracker.constraints
+        self.model = tracker.model
+        self.horizon = T = horizon
+        self.dt = dt = tracker.dt
+        B = tracker.batch_size
+        self.eye = torch.eye(T, device=tracker.device, dtype=tracker.dtype)
+        self.I = torch.eye(T * 12, device=tracker.device, dtype=tracker.dtype)
+        self.warm = self.eye.new_zeros(B, T, 12)
+        self.index = torch.arange(T, device=tracker.device)
+        lag = (self.index[:, None] - self.index[None, :]).to(self.eye)
+        self.pos = (lag + 1).clamp_min(0) * dt**2
+        self.vel = (lag >= 0).to(self.eye) * dt
+        self.time = (self.index.to(self.eye) + 1) * dt
+
+    def reset(self, mask=None):
+        if mask is None:
+            self.warm.zero_()
+        else:
+            self.warm.masked_fill_(mask[:, None, None], 0.0)
+
+    @torch.no_grad()
+    def compute(self, state, ref, acc, masks, anchors):
+        """Solve for state[B,37], ref[B,T+1,37], acc[B,T,18], bool masks[B,T,4]
+        and world anchors[B,T,4,3]. Return first torque and the validated MPCResult.
+        Forces are available as self.forces[B,T,4,3] for usable rows.
+        """
+        m = self.base
+        B, T = m.batch_size, self.horizon
+        for x, shape in [
+            (state, (B, 37)),
+            (ref, (B, T + 1, 37)),
+            (acc, (B, T, 18)),
+            (masks, (B, T, 4)),
+            (anchors, (B, T, 4, 3)),
+        ]:
+            if (
+                x.shape != shape
+                or x.device != m.device
+                or x.dtype != (torch.bool if x is masks else m.dtype)
+            ):
+                raise ValueError(f"preview input expected {shape} on {m.device}")
+        valid = self.model.manifold.is_valid(state) & self.model.manifold.is_valid(ref).all(1)
+        valid &= torch.isfinite(anchors).flatten(1).all(1) & torch.isfinite(acc).flatten(1).all(1)
+
+        def limits(x):
+            return (
+                (x[..., 7:19] >= self.model.lower_limits)
+                & (x[..., 7:19] <= self.model.upper_limits)
+            ).all(-1)
+
+        valid &= limits(state) & limits(ref).all(1)
+        valid &= (self.model.foot_positions(state[:, :19])[..., 2] >= -0.002).all(1)
+        fixed = masks[:, 1:] & masks[:, :-1]
+        valid &= (
+            (~fixed | ((anchors[:, 1:] - anchors[:, :-1]).abs().amax(-1) < 1e-9)).flatten(1).all(1)
+        )
+        x = torch.where(valid[:, None], state, self.model.standing_state)
+        ref = torch.where(valid[:, None, None], ref, self.model.standing_state)
+        anchors = torch.where(valid[:, None, None, None], anchors, self.model.contact_positions)
+        acc = torch.where(valid[:, None, None], acc, 0.0)
+        # Flatten only the independent KKT systems, not the trajectory optimization.
+        a, A, f, F = m._maps(
+            x[:, None].expand(-1, T, -1).reshape(-1, 37),
+            contact_mask=masks.flatten(0, 1),
+            contact_positions=anchors.flatten(0, 1),
+        )
+        a, A, f, F = [v.reshape(B, T, *v.shape[1:]) for v in (a, A, f, F)]
+
+        def blocks(coeff, mat):
+            return (
+                (coeff[None, :, :, None, None] * mat[:, None])
+                .transpose(2, 3)
+                .reshape(B, T * mat.size(2), 12 * T)
+            )
+
+        D = blocks(self.eye, A)
+        P = blocks(self.pos, A)
+        V = blocks(self.vel, A)
+        v = x[:, None, 19:]
+        delta = self.model.manifold.diff(ref, x[:, None].expand_as(ref))
+        target = acc + 200 * delta[:, :1, :18] + 30 * (ref[:, :1, 19:] - v)
+        residual = torch.cat(
+            (
+                a - target,
+                self.time[None, :, None] * v + self.pos @ a - delta[:, 1:, :18],
+                v + self.vel @ a - ref[:, 1:, 19:],
+            ),
+            1,
+        ).flatten(1)
+        M = torch.cat((D, P, V), 1)
+        weight = torch.cat([w.repeat(T) for w in (m.acceleration_weight, *m.state_weight.chunk(2))])
+        W = M.transpose(1, 2) * weight
+        H = W @ M + 1e-5 * self.I
+        g = _mv(W, residual)
+        C = m.constraints.force_matrix
+        active = masks.repeat_interleave(6, -1)
+        Gf = blocks(self.eye, torch.where(active[..., None], C @ F, 0.0))
+        b = torch.where(active, m.constraints.force_bound - _mv(C, f) - m.force_margin, 1.0)
+        G = torch.cat((Gf, self.I.expand(B, -1, -1), -self.I.expand(B, -1, -1)), 1)
+        bounds = torch.cat(
+            (
+                b.flatten(1),
+                (m.constraints.torque_limits - 1e-5).repeat(2 * T).expand(B, -1),
+            ),
+            1,
+        )
+        scale = G.norm(dim=-1).clamp_min(1.0)
+        qp = solve_inequality_qp(
+            H,
+            g,
+            G / scale[..., None],
+            bounds / scale,
+            initial=self.warm.flatten(1),
+            iterations=m.qp_iterations,
+        )
+        u = qp.x.reshape(B, T, 12)
+        xs = [x]
+        forces = []
+        ok = valid & qp.feasible
+        for j in range(T):
+            x, force, foot = m._physics(x, u[:, j], masks[:, j], anchors[:, j])
+            violation = _mv(C, force.flatten(1)) - m.constraints.force_bound * active[:, j]
+            ok &= (
+                (violation.amax(-1) <= 1e-7)
+                & (foot[..., 2] >= -0.002).all(-1)
+                & limits(x)
+                & self.model.manifold.is_valid(x)
+            )
+            ok &= (u[:, j].abs() <= m.constraints.torque_limits + 1e-7).all(-1)
+            ok &= torch.where(masks[:, j, :, None], 0.0, force).abs().flatten(1).amax(1) <= 1e-9
+            xs.append(x)
+            forces.append(force)
+        self.forces = torch.stack(forces, 1)
+        xs = torch.stack(xs, 1)
+        cost = (self.model.manifold.diff(xs[:, 1:], ref[:, 1:]).square() * m.state_weight).sum(
+            (1, 2)
+        )
+        ok &= torch.isfinite(cost)
+        self.warm.copy_(
+            torch.where(ok[:, None, None], u[:, self.index.add(1).clamp_max(T - 1)], 0.0)
+        )
+        status = torch.where(
+            ok,
+            torch.where(qp.converged, SolveStatus.SUCCESS, SolveStatus.MAX_ITERATIONS),
+            torch.where(valid, SolveStatus.NO_FEASIBLE_CANDIDATE, SolveStatus.NUMERICAL_FAILURE),
+        )
+        res = MPCResult(
+            xs.masked_fill(~ok[:, None, None], float("nan")),
+            u.masked_fill(~ok[:, None, None], float("nan")),
+            cost.masked_fill(~ok, float("nan")),
+            status,
+            qp.iterations,
+            ok,
+        )
+        return res.action, res
+
+
+def flight_preview(plan, model, state, library, horizon, dt, anchors, destinations):
+    """Map a ten-channel FlightPlan to batched MPC inputs, including touchdown XY.
+
+    destinations[B,T,4,3] gives world touchdown points at potential landing nodes.
+    A stance anchor changes only at a swing-to-stance transition. The caller
+    supplies measured stance anchors for node zero. This adapter targets the
+    L0 vertical swing library and does not synthesize a CoM transfer.
+    """
+    from .locomotion import tracking_reference
+
+    if horizon < 2:
+        raise ValueError("need at least two stages")
+    ref, _, _ = tracking_reference(plan, model, state, library, horizon, dt)
+    phase = plan.phase[:, :horizon]
+    masks = phase == 0
+    if anchors.shape != (len(state), 4, 3) or destinations.shape != (
+        len(state),
+        horizon,
+        4,
+        3,
+    ):
+        raise ValueError("expected initial [B,4,3] and scheduled [B,T,4,3] anchors")
+    acc = state.new_zeros(len(state), horizon, 18)
+    legs = torch.arange(4, device=state.device)
+    acc[:, :, 6:] = library[phase, legs, 6:].flatten(2)
+    gained = masks[:, 1:] & ~masks[:, :-1]
+    indices = torch.arange(1, horizon, device=state.device)[None, :, None] * gained
+    indices = torch.cat((torch.zeros_like(indices[:, :1]), indices), 1).cummax(1).values
+    points = torch.cat((anchors[:, None], destinations[:, 1:]), 1)
+    return ref, acc, masks, points.gather(1, indices[..., None].expand_as(points))
