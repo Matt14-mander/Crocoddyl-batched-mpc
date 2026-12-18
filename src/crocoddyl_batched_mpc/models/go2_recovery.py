@@ -124,7 +124,9 @@ class RecoverySQP(ScheduledSQP):
         bounds = [b]
         for t, (active, height) in self.interior.items():
             # Full foot Jacobian, including rows suppressed in the stance KKT.
-            node = p.dynamics_at(t)
+            # A rolling window can end inside a swing. Geometry is independent
+            # of the support mask and has no distinct terminal dynamics.
+            node = p.dynamics_at(min(t, p.horizon - 1))
             _, _, J, _ = node.quantities(x[:, t, :19], x[:, t, 19:])
             z = node.foot_positions(x[:, t, :19])[:, :, 2]
             rows.append(
@@ -170,6 +172,8 @@ class RecoverySQP(ScheduledSQP):
         tol = self.c.tolerance
         count = torch.zeros_like(v, dtype=torch.long)
         restored = count.clone()
+        attempted = count.clone()
+        tracking_ok = torch.zeros_like(v, dtype=torch.bool)
         failures = count.clone()
         tracking = torch.zeros_like(v)
         alphas = (
@@ -182,6 +186,8 @@ class RecoverySQP(ScheduledSQP):
                 & ((i >= max(1, iterations - self.reserve)) | (self.adaptive & (failures > 0)))
             )
             qp = self._direction(x, u, f, restore)
+            attempted += restore.long()
+            tracking_ok = torch.where(restore, tracking_ok, qp.converged)
             norm = qp.x.abs().amax(1)
             tracking = torch.where(restore, tracking, norm)
             failures += (~qp.converged).long()
@@ -202,5 +208,12 @@ class RecoverySQP(ScheduledSQP):
                 if (chosen | ~qp.converged | (norm < 1e-8)).all():
                     break
         feasible = (v <= tol) & torch.isfinite(c) & self.p.manifold.is_valid(x).all(1)
-        self.stats = dict(restored=restored, qp_failures=failures, tracking=tracking, normalized=m)
+        self.stats = dict(
+            restored=restored,
+            qp_failures=failures,
+            tracking=tracking,
+            normalized=m,
+            restoration_attempts=attempted,
+            tracking_qp_ok=tracking_ok,
+        )
         return ScheduledResult(x, u, f, c, v, feasible, qp.converged, count, norm, qp.iterations)
