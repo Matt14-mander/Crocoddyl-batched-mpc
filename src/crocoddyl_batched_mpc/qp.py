@@ -22,7 +22,7 @@ class QPSolution:
 
 
 def solve_inequality_qp(
-    H, g, G, b, *, initial=None, initial_dual=None, iterations=12, tolerance=1e-7
+    H, g, G, b, *, initial=None, initial_dual=None, iterations=12, tolerance=1e-7, mark=None
 ):
     """min .5 x'Hx+g'x, Gx<=b. No soft constraints.
 
@@ -45,6 +45,8 @@ def solve_inequality_qp(
         limit = torch.where(direction < 0, -value / direction.clamp_max(-floor), float("inf"))
         return (fraction * limit.amin(-1)).clamp_max(1.0)
 
+    if mark is not None:
+        mark("init")
     for _ in range(iterations):
         rd = _mv(H, x) + g + _mv(G.transpose(-1, -2), z)
         rp = _mv(G, x) + s - b
@@ -57,13 +59,21 @@ def solve_inequality_qp(
         if g.device.type == "cpu" and bool((converged | ~valid).all()):
             break
         counts += active.to(torch.int64)
+        if mark is not None:
+            mark("residual")
         W = z / s.clamp_min(floor)
         matrix = H + G.transpose(-1, -2) @ (W[..., None] * G)
+        if mark is not None:
+            mark("matrix")
         L, info = torch.linalg.cholesky_ex(matrix, check_errors=False)
         valid &= info == 0
+        if mark is not None:
+            mark("factor")
 
         def direction(rc):
             rhs = -rd + _mv(G.transpose(-1, -2), (rc - z * rp) / s.clamp_min(floor))
+            if mark is not None:
+                mark("rhs")
             if g.device.type == "cpu":
                 dx = torch.cholesky_solve(rhs[..., None], L).squeeze(-1)
             else:
@@ -72,6 +82,8 @@ def solve_inequality_qp(
                 dx = torch.linalg.solve_triangular(
                     L.transpose(-1, -2), forward, upper=True
                 ).squeeze(-1)
+            if mark is not None:
+                mark("backsolve")
             ds = -rp - _mv(G, dx)
             dz = (-rc - z * ds) / s.clamp_min(floor)
             return dx, ds, dz
@@ -81,6 +93,8 @@ def solve_inequality_qp(
         ad = step_length(z, dz_aff, 1.0)
         mu_aff = ((s + ap[:, None] * ds_aff) * (z + ad[:, None] * dz_aff)).mean(-1)
         sigma = (mu_aff / mu.clamp_min(floor)).clamp(0, 1).pow(3)
+        if mark is not None:
+            mark("affine_step")
         dx, ds, dz = direction(s * z + ds_aff * dz_aff - sigma[:, None] * mu[:, None])
         ap = step_length(s, ds, 0.995)
         ad = step_length(z, dz, 0.995)
@@ -88,6 +102,8 @@ def solve_inequality_qp(
         x = torch.where(active[:, None], x + ap[:, None] * dx, x)
         s = torch.where(active[:, None], (s + ap[:, None] * ds).clamp_min(floor), s)
         z = torch.where(active[:, None], (z + ad[:, None] * dz).clamp_min(floor), z)
+        if mark is not None:
+            mark("update")
 
     violation = (_mv(G, x) - b).clamp_min(0).amax(-1)
     dual = (_mv(H, x) + g + _mv(G.transpose(-1, -2), z)).abs().amax(-1)
@@ -95,4 +111,6 @@ def solve_inequality_qp(
     finite = torch.isfinite(x).all(-1) & valid
     feasible = finite & (violation <= tolerance)
     converged = feasible & (dual <= tolerance) & (mu <= tolerance)
+    if mark is not None:
+        mark("final")
     return QPSolution(x, feasible, converged, violation, dual, z, counts)

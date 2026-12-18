@@ -16,10 +16,11 @@ class ContactPreviewMPC:
     touchdown (continuous velocity), no impact/reset is applied to the plant.
     """
 
-    def __init__(self, tracker, horizon=5):
+    def __init__(self, tracker, horizon=5, *, qp_solver=solve_inequality_qp):
         if horizon < 2:
             raise ValueError("need at least two stages")
         self.base = tracker
+        self.qp_solver = qp_solver
         self.constraints = tracker.constraints
         self.model = tracker.model
         self.horizon = T = horizon
@@ -51,19 +52,23 @@ class ContactPreviewMPC:
             else:
                 self.forces.masked_fill_(mask[:, None, None, None], 0.0)
 
-    def compute(self, state, ref, acc, masks, anchors, *, mark=None):
+    def compute(self, state, ref, acc, masks, anchors, *, mark=None, qp_mark=None):
         """Solve for state[B,37], ref[B,T+1,37], acc[B,T,18], bool masks[B,T,4]
         and world anchors[B,T,4,3]. Return first torque and the validated MPCResult.
         Forces are available as self.forces[B,T,4,3] for usable rows.
         """
         problem = Go2ContactProblem(ref, acc, masks, anchors, self.dt)
         result = (
-            self.solve(problem, state) if mark is None else self.solve(problem, state, mark=mark)
+            self.solve(problem, state)
+            if mark is None and qp_mark is None
+            else self.solve(problem, state, mark=mark, qp_mark=qp_mark)
         )
         return result.action, result
 
     @torch.no_grad()
-    def solve(self, problem: Go2ContactProblem, x0: torch.Tensor, *, mark=None) -> MPCResult:
+    def solve(
+        self, problem: Go2ContactProblem, x0: torch.Tensor, *, mark=None, qp_mark=None
+    ) -> MPCResult:
         """Optional mark(name) records completed stages without reading device data."""
         problem.validate(x0)
         m = self.base
@@ -153,13 +158,14 @@ class ContactPreviewMPC:
         bounds = bounds / scale
         if mark is not None:
             mark("build")
-        qp = solve_inequality_qp(
+        qp = self.qp_solver(
             H,
             g,
             G,
             bounds,
             initial=self.warm.flatten(1),
             iterations=m.qp_iterations,
+            mark=qp_mark,
         )
         if mark is not None:
             mark("qp")
