@@ -60,10 +60,8 @@ class Go2ContactConstraints:
         ).repeat(len(dynamics.feet))
         mask = getattr(dynamics, "contact_mask", None)
         if mask is not None:
-            if mask.ndim != 1:
-                raise ValueError("constraint setup requires a shared contact mask [4]")
             # Inactive feet must have zero force, including zero normal load.
-            self.force_bound *= mask.repeat_interleave(6).to(dynamics.dtype)
+            self.force_bound = self.force_bound * mask.repeat_interleave(6, dim=-1)
 
     def violations(self, torques, forces):
         torque = (torques.abs() - self.torque_limits).clamp_min(0).amax(-1)
