@@ -1,0 +1,441 @@
+{
+  "jobs": [
+    {
+      "name": "d270_m3.5_y0",
+      "kg": 3.5,
+      "d": 270,
+      "dy": 0,
+      "panel": "challenge",
+      "expected": {
+        "model": "ced4715d7b5616ad0a96c210c7a6d9b177fcc63837f4b730cd88a0f8d1247c3a",
+        "target": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.6494413575010476
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.7692196342033947
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "prior": "6db8792a65687af0376fb9a30034f7d1e4115ef240c766520d1949f51b57f1ba",
+        "mass": 25.107969830000005
+      },
+      "actions": {
+        "scaled": [
+          -120,
+          0,
+          30,
+          -6,
+          0.0
+        ]
+      },
+      "order": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "base": [
+        -120,
+        0,
+        30,
+        -6,
+        0
+      ],
+      "predicted_N": [
+        -1.624752444288953,
+        -1.6438637221172787
+      ],
+      "alpha": 0.0
+    },
+    {
+      "name": "d270_m3.5_y-35",
+      "kg": 3.5,
+      "d": 270,
+      "dy": -35,
+      "panel": "challenge",
+      "expected": {
+        "model": "0309ccb7bf1bbd776201b907050104ea5dcefa3bd1e52e6b4dc863b359bac5c1",
+        "target": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.6494413575010476
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.7692196342033947
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "prior": "6db8792a65687af0376fb9a30034f7d1e4115ef240c766520d1949f51b57f1ba",
+        "mass": 25.107969830000005
+      },
+      "actions": {
+        "scaled": [
+          -120,
+          12,
+          30,
+          -6,
+          -2.0
+        ]
+      },
+      "order": [
+        10,
+        20,
+        50,
+        5
+      ],
+      "base": [
+        -120,
+        12,
+        30,
+        -6,
+        -4
+      ],
+      "predicted_N": [
+        -2.9774539922537144,
+        -0.3524968387960276
+      ],
+      "alpha": 0.0
+    },
+    {
+      "name": "d270_m3.5_y35",
+      "kg": 3.5,
+      "d": 270,
+      "dy": 35,
+      "panel": "challenge",
+      "expected": {
+        "model": "0b5b737827d739f07a339ef5c7f93cc1f0332f3610177a09026ad2e5f02e2197",
+        "target": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.6494413575010476
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.7692196342033947
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "prior": "6db8792a65687af0376fb9a30034f7d1e4115ef240c766520d1949f51b57f1ba",
+        "mass": 25.107969830000005
+      },
+      "actions": {
+        "scaled": [
+          -120,
+          -12,
+          30,
+          -6,
+          2.0
+        ]
+      },
+      "order": [
+        20,
+        50,
+        5,
+        10
+      ],
+      "base": [
+        -120,
+        -12,
+        30,
+        -6,
+        4
+      ],
+      "predicted_N": [
+        -0.32832501693216465,
+        -3.002576622657389
+      ],
+      "alpha": 0.0
+    },
+    {
+      "name": "d270_m3.5_y-60",
+      "kg": 3.5,
+      "d": 270,
+      "dy": -60,
+      "panel": "challenge",
+      "expected": {
+        "model": "228fc942cd6d1a39c4d2f45a2dd14104695f52b9b6319a090c2baf0c6ded1487",
+        "target": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.6494413575010476
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.7692196342033947
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "prior": "6db8792a65687af0376fb9a30034f7d1e4115ef240c766520d1949f51b57f1ba",
+        "mass": 25.107969830000005
+      },
+      "actions": {
+        "scaled": [
+          -120,
+          20,
+          30,
+          -6,
+          -4.0
+        ]
+      },
+      "order": [
+        50,
+        5,
+        10,
+        20
+      ],
+      "base": [
+        -120,
+        20,
+        30,
+        -6,
+        -4
+      ],
+      "predicted_N": [
+        -3.9436693836571166,
+        0.5699080778620088
+      ],
+      "alpha": 0.0
+    },
+    {
+      "name": "d270_m3.5_y60",
+      "kg": 3.5,
+      "d": 270,
+      "dy": 60,
+      "panel": "challenge",
+      "expected": {
+        "model": "2db043412f6d3f5ecc8141bbbc33c838c7131995dffc8d85a3a33c5293b9db01",
+        "target": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.6494413575010476
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.7692196342033947
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "prior": "6db8792a65687af0376fb9a30034f7d1e4115ef240c766520d1949f51b57f1ba",
+        "mass": 25.107969830000005
+      },
+      "actions": {
+        "scaled": [
+          -120,
+          -20,
+          30,
+          -6,
+          4.0
+        ]
+      },
+      "order": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "base": [
+        -120,
+        -20,
+        30,
+        -6,
+        4
+      ],
+      "predicted_N": [
+        0.5976945740369698,
+        -3.973085837328897
+      ],
+      "alpha": 0.0
+    }
+  ],
+  "protocol": {
+    "baseline": "W-CPU-2026-11-14-v1",
+    "manifest": "13e629c400a37a4ed5e1c9be7826332479c4880585ea7ee3783adf8c462ee9d8",
+    "settings": {
+      "nodes": 24,
+      "dt": 0.05,
+      "max_iterations": 100,
+      "stopping_threshold": 1e-07,
+      "friction": 0.6,
+      "normal_min": 2.0,
+      "normal_max": 200.0,
+      "contact_kp": 100.0,
+      "contact_kd": 20.0,
+      "tcp_position_weight": 20000.0,
+      "tcp_rotation_weight": 500.0,
+      "tcp_velocity_weight": 5.0,
+      "com_weight": 100.0,
+      "base_weight": 200.0,
+      "posture_weight": 1.0,
+      "torque_weight": 0.0001,
+      "torque_change_weight": 0.01,
+      "barrier_weight": 100000.0,
+      "base_translation_bound": [
+        0.08,
+        0.08,
+        0.05
+      ],
+      "base_rotation_bound": 0.25,
+      "base_linear_velocity_bound": 0.5,
+      "base_angular_velocity_bound": 1.0,
+      "gap_tolerance": 1e-06,
+      "dynamics_tolerance": 1e-07,
+      "bound_tolerance": 1e-06,
+      "foot_position_tolerance": 0.001,
+      "foot_velocity_tolerance": 0.01,
+      "tcp_position_tolerance": 0.005,
+      "tcp_rotation_tolerance": 0.02
+    },
+    "versions": {
+      "torch": "2.2.2+cpu",
+      "numpy": "1.26.4",
+      "scipy": "1.15.2",
+      "pinocchio": "4.0.0",
+      "crocoddyl": "3.2.1"
+    },
+    "model": "4492b2ce17d65fe64a85b00235242a80ee065c839b2f47990d5393a16e0e5a70",
+    "method": "BC",
+    "cap": 5,
+    "init": "shift",
+    "latency_s": 0.25
+  },
+  "seed": 37,
+  "epochs": 500,
+  "torch": "2.7.0+cu128",
+  "dataset": "089b8b60fde52e5513edf33b988534cd5e6f549e29bfbe8b4e72d4e5e15d0011",
+  "rule": "85fcc6c148d8fe5cdcd1a11222986271f9950baa14e432d46dadbf4e2cad892a",
+  "scripts": {
+    "phase_b92b.py": "7b6bff3ec34b403ce926898c7eb7200a50aee075bfd26dbd8857891df04d0f1d",
+    "go2_z1_b92b.py": "aff7ea73b5042114399d27c51d16f819b52cc85f3ed6b98a4744a286b7b4030c",
+    "go2_z1_b91.py": "dfcaed6b6e93e52206695cd445cd2591bb0c64cbd05f87b879dc740901c70869",
+    "go2_z1_loaded_loop.py": "1edbf85ddd8cb9878a707b25ecdcb9d49d34ff5558f0912b8184b191dac706e5",
+    "phase_b85.py": "e3f921b48d88f919a8a25edc5d10921c3894c51ecdfbbb0b7127bced0b07669d",
+    "phase_b92c.py": "0a3682786af536a5a2002de7ef7e2837e9283ce15f9a070a7d087c076253311f",
+    "phase_b82.py": "77098839d02fd93c689986d0e439959d9e22d329274c8bf73f775074927fd33c",
+    "phase_b83.py": "1db110b16c4e5f5f6b542f7aa6b062813b82236ebae0a7985f3538f5fb9c8cb5",
+    "phase_b91.py": "f7e46104564940a4b8a1b88f14c4da23b11d9b174a231c1001604f4d3bbe18f3",
+    "phase_b92d.py": "8ce934086a2ab2f0768c94c9ccbd5599f31ec0d054ed52e342d6c726ee37f411",
+    "phase_b92f2a.py": "0e8a54cae372fe699d2c463afe73370c4e50ec6705d8b818684fa13c7599d3bc",
+    "go2_z1_b92f2a.py": "2c62ffcf412dd184033392984c5dde97a31b91b8b224bc0ecad1fc5100aa598d",
+    "phase_b92e.py": "70f2524040cff39b501a35f70c8cf42980d8e406635412160da9c1eb2cd3e77e",
+    "phase_b_loaded.py": "d559dd144afdd7ef3d5e6a7c2166e19a7accc0437c3af30c1c74c51f6daca495"
+  },
+  "checkpoints": {},
+  "source": "c2166c34327967cdbdd9ee63d7c2f810741c6db0cc43766c4699a0d536032b49",
+  "limit": [
+    5,
+    5,
+    10,
+    2,
+    2
+  ],
+  "ramp_N": [
+    3,
+    6
+  ],
+  "pool": "2d1aa8451a3b299d4784763901e266bc4b74f12ae8d99b4b3d4d39bb902e7c42",
+  "scales": [
+    20.0,
+    0.35,
+    35.0,
+    12.0,
+    7.0,
+    12.0,
+    2.0,
+    2.0
+  ],
+  "excluded_group": [
+    "d",
+    "kg"
+  ],
+  "baseline": {
+    "config.json": "e2d249549e079ecaafed4f70c6bc4c2c4cd6d722b1d022e0bff00526b03762b8",
+    "episodes.csv": "1975456ee00e9fc4f37697d70aad662ca699003bb0ff12a2953db01136b662c2",
+    "predictions.csv": "12fb9b69ca1ed51e37b0256ee4e8143ca16210b88f04982db066582f43f93144"
+  },
+  "caps": [
+    5,
+    10,
+    20,
+    50
+  ],
+  "workers": 1
+}

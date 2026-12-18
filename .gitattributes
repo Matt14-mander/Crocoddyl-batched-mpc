@@ -7,3 +7,4 @@ docs/benchmarks/go2_z1_*/**/*.json -text
 docs/benchmarks/go2_z1_*/*.json -text
 examples/go2_z1_*.py -text
 examples/phase_b*.py -text
+docs/benchmarks/go2_z1_b92*/**/*.npz filter=lfs diff=lfs merge=lfs -text

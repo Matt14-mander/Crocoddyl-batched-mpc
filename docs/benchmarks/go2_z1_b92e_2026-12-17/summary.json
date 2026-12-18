@@ -1,0 +1,166 @@
+{
+  "all": {
+    "scaled": {
+      "n": 75,
+      "ok": 70.0,
+      "requests": 1200.0,
+      "accepted": 1177.0,
+      "converged": 1167.0,
+      "iterations": 4264.0,
+      "solver_ms": 59.86945900916678,
+      "fallback_s": 1.0589333333333333,
+      "warnings": 15,
+      "negative": 5,
+      "shared": 70,
+      "worst": {
+        "RR": 42,
+        "RL": 33
+      },
+      "tcp_mm": 1.1050435748217509,
+      "rmse_mm": 0.528843905189078,
+      "margin_N": 5.365300876450598,
+      "FL": 43.47311368206004,
+      "FR": 43.459612275826395,
+      "RL": 5.579615461509451,
+      "RR": 5.5682857573053,
+      "below3": 10,
+      "minimum": 1.398472958237111,
+      "retained": 70,
+      "lost": [],
+      "gained": [],
+      "strict": 60,
+      "J3_headroom": 9.700171188054236,
+      "breaches": 5,
+      "rejected_episodes": 5,
+      "early_returns": 5,
+      "changed": 0
+    },
+    "rank": {
+      "n": 75,
+      "ok": 70,
+      "requests": 1200,
+      "accepted": 1177,
+      "converged": 1167,
+      "iterations": 4261,
+      "solver_ms": 105.97269059333426,
+      "fallback_s": 1.0589333333333333,
+      "warnings": 15,
+      "negative": 5,
+      "shared": 70,
+      "worst": {
+        "RR": 38,
+        "RL": 37
+      },
+      "tcp_mm": 1.1065484207586014,
+      "rmse_mm": 0.5320502620132844,
+      "margin_N": 5.318821600256848,
+      "FL": 43.44783026003331,
+      "FR": 43.432476562038076,
+      "RL": 5.623183108908165,
+      "RR": 5.611214482292779,
+      "below3": 10,
+      "minimum": 1.398472958237111,
+      "retained": 70,
+      "lost": [],
+      "gained": [],
+      "strict": 60,
+      "J3_headroom": 9.699100254703362,
+      "breaches": 5,
+      "rejected_episodes": 5,
+      "early_returns": 5,
+      "changed": 38,
+      "danger": 2
+    },
+    "guard": {
+      "n": 75,
+      "ok": 70,
+      "requests": 1200,
+      "accepted": 1177,
+      "converged": 1167,
+      "iterations": 4264,
+      "solver_ms": 104.62447906166643,
+      "fallback_s": 1.0589333333333333,
+      "warnings": 15,
+      "negative": 5,
+      "shared": 70,
+      "worst": {
+        "RR": 42,
+        "RL": 33
+      },
+      "tcp_mm": 1.1050498299683702,
+      "rmse_mm": 0.5289796977690994,
+      "margin_N": 5.3514168021030475,
+      "FL": 43.471440638152544,
+      "FR": 43.45793993702297,
+      "RL": 5.577342649181003,
+      "RR": 5.566013379109156,
+      "below3": 10,
+      "minimum": 1.398472958237111,
+      "retained": 70,
+      "lost": [],
+      "gained": [],
+      "strict": 60,
+      "J3_headroom": 9.69990816116272,
+      "breaches": 5,
+      "rejected_episodes": 5,
+      "early_returns": 5,
+      "changed": 2,
+      "danger": 2
+    }
+  },
+  "risk": {
+    "kernel": {
+      "equal_recall": {
+        "threshold": 0.5125725957551511,
+        "tp": 375,
+        "fp": 7,
+        "fn": 48,
+        "danger": 7
+      },
+      "fixed_90": {
+        "threshold": 0.9,
+        "tp": 300,
+        "fp": 0,
+        "fn": 123,
+        "danger": 0
+      }
+    },
+    "point": {
+      "equal_recall": {
+        "threshold": 0.706707206826053,
+        "tp": 375,
+        "fp": 0,
+        "fn": 48,
+        "danger": 0
+      },
+      "fixed_90": {
+        "threshold": 0.9,
+        "tp": 319,
+        "fp": 0,
+        "fn": 104,
+        "danger": 0
+      }
+    },
+    "pair": {
+      "equal_recall": {
+        "threshold": 0.7541351874830958,
+        "tp": 375,
+        "fp": 1,
+        "fn": 48,
+        "danger": 1
+      },
+      "fixed_90": {
+        "threshold": 0.9,
+        "tp": 327,
+        "fp": 0,
+        "fn": 96,
+        "danger": 0
+      }
+    }
+  },
+  "scaled_danger": {
+    "kernel": 2,
+    "point": 0,
+    "pair": 2
+  }
+}

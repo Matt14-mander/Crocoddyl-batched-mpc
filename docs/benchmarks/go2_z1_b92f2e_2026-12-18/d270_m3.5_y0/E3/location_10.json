@@ -1,0 +1,1 @@
+[{"dy": 0, "cap": 10, "seq": 7, "stage": "seed", "cut": 14, "knot": 2, "foot": "RR", "overlap": -0.8934057376095179, "tail": 0.9999999999999858, "terminal": 1.1641385757721903}, {"dy": 0, "cap": 10, "seq": 7, "stage": "result", "cut": 14, "knot": 3, "foot": "RL", "overlap": -2.598872508663419e-05, "tail": -1.113379428474559e-05, "terminal": 1.341765169437835}]

@@ -1,0 +1,272 @@
+{
+  "E0_5": {
+    "adjusted": 0,
+    "qp_failed": 0,
+    "projection_fallback": 0,
+    "completed": 0,
+    "strict": 0,
+    "accepted": 57,
+    "retained": 0,
+    "retained_accepted": 0,
+    "peak_mm": 270.14139409460626,
+    "hold_mm": 41.27684152703336,
+    "margin_N": -0.06631536042660358,
+    "j3_Nm": 1.046909251179759,
+    "gap_fail": 22,
+    "raw_gap_fail": 22,
+    "friction_fail": 10,
+    "solver_ms": {
+      "mean": 65.37821630000735,
+      "p95": 113.54584544994849,
+      "over250": 0
+    },
+    "total_ms": {
+      "mean": 87.45924068749105,
+      "p95": 132.9664248998142,
+      "over250": 0
+    }
+  },
+  "E1_5": {
+    "adjusted": 0,
+    "qp_failed": 0,
+    "projection_fallback": 0,
+    "completed": 0,
+    "strict": 0,
+    "accepted": 37,
+    "retained": 0,
+    "retained_accepted": 0,
+    "peak_mm": 288.0075698421232,
+    "hold_mm": 288.0236508667268,
+    "margin_N": -0.06625139948854031,
+    "j3_Nm": 1.0468059950670892,
+    "gap_fail": 14,
+    "raw_gap_fail": 14,
+    "friction_fail": 37,
+    "solver_ms": {
+      "mean": 65.12340161250165,
+      "p95": 108.33389580002404,
+      "over250": 0
+    },
+    "total_ms": {
+      "mean": 106.69311377499469,
+      "p95": 151.7413188500086,
+      "over250": 0
+    }
+  },
+  "E2_5": {
+    "adjusted": 0,
+    "qp_failed": 0,
+    "projection_fallback": 0,
+    "completed": 0,
+    "strict": 0,
+    "accepted": 45,
+    "retained": 0,
+    "retained_accepted": 0,
+    "peak_mm": 288.09124950289544,
+    "hold_mm": 288.10242497920905,
+    "margin_N": -0.06625139939722047,
+    "j3_Nm": 1.046806057362737,
+    "gap_fail": 12,
+    "raw_gap_fail": 12,
+    "friction_fail": 29,
+    "solver_ms": {
+      "mean": 63.76075757500814,
+      "p95": 104.64077790006738,
+      "over250": 0
+    },
+    "total_ms": {
+      "mean": 107.62878500000568,
+      "p95": 145.3851264999798,
+      "over250": 0
+    }
+  },
+  "E3_5": {
+    "adjusted": 88,
+    "qp_failed": 0,
+    "projection_fallback": 0,
+    "completed": 0,
+    "strict": 0,
+    "accepted": 45,
+    "retained": 0,
+    "retained_accepted": 0,
+    "peak_mm": 288.0912490251098,
+    "hold_mm": 288.10242454564826,
+    "margin_N": -0.06625139922325651,
+    "j3_Nm": 1.0468060573627582,
+    "gap_fail": 12,
+    "raw_gap_fail": 12,
+    "friction_fail": 29,
+    "solver_ms": {
+      "mean": 62.05028717499488,
+      "p95": 106.20744420006075,
+      "over250": 0
+    },
+    "total_ms": {
+      "mean": 112.96763225000745,
+      "p95": 154.09715160003543,
+      "over250": 0
+    }
+  },
+  "E4_5": {
+    "adjusted": 87,
+    "qp_failed": 0,
+    "projection_fallback": 0,
+    "completed": 0,
+    "strict": 0,
+    "accepted": 57,
+    "retained": 0,
+    "retained_accepted": 0,
+    "peak_mm": 270.1413940944957,
+    "hold_mm": 41.27684152696645,
+    "margin_N": -0.06631536028153029,
+    "j3_Nm": 1.0469092511799083,
+    "gap_fail": 22,
+    "raw_gap_fail": 22,
+    "friction_fail": 10,
+    "solver_ms": {
+      "mean": 62.39722552501519,
+      "p95": 113.19554165010004,
+      "over250": 0
+    },
+    "total_ms": {
+      "mean": 127.37279320000425,
+      "p95": 177.69739405005112,
+      "over250": 0
+    }
+  },
+  "E0_10": {
+    "adjusted": 0,
+    "qp_failed": 0,
+    "projection_fallback": 0,
+    "completed": 0,
+    "strict": 0,
+    "accepted": 58,
+    "retained": 0,
+    "retained_accepted": 0,
+    "peak_mm": 270.14139428511305,
+    "hold_mm": 41.27684170841663,
+    "margin_N": -0.06631536042660358,
+    "j3_Nm": 1.046909251140839,
+    "gap_fail": 17,
+    "raw_gap_fail": 17,
+    "friction_fail": 10,
+    "solver_ms": {
+      "mean": 96.4482061374639,
+      "p95": 218.30664439999052,
+      "over250": 1
+    },
+    "total_ms": {
+      "mean": 117.00525281249838,
+      "p95": 237.81267664994627,
+      "over250": 2
+    }
+  },
+  "E1_10": {
+    "adjusted": 0,
+    "qp_failed": 0,
+    "projection_fallback": 0,
+    "completed": 0,
+    "strict": 0,
+    "accepted": 41,
+    "retained": 0,
+    "retained_accepted": 0,
+    "peak_mm": 288.08731814366763,
+    "hold_mm": 288.0986971036214,
+    "margin_N": -0.06625139946110092,
+    "j3_Nm": 1.0468059950670892,
+    "gap_fail": 8,
+    "raw_gap_fail": 8,
+    "friction_fail": 31,
+    "solver_ms": {
+      "mean": 103.14419666250103,
+      "p95": 202.65631419981673,
+      "over250": 1
+    },
+    "total_ms": {
+      "mean": 144.3210346625193,
+      "p95": 233.95011995012283,
+      "over250": 2
+    }
+  },
+  "E2_10": {
+    "adjusted": 0,
+    "qp_failed": 0,
+    "projection_fallback": 0,
+    "completed": 0,
+    "strict": 0,
+    "accepted": 45,
+    "retained": 0,
+    "retained_accepted": 0,
+    "peak_mm": 288.09124950289544,
+    "hold_mm": 288.10242497920905,
+    "margin_N": -0.06625139939722047,
+    "j3_Nm": 1.046806057362737,
+    "gap_fail": 8,
+    "raw_gap_fail": 8,
+    "friction_fail": 26,
+    "solver_ms": {
+      "mean": 101.67917531249486,
+      "p95": 225.64226045017222,
+      "over250": 1
+    },
+    "total_ms": {
+      "mean": 142.85248242500757,
+      "p95": 246.4050256500968,
+      "over250": 4
+    }
+  },
+  "E3_10": {
+    "adjusted": 88,
+    "qp_failed": 0,
+    "projection_fallback": 0,
+    "completed": 0,
+    "strict": 0,
+    "accepted": 46,
+    "retained": 0,
+    "retained_accepted": 0,
+    "peak_mm": 288.08731134885426,
+    "hold_mm": 288.09869071310357,
+    "margin_N": -0.06625139922325651,
+    "j3_Nm": 1.046808783296587,
+    "gap_fail": 8,
+    "raw_gap_fail": 8,
+    "friction_fail": 24,
+    "solver_ms": {
+      "mean": 102.3664793124965,
+      "p95": 223.66217349987204,
+      "over250": 3
+    },
+    "total_ms": {
+      "mean": 154.27432329999533,
+      "p95": 261.432472700028,
+      "over250": 6
+    }
+  },
+  "E4_10": {
+    "adjusted": 88,
+    "qp_failed": 0,
+    "projection_fallback": 0,
+    "completed": 0,
+    "strict": 0,
+    "accepted": 58,
+    "retained": 0,
+    "retained_accepted": 0,
+    "peak_mm": 270.1413942850026,
+    "hold_mm": 41.27684170835047,
+    "margin_N": -0.06631536028153029,
+    "j3_Nm": 1.0469092511410452,
+    "gap_fail": 17,
+    "raw_gap_fail": 17,
+    "friction_fail": 10,
+    "solver_ms": {
+      "mean": 96.84055505000799,
+      "p95": 222.7050422497996,
+      "over250": 0
+    },
+    "total_ms": {
+      "mean": 162.15746894999086,
+      "p95": 294.2152423999346,
+      "over250": 16
+    }
+  }
+}

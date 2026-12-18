@@ -1,0 +1,32 @@
+{
+  "kernel": {
+    "pairs": 517,
+    "accuracy": 0.8994197292069632,
+    "boundary_pairs": 449,
+    "boundary_accuracy": 0.9242761692650334,
+    "brier": 0.06104122492759389,
+    "fp": 7,
+    "fn": 48,
+    "danger": 7
+  },
+  "point": {
+    "pairs": 517,
+    "accuracy": 0.9574468085106383,
+    "boundary_pairs": 449,
+    "boundary_accuracy": 0.9799554565701559,
+    "brier": 0.04328163694367542,
+    "fp": 15,
+    "fn": 22,
+    "danger": 15
+  },
+  "pair": {
+    "pairs": 517,
+    "accuracy": 0.9806576402321083,
+    "boundary_pairs": 449,
+    "boundary_accuracy": 0.9910913140311804,
+    "brier": 0.047278996735873484,
+    "fp": 26,
+    "fn": 21,
+    "danger": 26
+  }
+}
