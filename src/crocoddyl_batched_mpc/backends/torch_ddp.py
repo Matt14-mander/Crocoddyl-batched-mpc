@@ -192,6 +192,8 @@ class TorchDDPBackend:
         us: Tensor,
         reg: Tensor,
         gaps: Tensor,
+        *,
+        native_terms=None,
     ) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor]:
         batch, horizon, nu, ndx = (
             problem.batch_size,
@@ -212,6 +214,9 @@ class TorchDDPBackend:
         expected = torch.zeros(batch, device=device, dtype=dtype)
 
         for t in reversed(range(horizon)):
+            if native_terms is not None:
+                # Crocoddyl regularizes terminal and running value Hessians.
+                Vxx = Vxx + torch.diag_embed(reg[:, None].expand(-1, ndx))
             Fx, Fu = problem.dynamics_at(t).calc_diff(xs[:, t], us[:, t])
             lx, lu, lxx, luu, lxu = problem.cost_at(t).calc_diff(xs[:, t], us[:, t])
             assert lu is not None and luu is not None and lxu is not None
@@ -231,7 +236,7 @@ class TorchDDPBackend:
                 stage_finite &= torch.isfinite(value).flatten(1).all(-1)
             derivatives_finite &= stage_finite
 
-            if self.feasibility_mode and not problem.manifold.is_flat:
+            if native_terms is None and self.feasibility_mode and not problem.manifold.is_flat:
                 # Dynamics derivatives live at f(x,u); Vx/Vxx live at nominal x[t+1].
                 # Pull output derivatives into that residual chart before applying gap.
                 predicted = problem.dynamics_at(t).calc(xs[:, t], us[:, t])
@@ -270,6 +275,19 @@ class TorchDDPBackend:
             expected += torch.where(good, -(linear + quadratic), 0.0)
 
             KT, QuxT = K.transpose(-1, -2), Qux.transpose(-1, -2)
+            if native_terms is not None:
+                vg = _mv(Vxx, gaps[:, t])
+                native_terms.append(
+                    (
+                        -linear - (Vx_gap * gaps[:, t]).sum(-1),
+                        -(k * _mv(Quu_reg, k)).sum(-1) + (vg * gaps[:, t]).sum(-1),
+                        vg,
+                    )
+                )
+                Vx = Qx + _mv(KT, Qu)
+                Vxx = Qxx + QuxT @ K
+                Vxx = 0.5 * (Vxx + Vxx.transpose(-1, -2))
+                continue
             Vx = Qx + _mv(KT, Qu) + _mv(QuxT, k) + _mv(KT, _mv(Quu, k))
             Vxx = Qxx + QuxT @ K + KT @ Qux + KT @ Quu @ K
             Vxx = 0.5 * (Vxx + Vxx.transpose(-1, -2))
