@@ -8,6 +8,7 @@ from torch import Tensor
 from ..backends.torch_ddp import TorchFDDPBackend, _mv
 from ..qp import solve_inequality_qp
 from .go2_constraints import Go2ContactConstraints
+from .go2_impact import ImpactStage, plastic_impact
 
 
 @dataclass
@@ -31,7 +32,15 @@ class ScheduledSQP:
     best diagnostic trajectory, never a certificate of infeasibility.
     """
 
-    def __init__(self, p, *, scenario_limits=None, **limits):
+    def __init__(
+        self,
+        p,
+        *,
+        scenario_limits=None,
+        constrain_impulses=False,
+        constrain_anchors=False,
+        **limits,
+    ):
         self.p = p
         self.backend = TorchFDDPBackend()
         self.bounds = [Go2ContactConstraints(p.dynamics_at(t), **limits) for t in range(p.horizon)]
@@ -53,6 +62,24 @@ class ScheduledSQP:
             for leg in range(4):
                 self.faces[:, 6 * leg : 6 * leg + 4, 3 * leg + 2] = -mu[:, None]
             self.bound[:, :, 4::6] = -floor[:, None, None] * self.mask
+        self.events = {}
+        self.constrain_anchors = constrain_anchors
+        if constrain_anchors and not constrain_impulses:
+            raise ValueError("landing boxes require scheduled impulse constraints")
+        if constrain_impulses:
+            # Four diamond faces imply nonnegative normal impulse. Force floors
+            # and ceilings do not apply to impulses. Scale by dt for merit tests.
+            faces = self.faces.expand(p.batch_size, -1, -1).reshape(p.batch_size, 4, 6, 12)
+            for t in range(p.horizon):
+                stage = p.dynamics_at(t)
+                if isinstance(stage, ImpactStage):
+                    active = stage.target.contact_mask & stage.landing[:, None]
+                    self.events[t] = (
+                        faces[:, :, :4].flatten(1, 2) / stage.dt,
+                        active.repeat_interleave(4, 1),
+                    )
+            if not self.events:
+                raise ValueError("impulse constraints require impact stages")
 
     def evaluate(self, x0, u):
         p = self.p
@@ -67,6 +94,17 @@ class ScheduledSQP:
         force = (f.flatten(2) @ self.faces.mT - self.bound).flatten(1)
         torque = (u.abs() - self.c.torque_limits).flatten(1)
         violation = torch.cat((force, torque), 1).amax(1).clamp_min(0)
+        for t, (faces, active) in self.events.items():
+            stage = p.dynamics_at(t)
+            _, imp = plastic_impact(stage.target, stage.flow.calc(x[:, t], u[:, t]))
+            gap = _mv(faces, imp.flatten(1)).masked_fill(~active, 0.0)
+            violation = torch.maximum(violation, gap.amax(1))
+            if self.constrain_anchors:
+                # An axis-aligned 1.1 mm box lies inside the 2 mm guard ball.
+                err = stage.target.foot_positions(x[:, t + 1, :19]) - stage.target.contact_positions
+                support = stage.target.contact_mask & stage.landing[:, None]
+                box = (1000 * err.abs() - 1.1).masked_fill(~support[:, :, None], 0.0)
+                violation = torch.maximum(violation, box.flatten(1).amax(1))
         cost = self.backend._compute_cost(p, x, u)
         return x, f, cost, violation
 
@@ -90,7 +128,14 @@ class ScheduledSQP:
             cross = X.mT @ lxu @ D
             H = H + D.T @ luu @ D + cross + cross.mT
             g = g + lu @ D
-            fx, fu, dfx, dfu = p.dynamics_at(t).linearize(x[:, t], u[:, t])
+            stage = p.dynamics_at(t)
+            if t in self.events:
+                fx, fu, dfx, dfu, imp, px, pu = stage.linearize_event(x[:, t], u[:, t])
+                faces, selected = self.events[t]
+                rows.append((faces @ (px @ X + pu @ D)).masked_fill(~selected[:, :, None], 0.0))
+                rhs.append(torch.where(selected, -_mv(faces, imp.flatten(1)) - 1e-6, 1.0))
+            else:
+                fx, fu, dfx, dfu = stage.linearize(x[:, t], u[:, t])
             A = self.faces
             active = self.mask[:, t].repeat_interleave(6, -1)
             # Omit structurally zero swing rows from the barrier using unit slack.
@@ -98,6 +143,16 @@ class ScheduledSQP:
             margin = self.bound[:, t] - _mv(A, f[:, t].flatten(1))
             rhs.append(torch.where(active, margin - 1e-5, 1.0))
             X = fx @ X + fu @ D
+            if t in self.events and self.constrain_anchors:
+                target = stage.target
+                state = x[:, t + 1]
+                err = target.foot_positions(state[:, :19]) - target.contact_positions
+                support = (target.contact_mask & stage.landing[:, None]).repeat_interleave(3, 1)
+                J = target._contact_system(state)[2]
+                Gpos = (1000 * J @ X[:, :18]).masked_fill(~support[:, :, None], 0.0)
+                pos = (1000 * err.flatten(1)).masked_fill(~support, 0.0)
+                rows.extend([Gpos, -Gpos])
+                rhs.extend([1.099 - pos, 1.099 + pos])
         box = eye.expand(b, -1, -1)
         limit = self.c.torque_limits
         G = torch.cat([*rows, box, -box], 1)

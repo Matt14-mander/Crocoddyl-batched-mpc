@@ -1,0 +1,100 @@
+"""Batched, perfectly plastic sticking impact. Check impulse feasibility separately."""
+
+from dataclasses import replace
+
+import torch
+
+from .go2_torch import _mv
+
+
+def _system(node, x):
+    _, _, J, _, K = node._contact_system(x)
+    v = x[:, 19:]
+    return K, torch.cat((torch.zeros_like(v), -_mv(J, v)), 1)
+
+
+def plastic_impact(node, x, *, derivatives=False):
+    """Map pre-impact to post-impact state. World impulses in four fixed slots.
+
+    Jacobians are [B,36,36] and [B,12,36] in local state coordinates.
+    No clipping or mode selection. Singular KKT systems return nonfinite outputs.
+    """
+    K, b = _system(node, x)
+    lu, piv, info = torch.linalg.lu_factor_ex(K, check_errors=False)
+
+    def solve(rhs):
+        y = torch.linalg.lu_solve(lu, piv, rhs)
+        return torch.where((info == 0)[:, None, None], y, float("nan"))
+
+    y = solve(b.unsqueeze(-1)).squeeze(-1)
+    post = torch.cat((x[:, :19], x[:, 19:] + y[:, :18]), 1)
+    impulse = y[:, 18:].reshape(-1, 4, 3)
+    if not derivatives:
+        return post, impulse
+
+    def residual(delta):
+        A, rhs = _system(node, node.manifold.integrate(x, delta))
+        return rhs - _mv(A, y.detach())
+
+    zero = x.new_zeros(len(x), 36)
+    basis = torch.eye(36, device=x.device, dtype=x.dtype)
+
+    def column(direction):
+        return torch.func.jvp(residual, (zero,), (direction.expand_as(zero),))[1]
+
+    jac = solve(torch.func.vmap(column)(basis).permute(1, 2, 0))
+    # Configuration is continuous, velocity increments live in the joint tangent.
+    R = basis.expand(len(x), -1, -1).clone()
+    R[:, 18:] += jac[:, :18]
+    return post, impulse, R, jac[:, 18:]
+
+
+class ImpactStage:
+    """Compose a running Euler step with a reset just before the next support mode."""
+
+    def __init__(self, flow, target):
+        self.flow = flow
+        self.target = target
+        self.landing = (target.contact_mask & ~flow.contact_mask).any(-1)
+
+    def __getattr__(self, name):
+        return getattr(self.flow, name)
+
+    def calc(self, x, u):
+        pre = self.flow.calc(x, u)
+        post, _ = plastic_impact(self.target, pre)
+        return torch.where(self.landing[:, None], post, pre)
+
+    def linearize(self, x, u):
+        return self.linearize_event(x, u)[:4]
+
+    def linearize_event(self, x, u):
+        fx, fu, dfx, dfu = self.flow.linearize(x, u)
+        pre = self.flow.calc(x, u)
+        _, imp, R, P = plastic_impact(self.target, pre, derivatives=True)
+        select = self.landing[:, None, None]
+        # Running forces precede the impulse and keep their original derivatives.
+        return (
+            torch.where(select, R @ fx, fx),
+            torch.where(select, R @ fu, fu),
+            dfx,
+            dfu,
+            torch.where(select, imp, 0.0),
+            torch.where(select, P @ fx, 0.0),
+            torch.where(select, P @ fu, 0.0),
+        )
+
+    def calc_diff(self, x, u):
+        return self.linearize(x, u)[:2]
+
+
+def with_impacts(problem):
+    """Keep the same references, costs and guesses for a paired reset ablation."""
+    nodes = [problem.dynamics_at(t) for t in range(problem.horizon)]
+    if any(isinstance(node, ImpactStage) for node in nodes):
+        raise ValueError("impact stages already installed")
+    for t in range(1, len(nodes)):
+        prev, node = nodes[t - 1], nodes[t]
+        if (node.contact_mask & ~prev.contact_mask).any():
+            nodes[t - 1] = ImpactStage(prev, node)
+    return replace(problem, dynamics=nodes[0], stage_dynamics=tuple(nodes))

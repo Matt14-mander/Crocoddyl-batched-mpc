@@ -7,13 +7,14 @@ from pathlib import Path
 import torch
 
 from crocoddyl_batched_mpc.backends.native_step import native_step
+from crocoddyl_batched_mpc.models.go2_impact import with_impacts
 from crocoddyl_batched_mpc.models.go2_multistep import GRID, build_multistep
 from crocoddyl_batched_mpc.models.go2_scheduled_sqp import ScheduledSQP
 
 
-def impact(p, x, mu, t):
+def impact(p, x, mu, t, *, pre=None):
     node = p.dynamics_at(t)
-    state = x[:, t]
+    state = x[:, t] if pre is None else pre
     new = node.contact_mask
     added = new & ~p.dynamics_at(t - 1).contact_mask
     v = state[:, 19:]
@@ -38,6 +39,10 @@ def impact(p, x, mu, t):
         anchor_ok=anchor <= 0.002,
         approach_ok=approach,
         impulse_ok=valid & unilateral & cone,
+        unilateral_ok=unilateral,
+        circular_ok=unilateral
+        & (imp[:, :, :2].norm(dim=-1) <= mu[:, None] * imp[:, :, 2] + 1e-7).all(1),
+        reset_error=(post - x[:, t, 19:]).abs().amax(1),
         anchor_mm=1000 * anchor,
         impact_speed=vz.abs().masked_fill(~added, 0).amax(1),
         impulse_Ns=imp.norm(dim=-1).amax(1),
@@ -45,13 +50,19 @@ def impact(p, x, mu, t):
     )
 
 
-def run(T, device, grid=GRID):
+def run(
+    T, device, grid=GRID, *, hybrid=False, constrain_impulses=False, anchors=False, iterations=4
+):
     p, limits = build_multistep(T, grid, device)
+    if hybrid:
+        p = with_impacts(p)
     step = native_step(p)
-    sqp = ScheduledSQP(p, scenario_limits=limits)
+    sqp = ScheduledSQP(
+        p, scenario_limits=limits, constrain_impulses=constrain_impulses, constrain_anchors=anchors
+    )
     x0 = p.x_init[:, 0]
     initial = sqp.evaluate(x0, step.us)[-1]
-    r = sqp.solve(x0, step.us, iterations=4)
+    r = sqp.solve(x0, step.us, iterations=iterations)
     mu, floor = limits.unbind(1)
     mask = sqp.mask
     fz = r.forces[..., 2]
@@ -60,7 +71,10 @@ def run(T, device, grid=GRID):
         return a.masked_fill(~mask, torch.inf).flatten(1).amin(1)
 
     z = p.dynamics.foot_positions(r.xs[:, :, :19])[..., 2]
-    events = [impact(p, r.xs, mu, t) for t in range(4, T, 5)]
+    events = []
+    for t in range(4, T, 5):
+        pre = p.dynamics_at(t - 1).flow.calc(r.xs[:, t - 1], r.us[:, t - 1]) if hybrid else None
+        events.append(impact(p, r.xs, mu, t, pre=pre))
     interior = (~mask[:, 1:]) & (~mask[:, :-1])
     height = 1000 * z[:, 1:T].masked_fill(~interior, torch.inf).flatten(1).amin(1)
     apex = 1000 * z[:, 2:T:5].masked_fill(mask[:, 2:T:5], torch.inf).flatten(1).amin(1)
@@ -89,6 +103,13 @@ def run(T, device, grid=GRID):
         values = torch.stack([e[key] for e in events], 1)
         metrics[key] = values.sum(1) if values.dtype == torch.bool else values.amax(1)
     metrics["all_gates"] = r.feasible & metrics["clear"] & (metrics["impact_ok"] == len(events))
+    if constrain_impulses:
+        force_only = ScheduledSQP(p, scenario_limits=limits)
+        metrics["force_only_ok"] = force_only.evaluate(x0, r.us)[-1] <= force_only.c.tolerance
+    if not hybrid:
+        metrics.pop("reset_error")
+    elif not (metrics["reset_error"] < 1e-9).all():
+        raise RuntimeError("replayed pre-impact state did not reproduce stored post-impact state")
     cols = {k: v.tolist() for k, v in metrics.items()}
     return [
         dict(T=T, gait=g, mu=m, floor=n, kg=w, **{k: v[i] for k, v in cols.items()})
@@ -99,9 +120,20 @@ def run(T, device, grid=GRID):
 if __name__ == "__main__":
     torch.set_num_threads(1)
     device, folder = sys.argv[1:3]
-    for T in map(int, sys.argv[3:]):
-        rows = run(T, device)
-        out = Path(folder) / f"{device}_{T}.json"
+    anchors = "--anchors" in sys.argv[3:]
+    cone = "--cone" in sys.argv[3:] or anchors
+    budget = 8 if "--eight" in sys.argv[3:] else 4
+    hybrid = "--hybrid" in sys.argv[3:] or cone
+    for T in (
+        int(v) for v in sys.argv[3:] if v not in ("--hybrid", "--cone", "--anchors", "--eight")
+    ):
+        rows = run(
+            T, device, hybrid=hybrid, constrain_impulses=cone, anchors=anchors, iterations=budget
+        )
+        prefix = "anchors_" if anchors else "cone_" if cone else "hybrid_" if hybrid else ""
+        if budget == 8:
+            prefix += "eight_"
+        out = Path(folder) / f"{prefix}{device}_{T}.json"
         out.write_text(json.dumps(rows, indent=2, allow_nan=False))
         print(
             T,
