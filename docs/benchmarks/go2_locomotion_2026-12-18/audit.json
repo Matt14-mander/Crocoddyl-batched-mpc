@@ -1,0 +1,35 @@
+[
+  {
+    "envs": 8,
+    "recovered_without_reset": 8,
+    "final_min_load_N": 36.55958557128906,
+    "valid_window_s": 0.40523828226277114,
+    "seconds": 19.741471500001353,
+    "transitions_s": 4.052382822627711,
+    "mpc_s": 50.65478528284639,
+    "usable": 1000,
+    "solves": 1000
+  },
+  {
+    "envs": 32,
+    "recovered_without_reset": 32,
+    "final_min_load_N": 36.5586051940918,
+    "valid_window_s": 1.2425669016950933,
+    "seconds": 25.753140499997244,
+    "transitions_s": 12.425669016950932,
+    "mpc_s": 155.32086271188666,
+    "usable": 4000,
+    "solves": 4000
+  },
+  {
+    "envs": 128,
+    "recovered_without_reset": 128,
+    "final_min_load_N": 36.55193328857422,
+    "valid_window_s": 5.991579854954887,
+    "seconds": 21.363313699999708,
+    "transitions_s": 59.91579854954887,
+    "mpc_s": 748.9474818693609,
+    "usable": 16000,
+    "solves": 16000
+  }
+]

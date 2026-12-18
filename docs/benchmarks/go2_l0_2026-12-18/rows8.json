@@ -1,0 +1,13 @@
+{
+  "envs": 8,
+  "steps": 24,
+  "sim_s": 6.0,
+  "elapsed_s": 121.77061460000186,
+  "transitions_s": 1.5767350820285426,
+  "mpc_batch_ticks": 300,
+  "mpc_rows_s": 19.709188525356783,
+  "applied_cycle_requests": 16,
+  "cycle_requests_s": 0.13139459016904523,
+  "torch_peak_MiB": 25.83349609375,
+  "device": "NVIDIA GeForce RTX 4070 Laptop GPU"
+}
