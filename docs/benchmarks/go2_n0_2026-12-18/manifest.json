@@ -1,0 +1,107 @@
+{
+  "crocoddyl": "3.2.1",
+  "pinocchio": "4.0.0",
+  "numpy": "1.26.4",
+  "native_sha256": "80add5d4d438ca6a5ba1f47b2ebbdf7c5e7abe973a1b9cfa3aec6fd651e85f5c",
+  "generator_sha256": "e4d2ff21c28beadc9847e8a58f5b3d23d271e02871023430d29c38a1088d8112",
+  "urdf_sha256": "252809b6d3ca5c3b66a0be01173441966e837f8f375e76e4f5b35d28f4fa31d6",
+  "caps": [
+    1,
+    3,
+    10
+  ],
+  "cases": {
+    "stance": [
+      {
+        "cap": 1,
+        "solved": true,
+        "cost": 2.4512114358437877e-27,
+        "gap": 0.0,
+        "iteration": 0
+      },
+      {
+        "cap": 3,
+        "solved": true,
+        "cost": 2.4512114358437877e-27,
+        "gap": 0.0,
+        "iteration": 0
+      },
+      {
+        "cap": 10,
+        "solved": true,
+        "cost": 2.4512114358437877e-27,
+        "gap": 0.0,
+        "iteration": 0
+      }
+    ],
+    "shift": [
+      {
+        "cap": 1,
+        "solved": false,
+        "cost": 0.1668372413110219,
+        "gap": 0.0,
+        "iteration": 1
+      },
+      {
+        "cap": 3,
+        "solved": true,
+        "cost": 0.1668371104256774,
+        "gap": 0.0,
+        "iteration": 2
+      },
+      {
+        "cap": 10,
+        "solved": true,
+        "cost": 0.1668371104256774,
+        "gap": 0.0,
+        "iteration": 2
+      }
+    ],
+    "release_FL": [
+      {
+        "cap": 1,
+        "solved": false,
+        "cost": 0.2072611577629611,
+        "gap": 0.0,
+        "iteration": 1
+      },
+      {
+        "cap": 3,
+        "solved": false,
+        "cost": 0.20725278638841468,
+        "gap": 0.0,
+        "iteration": 3
+      },
+      {
+        "cap": 10,
+        "solved": true,
+        "cost": 0.20725278638841324,
+        "gap": 0.0,
+        "iteration": 3
+      }
+    ],
+    "release_RR": [
+      {
+        "cap": 1,
+        "solved": false,
+        "cost": 0.2070526734276614,
+        "gap": 0.0,
+        "iteration": 1
+      },
+      {
+        "cap": 3,
+        "solved": false,
+        "cost": 0.20704521176284052,
+        "gap": 0.0,
+        "iteration": 3
+      },
+      {
+        "cap": 10,
+        "solved": true,
+        "cost": 0.20704521176284396,
+        "gap": 0.0,
+        "iteration": 3
+      }
+    ]
+  }
+}
