@@ -1,0 +1,10 @@
+{
+  "crocoddyl": "3.2.1",
+  "pinocchio": "4.0.0",
+  "numpy": "1.26.4",
+  "generator": "281d3ea1f429dc2a3fd077a5b2601543361f73d6440d74e29abdb422c0363f5a",
+  "archive": "254fd6cd07a8bceaaf78ef7c232d6d3709b92e00006a39a1cae6e2cbe4376e63",
+  "urdf": "252809b6d3ca5c3b66a0be01173441966e837f8f375e76e4f5b35d28f4fa31d6",
+  "state_fd_error": 1.6518475476345884e-09,
+  "impulse_fd_error": 4.878580872613725e-11
+}
