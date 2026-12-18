@@ -2,6 +2,7 @@ import pytest
 import torch
 
 from crocoddyl_batched_mpc.contact_preview import ContactPreviewMPC
+from crocoddyl_batched_mpc.contact_problem import Go2ContactProblem
 from crocoddyl_batched_mpc.models.go2_walk import Go2WalkMPC
 
 
@@ -41,12 +42,12 @@ def test_only_last_mask_changes_first_torque(device):
     assert m.forces[0, -1, 0, 2] > 1
     assert not torch.allclose(res.us[1, 0], res.us[1, -1])
     torch.testing.assert_close(m.warm[:, :-1], res.us[:, 1:])
-    m.reset(mask[:, -1, 0])
-    assert not m.warm[0].any() and m.warm[1].any()
     for j in range(m.horizon):
         nxt, force, _ = m.base._physics(res.xs[:, j], res.us[:, j], mask[:, j], anchors[:, j])
         torch.testing.assert_close(nxt, res.xs[:, j + 1])
         torch.testing.assert_close(force, m.forces[:, j])
+    m.reset(mask[:, -1, 0])
+    assert not m.warm[0].any() and m.warm[1].any()
 
 
 def test_recontact_and_isolation():
@@ -91,3 +92,56 @@ def test_flight_queue_to_preview():
     assert mask[1].all() and not acc[1].any() and acc[0, :, 9:12].abs().max() > 0
     torch.testing.assert_close(points[:, :8], anchors[:, :8])
     torch.testing.assert_close(points[:, 9], targets[:, 8])
+
+
+def test_contact_contract_rejects_metadata_before_mutation():
+    from dataclasses import replace
+
+    m, x, r, a, mask, anchors = inputs()
+    p = Go2ContactProblem(r, a, mask, anchors, m.dt)
+    m.solve(p, x)
+    before = m.warm.clone()
+    for invalid in (
+        replace(p, reference=r[:, :-1]),
+        replace(p, dt=0.01),
+        replace(p, dt=float("nan")),
+        replace(p, contact_mask=mask.float()),
+        replace(p, anchors=anchors.float()),
+        replace(p, acceleration=a[:, 0]),
+    ):
+        with pytest.raises(ValueError):
+            m.solve(invalid, x)
+    with pytest.raises(ValueError):
+        m.solve(p, x[:1])
+    with pytest.raises(ValueError):
+        m.reset(torch.tensor([True]))
+    torch.testing.assert_close(before, m.warm)
+
+
+@pytest.mark.parametrize("device", ["cpu", "cuda:0"])
+def test_eight_staggered_rows_and_selective_reset(device):
+    if device != "cpu" and not torch.cuda.is_available():
+        pytest.skip("needs CUDA")
+    m = ContactPreviewMPC(Go2WalkMPC(8, device=device, compile_physics=device != "cpu"))
+    x = m.model.standing_state.expand(8, -1)
+    r = x[:, None].expand(-1, 6, -1)
+    a = x.new_zeros(8, 5, 18)
+    mask = torch.ones(8, 5, 4, device=device, dtype=torch.bool)
+    for row in range(8):
+        mask[row, row // 4 + 1 : row // 4 + 3, row % 4] = False
+    anchors = m.model.contact_positions.expand(8, 5, 4, 3)
+    problem = Go2ContactProblem(r, a, mask, anchors, m.dt)
+    result = m.solve(problem, x)
+    assert result.usable.all()
+    assert m.forces[~mask].abs().max() < 1e-9
+    warm, forces = m.warm.clone(), m.forces.clone()
+    cleared = torch.arange(8, device=device) % 3 == 0
+    m.reset(cleared)
+    assert not m.warm[cleared].any() and not m.forces[cleared].any()
+    torch.testing.assert_close(m.warm[~cleared], warm[~cleared])
+    torch.testing.assert_close(m.forces[~cleared], forces[~cleared])
+    m.reset()
+    perm = torch.arange(7, -1, -1, device=device)
+    _, other = m.compute(x, r, a, mask[perm], anchors)
+    torch.testing.assert_close(other.us, result.us[perm])
+    torch.testing.assert_close(m.forces, forces[perm])

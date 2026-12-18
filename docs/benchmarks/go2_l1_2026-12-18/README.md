@@ -1,5 +1,35 @@
 # L1 单 Go2 逐节点接触预览与连续落足
 
+## 稳定版本与双线协作
+
+应用线保留 `locomotion`，稳定标签为 `locomotion-l1-v1`。用
+`git rev-parse "locomotion-l1-v1^{commit}"` 获取稳定版本提交。
+下方 PhysX 记录来自 `92d1233526ed94465cccd3c63a1ccf229d7581c1`。
+稳定版新增契约入口和逐行缓存清理。复测覆盖 8 行错峰接触、批次排列、
+独立 reset、异常输入、旧入口和逐节点重放，未重跑 8 个 PhysX 环境。
+
+非线性求解器线可独立引入契约提交 `52c8071b152980d7660e5e0706bef8b38830f8fd`。
+该提交仅包含 [Go2ContactProblem](../../../src/crocoddyl_batched_mpc/contact_problem.py)，
+不依赖 Isaac Lab 或局部 QP。两条线分别维护自己的求解器和测试，未来再统一后端。
+
+应用侧调用 `result = mpc.solve(problem, x0)`，兼容原有 `compute`。
+局部 QP 使用同一设备上的 float64 张量，接触掩码为 bool。每行对应一个环境。
+基座位置和足锚点均已扣除环境原点，采用世界轴，四元数 xyzw，基座速度在机身系。
+关节与足按 FL、FR、RL、RR 排列，每腿 hip、thigh、calf。长度、时间、角度单位为 m、s、rad。
+
+| 输入 | 形状 | 含义 |
+|---|---|---|
+| x0 | [B,37] | 实测初态，独立于参考第零帧 |
+| reference | [B,T+1,37] | 含终端帧的状态 |
+| acceleration | [B,T,18] | 浮基及关节广义加速度参考 |
+| contact_mask | [B,T,4] | True 表示该区间支撑 |
+| anchors | [B,T,4,3] | 每段连续支撑保持不动，重新接触时更新 |
+| dt | 正浮点数 | 各行共享的节点间隔 |
+
+调用方负责保持输入在求解期间不变。执行前检查 `result.usable`，
+只采纳可用行的 `result.action`。环境复位时传入布尔向量 `mpc.reset(rows)`，
+同时清空应用侧对应行的请求队列及锚点。接触力诊断如需跨 reset 保存，须提前复制。
+
 Windows，RTX 4070 Laptop，Isaac Sim 4.5，Torch 2.7.0+cu128。集成仓库 go2-torch-integration 9332362，MPC 从 locomotion-l0-v1 分出，种子 37。单次平地脚本实验，未训练策略。
 
 ## 结果

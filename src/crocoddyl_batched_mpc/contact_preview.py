@@ -2,6 +2,7 @@
 
 import torch
 
+from .contact_problem import Go2ContactProblem
 from .models.go2_torch import _mv
 from .qp import solve_inequality_qp
 from .result import MPCResult, SolveStatus
@@ -37,29 +38,44 @@ class ContactPreviewMPC:
         if mask is None:
             self.warm.zero_()
         else:
+            if (
+                mask.shape != (self.base.batch_size,)
+                or mask.dtype != torch.bool
+                or mask.device != self.warm.device
+            ):
+                raise ValueError("reset expects a boolean mask[B] on the solver device")
             self.warm.masked_fill_(mask[:, None, None], 0.0)
+        if hasattr(self, "forces"):
+            if mask is None:
+                self.forces.zero_()
+            else:
+                self.forces.masked_fill_(mask[:, None, None, None], 0.0)
 
-    @torch.no_grad()
     def compute(self, state, ref, acc, masks, anchors):
         """Solve for state[B,37], ref[B,T+1,37], acc[B,T,18], bool masks[B,T,4]
         and world anchors[B,T,4,3]. Return first torque and the validated MPCResult.
         Forces are available as self.forces[B,T,4,3] for usable rows.
         """
+        result = self.solve(Go2ContactProblem(ref, acc, masks, anchors, self.dt), state)
+        return result.action, result
+
+    @torch.no_grad()
+    def solve(self, problem: Go2ContactProblem, x0: torch.Tensor) -> MPCResult:
+        """Contact-specific solve entry. Keep the existing LQR backend unchanged."""
+        problem.validate(x0)
         m = self.base
         B, T = m.batch_size, self.horizon
-        for x, shape in [
-            (state, (B, 37)),
-            (ref, (B, T + 1, 37)),
-            (acc, (B, T, 18)),
-            (masks, (B, T, 4)),
-            (anchors, (B, T, 4, 3)),
-        ]:
-            if (
-                x.shape != shape
-                or x.device != m.device
-                or x.dtype != (torch.bool if x is masks else m.dtype)
-            ):
-                raise ValueError(f"preview input expected {shape} on {m.device}")
+        if (
+            problem.dt != self.dt
+            or problem.contact_mask.shape[:2] != (B, T)
+            or x0.device != m.device
+            or x0.dtype != m.dtype
+        ):
+            raise ValueError(
+                "contact problem must match solver dt, batch, horizon, device and dtype"
+            )
+        state, ref, acc = x0, problem.reference, problem.acceleration
+        masks, anchors = problem.contact_mask, problem.anchors
         valid = self.model.manifold.is_valid(state) & self.model.manifold.is_valid(ref).all(1)
         valid &= torch.isfinite(anchors).flatten(1).all(1) & torch.isfinite(acc).flatten(1).all(1)
 
@@ -173,7 +189,7 @@ class ContactPreviewMPC:
             qp.iterations,
             ok,
         )
-        return res.action, res
+        return res
 
 
 def flight_preview(plan, model, state, library, horizon, dt, anchors, destinations):
