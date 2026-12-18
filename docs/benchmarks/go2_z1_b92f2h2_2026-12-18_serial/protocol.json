@@ -1,0 +1,34 @@
+{
+  "h1": "7dd064febf96c9c4d581b05ddabbddea4f3cfbd91f993396b60de57af064dcca",
+  "script": "4c3b1a188a9fb1d1a51aad82bd95152a7feea94dab8f0842e11bb6fc045da8de",
+  "audit": "a5950ca8318059839d30cce9d9c31b2fe9af9bc0fb29f14bdc81520fe28feef4",
+  "cases": [
+    "d230_m1.0_y-60",
+    "d255_m3.5_y-60",
+    "d270_m3.5_y-60",
+    "d230_m2.25_y-35",
+    "d255_m3.5_y-35",
+    "d270_m3.5_y-35",
+    "d230_m2.75_y0",
+    "d255_m3.5_y0",
+    "d270_m3.5_y0",
+    "d230_m3.25_y35",
+    "d255_m3.5_y35",
+    "d270_m3.5_y35",
+    "d230_m3.5_y60",
+    "d255_m3.5_y60",
+    "d270_m3.5_y60"
+  ],
+  "arms": {
+    "scaled5": 5,
+    "scaled10": 10,
+    "scaled20": 20,
+    "scaled50": 50,
+    "G4": 5
+  },
+  "cpu": 6,
+  "exclusive": "6-7",
+  "model": "13th Gen Intel(R) Core(TM) i9-13980HX",
+  "kernel": "5.15.167.4-microsoft-standard-WSL2",
+  "threads": 1
+}
