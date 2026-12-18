@@ -51,17 +51,20 @@ class ContactPreviewMPC:
             else:
                 self.forces.masked_fill_(mask[:, None, None, None], 0.0)
 
-    def compute(self, state, ref, acc, masks, anchors):
+    def compute(self, state, ref, acc, masks, anchors, *, mark=None):
         """Solve for state[B,37], ref[B,T+1,37], acc[B,T,18], bool masks[B,T,4]
         and world anchors[B,T,4,3]. Return first torque and the validated MPCResult.
         Forces are available as self.forces[B,T,4,3] for usable rows.
         """
-        result = self.solve(Go2ContactProblem(ref, acc, masks, anchors, self.dt), state)
+        problem = Go2ContactProblem(ref, acc, masks, anchors, self.dt)
+        result = (
+            self.solve(problem, state) if mark is None else self.solve(problem, state, mark=mark)
+        )
         return result.action, result
 
     @torch.no_grad()
-    def solve(self, problem: Go2ContactProblem, x0: torch.Tensor) -> MPCResult:
-        """Contact-specific solve entry. Keep the existing LQR backend unchanged."""
+    def solve(self, problem: Go2ContactProblem, x0: torch.Tensor, *, mark=None) -> MPCResult:
+        """Optional mark(name) records completed stages without reading device data."""
         problem.validate(x0)
         m = self.base
         B, T = m.batch_size, self.horizon
@@ -95,6 +98,8 @@ class ContactPreviewMPC:
         ref = torch.where(valid[:, None, None], ref, self.model.standing_state)
         anchors = torch.where(valid[:, None, None, None], anchors, self.model.contact_positions)
         acc = torch.where(valid[:, None, None], acc, 0.0)
+        if mark is not None:
+            mark("inputs")
         # Flatten only the independent KKT systems, not the trajectory optimization.
         a, A, f, F = m._maps(
             x[:, None].expand(-1, T, -1).reshape(-1, 37),
@@ -102,6 +107,8 @@ class ContactPreviewMPC:
             contact_positions=anchors.flatten(0, 1),
         )
         a, A, f, F = [v.reshape(B, T, *v.shape[1:]) for v in (a, A, f, F)]
+        if mark is not None:
+            mark("maps")
 
         def blocks(coeff, mat):
             return (
@@ -142,14 +149,20 @@ class ContactPreviewMPC:
             1,
         )
         scale = G.norm(dim=-1).clamp_min(1.0)
+        G = G / scale[..., None]
+        bounds = bounds / scale
+        if mark is not None:
+            mark("build")
         qp = solve_inequality_qp(
             H,
             g,
-            G / scale[..., None],
-            bounds / scale,
+            G,
+            bounds,
             initial=self.warm.flatten(1),
             iterations=m.qp_iterations,
         )
+        if mark is not None:
+            mark("qp")
         u = qp.x.reshape(B, T, 12)
         xs = [x]
         forces = []
@@ -173,6 +186,8 @@ class ContactPreviewMPC:
             (1, 2)
         )
         ok &= torch.isfinite(cost)
+        if mark is not None:
+            mark("verify")
         self.warm.copy_(
             torch.where(ok[:, None, None], u[:, self.index.add(1).clamp_max(T - 1)], 0.0)
         )
