@@ -288,14 +288,16 @@ class Go2WalkMPC:
         self.eye = torch.eye(12, device=self.device, dtype=dtype)
         self._maps = self.model.control_affine_dynamics
 
-        def physics(x, u, mask, anchors):
-            result = self.model.contact_dynamics(x, u, contact_mask=mask, contact_positions=anchors)
+        def physics(x, u, mask, anchors, kkt_solver=None):
+            result = self.model.contact_dynamics(
+                x, u, contact_mask=mask, contact_positions=anchors, kkt_solver=kkt_solver
+            )
             a = result.acceleration
             velocity = x[:, 19:] + dt * a
             output = self.model.manifold.integrate(x, torch.cat((dt * velocity, dt * a), -1))
             return output, result.forces_world, self.model.foot_positions(output[:, :19])
 
-        self._physics = physics
+        self._physics = self._raw_physics = physics
         if compile_physics:
 
             class Maps(torch.nn.Module):

@@ -100,17 +100,25 @@ class Go2HybridDynamics(Go2TorchDynamics):
         )
         return mass, h, J, drift, kkt
 
-    def control_affine_dynamics(self, x, *, contact_mask=None, contact_positions=None):
+    @staticmethod
+    def _solve_contact(kkt, rhs, solver=None):
+        if solver is None:
+            return torch.linalg.solve_ex(kkt, rhs, check_errors=False)
+        return solver(kkt, rhs)
+
+    def control_affine_dynamics(
+        self, x, *, contact_mask=None, contact_positions=None, kkt_solver=None
+    ):
         """Exact at fixed x: a=a0+Au*u, f=f0+Fu*u; one multi-RHS KKT solve."""
         _, h, _, drift, kkt = self._contact_system(x, contact_mask, contact_positions)
         offset = torch.cat((-h, -drift), -1)
         control = torch.cat((self.actuation, x.new_zeros(12, 12)), -2)
         rhs = torch.cat((offset[..., None], control.expand(*x.shape[:-1], 30, 12)), -1)
-        values, info = torch.linalg.solve_ex(kkt, rhs, check_errors=False)
+        values, info = self._solve_contact(kkt, rhs, kkt_solver)
         values = torch.where((info == 0)[..., None, None], values, float("nan"))
         return values[..., :18, 0], values[..., :18, 1:], values[..., 18:, 0], values[..., 18:, 1:]
 
-    def contact_dynamics(self, x, u, *, contact_mask=None, contact_positions=None):
+    def contact_dynamics(self, x, u, *, contact_mask=None, contact_positions=None, kkt_solver=None):
         if (
             x.shape[-1] != 37
             or u.shape != (*x.shape[:-1], 12)
@@ -124,7 +132,7 @@ class Go2HybridDynamics(Go2TorchDynamics):
             raise ValueError("state batch must match hybrid parameters")
         mass, h, J, drift, kkt = self._contact_system(x, contact_mask, contact_positions)
         rhs = torch.cat((_mv(self.actuation, u) - h, -drift), -1)
-        solution, info = torch.linalg.solve_ex(kkt, rhs[..., None], check_errors=False)
+        solution, info = self._solve_contact(kkt, rhs[..., None], kkt_solver)
         solution = torch.where((info == 0)[..., None], solution.squeeze(-1), float("nan"))
         a, f = solution[..., :18], solution[..., 18:]
         return ContactDynamicsResult(

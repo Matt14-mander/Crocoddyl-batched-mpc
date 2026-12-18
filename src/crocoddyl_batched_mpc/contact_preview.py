@@ -16,11 +16,12 @@ class ContactPreviewMPC:
     touchdown (continuous velocity), no impact/reset is applied to the plant.
     """
 
-    def __init__(self, tracker, horizon=5, *, qp_solver=solve_inequality_qp):
+    def __init__(self, tracker, horizon=5, *, qp_solver=solve_inequality_qp, batch_checks=False):
         if horizon < 2:
             raise ValueError("need at least two stages")
         self.base = tracker
         self.qp_solver = qp_solver
+        self.batch_checks = batch_checks
         self.constraints = tracker.constraints
         self.model = tracker.model
         self.horizon = T = horizon
@@ -173,21 +174,32 @@ class ContactPreviewMPC:
         xs = [x]
         forces = []
         ok = valid & qp.feasible
-        for j in range(T):
-            x, force, foot = m._physics(x, u[:, j], masks[:, j], anchors[:, j])
-            violation = _mv(C, force.flatten(1)) - m.constraints.force_bound * active[:, j]
-            ok &= (
+
+        def check(state, force, foot, enabled, torque, mask):
+            violation = _mv(C, force.flatten(1)) - m.constraints.force_bound * enabled
+            return (
                 (violation.amax(-1) <= 1e-7)
                 & (foot[..., 2] >= -0.002).all(-1)
-                & limits(x)
-                & self.model.manifold.is_valid(x)
+                & limits(state)
+                & self.model.manifold.is_valid(state)
+                & (torque.abs() <= m.constraints.torque_limits + 1e-7).all(-1)
+                & (torch.where(mask[..., None], 0.0, force).abs().flatten(1).amax(1) <= 1e-9)
             )
-            ok &= (u[:, j].abs() <= m.constraints.torque_limits + 1e-7).all(-1)
-            ok &= torch.where(masks[:, j, :, None], 0.0, force).abs().flatten(1).amax(1) <= 1e-9
+
+        feet = []
+        for j in range(T):
+            x, force, foot = m._physics(x, u[:, j], masks[:, j], anchors[:, j])
+            if self.batch_checks:
+                feet.append(foot)
+            else:
+                ok &= check(x, force, foot, active[:, j], u[:, j], masks[:, j])
             xs.append(x)
             forces.append(force)
         self.forces = torch.stack(forces, 1)
         xs = torch.stack(xs, 1)
+        if self.batch_checks:
+            nodes = (xs[:, 1:], self.forces, torch.stack(feet, 1), active, u, masks)
+            ok &= check(*(v.flatten(0, 1) for v in nodes)).reshape(B, T).all(1)
         cost = (self.model.manifold.diff(xs[:, 1:], ref[:, 1:]).square() * m.state_weight).sum(
             (1, 2)
         )

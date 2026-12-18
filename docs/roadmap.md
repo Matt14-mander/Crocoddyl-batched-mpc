@@ -2,7 +2,7 @@
 
 ## Go2 Locomotion（2026-12-19）
 
-[L0 十维动作和吞吐基准](benchmarks/go2_locomotion_2026-12-18/README.md)提供 Go2 逐足摆动请求、六维速度参考和双卡短测脚本。[L1 逐节点接触与连续落足](benchmarks/go2_l1_2026-12-18/README.md)完成单 Go2 两周期直行验收。[L1.3](benchmarks/go2_l13_2026-12-18/README.md)验证八环境独立落足和重置。[L1.4](benchmarks/go2_l14_2026-12-19/README.md)将平地直行状态机和参考生成张量化，记录 8、32、128 环境的端到端数据。[L1.5-A/B](benchmarks/go2_l15ab_2026-12-19/README.md)在冻结 PhysX 输入上分解独立求解耗时。[L1.5-C1/C2](benchmarks/go2_l15c_2026-12-19/README.md)完成内点法计时与可选 QP CUDA Graph 配对实测。下一步优先优化逐节点非线性复核，再扩展方向变化和随机平面目标。固定支撑的 Go2-Z1 和单 Go2 的动作测试各自验收。
+[L0 十维动作和吞吐基准](benchmarks/go2_locomotion_2026-12-18/README.md)提供 Go2 逐足摆动请求、六维速度参考和双卡短测脚本。[L1 逐节点接触与连续落足](benchmarks/go2_l1_2026-12-18/README.md)完成单 Go2 两周期直行验收。[L1.3](benchmarks/go2_l13_2026-12-18/README.md)验证八环境独立落足和重置。[L1.4](benchmarks/go2_l14_2026-12-19/README.md)将平地直行状态机和参考生成张量化，记录 8、32、128 环境的端到端数据。[L1.5-A/B](benchmarks/go2_l15ab_2026-12-19/README.md)在冻结 PhysX 输入上分解独立求解耗时。[L1.5-C1/C2](benchmarks/go2_l15c_2026-12-19/README.md)完成内点法计时与可选 QP CUDA Graph 配对实测。[L1.5-C3](benchmarks/go2_l15c3_2026-12-19/README.md)实现 KKT 分组、跨节点约束检查和完整图重放。下一步扩大回归并接回 PhysX，再扩展方向变化和随机平面目标。固定支撑的 Go2-Z1 和单 Go2 的动作测试各自验收。
 
 ## Go2-Z1 固定支撑操作研究（2026-12-17）
 

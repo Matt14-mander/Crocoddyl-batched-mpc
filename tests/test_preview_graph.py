@@ -1,11 +1,32 @@
 import json
 from pathlib import Path
+from statistics import mean
 
 import pytest
 import torch
 
+from crocoddyl_batched_mpc.contact_graph import ContactPreviewGraph
 from crocoddyl_batched_mpc.preview_graph import PreviewQPGraph
 from crocoddyl_batched_mpc.qp import solve_inequality_qp
+
+
+def test_full_graph_records(monkeypatch):
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / "examples"))
+    from benchmark_contact_preview import SHA, TICKS
+
+    data = json.loads((root / "docs/benchmarks/go2_l15c3_2026-12-19/results.json").read_text())
+    assert data["sha"] == SHA and data["iterations"] == 16
+    grid = {(b, t) for b in (8, 32, 128) for t in (5, 10)}
+    for row in data["results"]:
+        grid.remove((row["batch"], row["nodes"]))
+        samples = row["samples"]
+        assert tuple(s["tick"] for s in samples) == TICKS
+        assert all(s["usable"] == row["batch"] for s in samples)
+        for k in ("qp", "checks", "full"):
+            assert all(0 < s[k] < float("inf") for s in samples)
+            assert mean(s[k] for s in samples) == row["mean_ms"][k]
+    assert not grid
 
 
 def test_recorded_graph_grid(monkeypatch):
@@ -45,14 +66,23 @@ def test_marker_and_cpu_guard():
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
-def test_graph_warm_reset_and_replay(monkeypatch):
+@pytest.mark.parametrize("full,compiled", [(False, False), (True, False), (True, True)])
+def test_graph_warm_reset_and_replay(monkeypatch, full, compiled):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "examples"))
     from benchmark_contact_preview import ContactPreviewMPC, Go2WalkMPC, frozen, make_case
 
-    base = Go2WalkMPC(8, device="cuda:0", compile_physics=False)
+    base = Go2WalkMPC(8, device="cuda:0", compile_physics=compiled)
     eager = ContactPreviewMPC(base)
-    graph = ContactPreviewMPC(base, qp_solver=PreviewQPGraph())
+    graph = (
+        ContactPreviewGraph(base) if full else ContactPreviewMPC(base, qp_solver=PreviewQPGraph())
+    )
     cases = frozen()
+    if compiled:
+        # The tracker's own warmup uses B rows. Specialize the eager map
+        # at B*T before comparing it to steady-state captured kernels.
+        for _ in range(2):
+            eager.compute(*make_case(cases[0], 8, 5, base.device))
+            eager.reset()
     for i in (0, 1, 3):
         case = make_case(cases[i], 8, 5, base.device)
         if i == 3:
@@ -76,6 +106,12 @@ def test_graph_warm_reset_and_replay(monkeypatch):
             old = saved.clone()
     assert torch.equal(saved, old)
     assert not q.usable[1] and q.usable[0]
+    if full:
+        with pytest.raises(ValueError, match="signature"):
+            graph.compute(*case[:-1], case[-1][:1])
+        with torch.cuda.stream(torch.cuda.Stream()):
+            with pytest.raises(ValueError, match="stream"):
+                graph.reset()
     base.qp_iterations += 1
     with pytest.raises(ValueError, match="budget"):
         graph.compute(*case)
