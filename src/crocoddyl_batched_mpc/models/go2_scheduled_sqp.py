@@ -20,6 +20,8 @@ class ScheduledResult:
     feasible: Tensor
     qp_converged: Tensor
     accepted_steps: Tensor
+    last_step_norm: Tensor
+    qp_iterations: Tensor
 
 
 class ScheduledSQP:
@@ -29,13 +31,28 @@ class ScheduledSQP:
     best diagnostic trajectory, never a certificate of infeasibility.
     """
 
-    def __init__(self, p, **limits):
+    def __init__(self, p, *, scenario_limits=None, **limits):
         self.p = p
         self.backend = TorchFDDPBackend()
         self.bounds = [Go2ContactConstraints(p.dynamics_at(t), **limits) for t in range(p.horizon)]
         self.mask = torch.stack([p.dynamics_at(t).contact_mask for t in range(p.horizon)], 1)
         self.bound = torch.stack([c.force_bound for c in self.bounds], 1)
         self.c = self.bounds[0]
+        self.faces = self.c.force_matrix
+        if scenario_limits is not None:
+            # Each row supplies mu and minimum normal force for one environment.
+            if "friction" in limits or "minimum_normal_force" in limits:
+                raise ValueError("provide either shared or scenario contact limits")
+            z = torch.as_tensor(scenario_limits, dtype=p.dtype, device=p.device)
+            if z.shape != (p.batch_size, 2) or not torch.isfinite(z).all():
+                raise ValueError("expected finite [batch,2] contact limits")
+            mu, floor = z.unbind(1)
+            if (mu <= 0).any() or (floor < 0).any() or (floor >= self.c.maximum_normal_force).any():
+                raise ValueError("invalid scenario limits")
+            self.faces = self.faces.expand(p.batch_size, -1, -1).clone()
+            for leg in range(4):
+                self.faces[:, 6 * leg : 6 * leg + 4, 3 * leg + 2] = -mu[:, None]
+            self.bound[:, :, 4::6] = -floor[:, None, None] * self.mask
 
     def evaluate(self, x0, u):
         p = self.p
@@ -47,7 +64,7 @@ class ScheduledSQP:
             ],
             1,
         )
-        force = (f.flatten(2) @ self.c.force_matrix.T - self.bound).flatten(1)
+        force = (f.flatten(2) @ self.faces.mT - self.bound).flatten(1)
         torque = (u.abs() - self.c.torque_limits).flatten(1)
         violation = torch.cat((force, torque), 1).amax(1).clamp_min(0)
         cost = self.backend._compute_cost(p, x, u)
@@ -74,11 +91,11 @@ class ScheduledSQP:
             H = H + D.T @ luu @ D + cross + cross.mT
             g = g + lu @ D
             fx, fu, dfx, dfu = p.dynamics_at(t).linearize(x[:, t], u[:, t])
-            A = self.c.force_matrix
+            A = self.faces
             active = self.mask[:, t].repeat_interleave(6, -1)
             # Omit structurally zero swing rows from the barrier using unit slack.
             rows.append(A @ (dfx @ X + dfu @ D))
-            margin = self.bound[:, t] - f[:, t].flatten(1) @ A.T
+            margin = self.bound[:, t] - _mv(A, f[:, t].flatten(1))
             rhs.append(torch.where(active, margin - 1e-5, 1.0))
             X = fx @ X + fu @ D
         box = eye.expand(b, -1, -1)
@@ -118,4 +135,6 @@ class ScheduledSQP:
             if not chosen.any():
                 break
         feasible = (v <= tol) & torch.isfinite(cost) & p.manifold.is_valid(x).all(1)
-        return ScheduledResult(x, u, f, cost, v, feasible, qp.converged, count)
+        return ScheduledResult(
+            x, u, f, cost, v, feasible, qp.converged, count, qp.x.abs().amax(1), qp.iterations
+        )
