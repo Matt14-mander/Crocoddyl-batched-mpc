@@ -1,0 +1,52 @@
+{
+  "torch": "2.7.0+cu128",
+  "cuda": "12.8",
+  "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "precision": "torch.float64",
+  "grid": [
+    [
+      "walk",
+      0.6,
+      1.0,
+      1.5
+    ],
+    [
+      "trot",
+      0.6,
+      1.0,
+      1.5
+    ],
+    [
+      "walk",
+      0.6,
+      1.0,
+      0.0
+    ],
+    [
+      "trot",
+      0.6,
+      1.0,
+      0.0
+    ],
+    [
+      "walk",
+      0.6,
+      1.0,
+      3.0
+    ],
+    [
+      "trot",
+      0.6,
+      1.0,
+      3.0
+    ]
+  ],
+  "ticks": 5,
+  "budgets": [
+    4,
+    8
+  ],
+  "profile": [
+    3
+  ]
+}

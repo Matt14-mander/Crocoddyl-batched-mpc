@@ -1,0 +1,66 @@
+{
+  "k": 4,
+  "budget": 8,
+  "phase": "release",
+  "batch": 6,
+  "wall_ms": 114437.2337,
+  "process_cpu_ms": 111281.25,
+  "peak_allocated_MiB": 50.7861328125,
+  "extra_allocated_MiB": 42.35107421875,
+  "accepted": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "fresh": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "valid": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "backup": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "restored": [
+    3,
+    0,
+    3,
+    0,
+    3,
+    0
+  ],
+  "qp_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "cost": [
+    12.952874856073887,
+    20.496483132007725,
+    12.657058265290356,
+    20.269684575298218,
+    12.590639043138607,
+    20.745198417720395
+  ]
+}
