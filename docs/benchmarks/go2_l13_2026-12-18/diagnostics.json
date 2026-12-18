@@ -1,0 +1,29 @@
+[
+  {
+    "nodes": 10,
+    "total": 64,
+    "rejected": 0,
+    "force_violation": 0,
+    "ground_violation": 0,
+    "overlap": 0,
+    "other": 0
+  },
+  {
+    "nodes": 20,
+    "total": 64,
+    "rejected": 35,
+    "force_violation": 22,
+    "ground_violation": 18,
+    "overlap": 5,
+    "other": 0
+  },
+  {
+    "nodes": 30,
+    "total": 64,
+    "rejected": 60,
+    "force_violation": 60,
+    "ground_violation": 31,
+    "overlap": 31,
+    "other": 0
+  }
+]

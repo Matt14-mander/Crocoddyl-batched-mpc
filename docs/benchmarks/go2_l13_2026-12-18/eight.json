@@ -1,0 +1,645 @@
+{
+  "rows": [
+    {
+      "row": 0,
+      "goal_mm": 40,
+      "dx_mm": 39.86167907714844,
+      "dy_mm": 0.03546476364135742,
+      "events": [
+        {
+          "leg": "RR",
+          "lift_tick": 176,
+          "recovery_tick": 252,
+          "placement_mm": 16.340255737304688,
+          "clearance_mm": 18.988654017448425,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 322,
+          "recovery_tick": 398,
+          "placement_mm": 19.61219310760498,
+          "clearance_mm": 19.034933298826218,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 468,
+          "recovery_tick": 544,
+          "placement_mm": 15.186667442321777,
+          "clearance_mm": 19.042357802391052,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 614,
+          "recovery_tick": 690,
+          "placement_mm": 18.43702793121338,
+          "clearance_mm": 18.701758235692978,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RR",
+          "lift_tick": 810,
+          "recovery_tick": 886,
+          "placement_mm": 18.466830253601074,
+          "clearance_mm": 18.728941679000854,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 956,
+          "recovery_tick": 1032,
+          "placement_mm": 18.497943878173828,
+          "clearance_mm": 18.665172159671783,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 1102,
+          "recovery_tick": 1178,
+          "placement_mm": 18.544554710388184,
+          "clearance_mm": 18.90016347169876,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 1248,
+          "recovery_tick": 1324,
+          "placement_mm": 18.68569850921631,
+          "clearance_mm": 18.697667866945267,
+          "loaded_ticks": 20
+        }
+      ],
+      "drift_mm": [
+        8.481714608550567,
+        8.086518043224457,
+        9.611807190057354,
+        9.342636391088673
+      ],
+      "stable_ticks": 50
+    },
+    {
+      "row": 1,
+      "goal_mm": 38,
+      "dx_mm": 37.8565788269043,
+      "dy_mm": 0.040531158447265625,
+      "events": [
+        {
+          "leg": "RR",
+          "lift_tick": 71,
+          "recovery_tick": 147,
+          "placement_mm": 15.35046100616455,
+          "clearance_mm": 18.99006962776184,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 217,
+          "recovery_tick": 293,
+          "placement_mm": 18.6309814453125,
+          "clearance_mm": 19.0337672829628,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 363,
+          "recovery_tick": 439,
+          "placement_mm": 14.230728149414062,
+          "clearance_mm": 19.036434590816498,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 509,
+          "recovery_tick": 585,
+          "placement_mm": 17.504572868347168,
+          "clearance_mm": 18.68969202041626,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RR",
+          "lift_tick": 705,
+          "recovery_tick": 781,
+          "placement_mm": 17.54903793334961,
+          "clearance_mm": 18.732868134975433,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 851,
+          "recovery_tick": 927,
+          "placement_mm": 17.559051513671875,
+          "clearance_mm": 18.65708827972412,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 997,
+          "recovery_tick": 1073,
+          "placement_mm": 17.619013786315918,
+          "clearance_mm": 18.892474472522736,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 1143,
+          "recovery_tick": 1219,
+          "placement_mm": 17.744898796081543,
+          "clearance_mm": 18.69092881679535,
+          "loaded_ticks": 20
+        }
+      ],
+      "drift_mm": [
+        8.432471961441557,
+        8.0532636578657,
+        9.65572065879682,
+        9.411435830973875
+      ],
+      "stable_ticks": 50
+    },
+    {
+      "row": 2,
+      "goal_mm": 40,
+      "dx_mm": 39.86167907714844,
+      "dy_mm": -0.08398294448852539,
+      "events": [
+        {
+          "leg": "RL",
+          "lift_tick": 76,
+          "recovery_tick": 152,
+          "placement_mm": 16.34308695793152,
+          "clearance_mm": 18.999122083187103,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 222,
+          "recovery_tick": 298,
+          "placement_mm": 19.618988037109375,
+          "clearance_mm": 19.036993384361267,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RR",
+          "lift_tick": 368,
+          "recovery_tick": 444,
+          "placement_mm": 15.141814947128296,
+          "clearance_mm": 19.03112232685089,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 514,
+          "recovery_tick": 590,
+          "placement_mm": 18.41956377029419,
+          "clearance_mm": 18.69821920990944,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 710,
+          "recovery_tick": 786,
+          "placement_mm": 18.493443727493286,
+          "clearance_mm": 18.73829960823059,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 856,
+          "recovery_tick": 932,
+          "placement_mm": 18.5164213180542,
+          "clearance_mm": 18.659096211194992,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RR",
+          "lift_tick": 1002,
+          "recovery_tick": 1078,
+          "placement_mm": 18.53671669960022,
+          "clearance_mm": 18.88764649629593,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 1148,
+          "recovery_tick": 1224,
+          "placement_mm": 18.656790256500244,
+          "clearance_mm": 18.69479939341545,
+          "loaded_ticks": 20
+        }
+      ],
+      "drift_mm": [
+        8.08562847344562,
+        8.488902242233355,
+        9.286674323322288,
+        9.677084860491846
+      ],
+      "stable_ticks": 50
+    },
+    {
+      "row": 3,
+      "goal_mm": 42,
+      "dx_mm": 41.86660051345825,
+      "dy_mm": 0.03921985626220703,
+      "events": [
+        {
+          "leg": "RR",
+          "lift_tick": 89,
+          "recovery_tick": 165,
+          "placement_mm": 17.331451177597046,
+          "clearance_mm": 18.98758113384247,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 235,
+          "recovery_tick": 311,
+          "placement_mm": 20.588994026184082,
+          "clearance_mm": 19.034799188375473,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 381,
+          "recovery_tick": 457,
+          "placement_mm": 16.134530305862427,
+          "clearance_mm": 19.048087298870087,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 527,
+          "recovery_tick": 603,
+          "placement_mm": 19.373655319213867,
+          "clearance_mm": 18.704622983932495,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RR",
+          "lift_tick": 723,
+          "recovery_tick": 799,
+          "placement_mm": 19.418656826019287,
+          "clearance_mm": 18.727131187915802,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 869,
+          "recovery_tick": 945,
+          "placement_mm": 19.438624382019043,
+          "clearance_mm": 18.66767555475235,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 1015,
+          "recovery_tick": 1091,
+          "placement_mm": 19.460558891296387,
+          "clearance_mm": 18.90626549720764,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 1161,
+          "recovery_tick": 1237,
+          "placement_mm": 19.611835479736328,
+          "clearance_mm": 18.699079751968384,
+          "loaded_ticks": 20
+        }
+      ],
+      "drift_mm": [
+        8.53878198458143,
+        8.121496322604372,
+        9.562251453365647,
+        9.284485912081662
+      ],
+      "stable_ticks": 50
+    },
+    {
+      "row": 4,
+      "goal_mm": 44,
+      "dx_mm": 43.87468099594116,
+      "dy_mm": -0.07390975952148438,
+      "events": [
+        {
+          "leg": "RL",
+          "lift_tick": 101,
+          "recovery_tick": 177,
+          "placement_mm": 18.328428268432617,
+          "clearance_mm": 18.995918333530426,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 247,
+          "recovery_tick": 323,
+          "placement_mm": 21.56728506088257,
+          "clearance_mm": 19.038598984479904,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RR",
+          "lift_tick": 393,
+          "recovery_tick": 469,
+          "placement_mm": 17.045974731445312,
+          "clearance_mm": 19.043870270252228,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 539,
+          "recovery_tick": 615,
+          "placement_mm": 20.29210329055786,
+          "clearance_mm": 18.70684325695038,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 735,
+          "recovery_tick": 811,
+          "placement_mm": 20.358622074127197,
+          "clearance_mm": 18.73406022787094,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 881,
+          "recovery_tick": 957,
+          "placement_mm": 20.40255069732666,
+          "clearance_mm": 18.666978925466537,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RR",
+          "lift_tick": 1027,
+          "recovery_tick": 1103,
+          "placement_mm": 20.36905288696289,
+          "clearance_mm": 18.89936625957489,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 1173,
+          "recovery_tick": 1249,
+          "placement_mm": 20.523130893707275,
+          "clearance_mm": 18.70241016149521,
+          "loaded_ticks": 20
+        }
+      ],
+      "drift_mm": [
+        8.151400157467027,
+        8.58815630366437,
+        9.169320544452516,
+        9.576679463473585
+      ],
+      "stable_ticks": 50
+    },
+    {
+      "row": 5,
+      "goal_mm": 40,
+      "dx_mm": 39.853692054748535,
+      "dy_mm": 0.0400543212890625,
+      "events": [
+        {
+          "leg": "RR",
+          "lift_tick": 114,
+          "recovery_tick": 190,
+          "placement_mm": 16.34037494659424,
+          "clearance_mm": 18.988192081451416,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 260,
+          "recovery_tick": 336,
+          "placement_mm": 19.61231231689453,
+          "clearance_mm": 19.03340220451355,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 406,
+          "recovery_tick": 482,
+          "placement_mm": 15.18779993057251,
+          "clearance_mm": 19.041627645492554,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 552,
+          "recovery_tick": 628,
+          "placement_mm": 18.433332443237305,
+          "clearance_mm": 18.69954913854599,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RR",
+          "lift_tick": 748,
+          "recovery_tick": 824,
+          "placement_mm": 18.46843957901001,
+          "clearance_mm": 18.729105591773987,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 894,
+          "recovery_tick": 970,
+          "placement_mm": 18.500477075576782,
+          "clearance_mm": 18.66593211889267,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 1040,
+          "recovery_tick": 1116,
+          "placement_mm": 18.542051315307617,
+          "clearance_mm": 18.89979839324951,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 1186,
+          "recovery_tick": 1262,
+          "placement_mm": 18.684983253479004,
+          "clearance_mm": 18.697690218687057,
+          "loaded_ticks": 20
+        }
+      ],
+      "drift_mm": [
+        8.482237100299844,
+        8.08348287902871,
+        9.610900047718339,
+        9.346333157959991
+      ],
+      "stable_ticks": 50
+    },
+    {
+      "row": 6,
+      "goal_mm": 38,
+      "dx_mm": 37.84215450286865,
+      "dy_mm": -0.08249282836914062,
+      "events": [
+        {
+          "leg": "RL",
+          "lift_tick": 126,
+          "recovery_tick": 202,
+          "placement_mm": 15.34736156463623,
+          "clearance_mm": 19.00046318769455,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 272,
+          "recovery_tick": 348,
+          "placement_mm": 18.640995025634766,
+          "clearance_mm": 19.035961478948593,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RR",
+          "lift_tick": 418,
+          "recovery_tick": 494,
+          "placement_mm": 14.189362525939941,
+          "clearance_mm": 19.023440778255463,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 564,
+          "recovery_tick": 640,
+          "placement_mm": 17.486929893493652,
+          "clearance_mm": 18.68532970547676,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 760,
+          "recovery_tick": 836,
+          "placement_mm": 17.57979393005371,
+          "clearance_mm": 18.74130219221115,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 906,
+          "recovery_tick": 982,
+          "placement_mm": 17.568230628967285,
+          "clearance_mm": 18.655143678188324,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RR",
+          "lift_tick": 1052,
+          "recovery_tick": 1128,
+          "placement_mm": 17.654061317443848,
+          "clearance_mm": 18.88025552034378,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 1198,
+          "recovery_tick": 1274,
+          "placement_mm": 17.72177219390869,
+          "clearance_mm": 18.69341731071472,
+          "loaded_ticks": 20
+        }
+      ],
+      "drift_mm": [
+        8.058439204951098,
+        8.434977421538534,
+        9.360784905181703,
+        9.725357662423608
+      ],
+      "stable_ticks": 50
+    },
+    {
+      "row": 7,
+      "goal_mm": 42,
+      "dx_mm": 41.86415672302246,
+      "dy_mm": 0.04029273986816406,
+      "events": [
+        {
+          "leg": "RR",
+          "lift_tick": 139,
+          "recovery_tick": 215,
+          "placement_mm": 17.329812049865723,
+          "clearance_mm": 18.98711919784546,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 285,
+          "recovery_tick": 361,
+          "placement_mm": 20.592808723449707,
+          "clearance_mm": 19.034456461668015,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 431,
+          "recovery_tick": 507,
+          "placement_mm": 16.129374504089355,
+          "clearance_mm": 19.04812455177307,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 577,
+          "recovery_tick": 653,
+          "placement_mm": 19.370079040527344,
+          "clearance_mm": 18.704574555158615,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RR",
+          "lift_tick": 773,
+          "recovery_tick": 849,
+          "placement_mm": 19.417524337768555,
+          "clearance_mm": 18.72652769088745,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FR",
+          "lift_tick": 919,
+          "recovery_tick": 995,
+          "placement_mm": 19.436001777648926,
+          "clearance_mm": 18.667779862880707,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "RL",
+          "lift_tick": 1065,
+          "recovery_tick": 1141,
+          "placement_mm": 19.472122192382812,
+          "clearance_mm": 18.9061239361763,
+          "loaded_ticks": 20
+        },
+        {
+          "leg": "FL",
+          "lift_tick": 1211,
+          "recovery_tick": 1287,
+          "placement_mm": 19.62125301361084,
+          "clearance_mm": 18.69921386241913,
+          "loaded_ticks": 20
+        }
+      ],
+      "drift_mm": [
+        8.527237157756273,
+        8.122380967459579,
+        9.570515562031824,
+        9.286735533489308
+      ],
+      "stable_ticks": 50
+    }
+  ],
+  "reset_tick": 100,
+  "peer_cache_equal": true,
+  "mixed_ticks": 1200,
+  "switch_windows": 516,
+  "mpc_ticks": 1463,
+  "elapsed_s": 462.4976629999983,
+  "simulation_s": 29.25,
+  "solves_s": 25.30607381685309,
+  "transitions_s": 2.0237940099602265
+}
