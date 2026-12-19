@@ -72,9 +72,21 @@ class SolverGraphs:
 
         return self._event("speed", speed_linearization, stage, x, u)
 
-    def qp(self, H, g, G, b, *, iterations, tolerance):
+    def qp(self, H, g, G, b, *, iterations, tolerance, initial=None, initial_dual=None):
+        seeds = (
+            ()
+            if initial is None and initial_dual is None
+            else (
+                torch.zeros_like(g) if initial is None else initial,
+                torch.ones_like(b) if initial_dual is None else initial_dual,
+            )
+        )
+
         def run(*args):
-            result = solve_inequality_qp(*args, iterations=iterations, tolerance=tolerance)
+            kw = dict(zip(("initial", "initial_dual"), args[4:]))
+            result = solve_inequality_qp(
+                *args[:4], iterations=iterations, tolerance=tolerance, **kw
+            )
             return tuple(getattr(result, f.name) for f in fields(QPSolution))
 
-        return QPSolution(*self._run(("qp", iterations, tolerance), run, H, g, G, b))
+        return QPSolution(*self._run(("qp", iterations, tolerance), run, H, g, G, b, *seeds))

@@ -39,6 +39,8 @@ class RecoverySQP(ScheduledSQP):
         self.candidate_graphs = None
         self.single_graph = False
         self.assembly = None
+        self.qp_options = None
+        self.window_qp = None
         self.alpha_chunk = alpha_chunk
         super().__init__(p, **kw)
         if mode not in (
@@ -174,6 +176,8 @@ class RecoverySQP(ScheduledSQP):
             matrices = self._assemble(x, u, f, restore)
         else:
             matrices = self.assembly.matrices(self, x, u, f, restore)
+        if self.window_qp is not None:
+            return self.window_qp.solve(matrices, u, restore)
         solve = solve_inequality_qp if self.qp_graphs is None else self.qp_graphs.qp
         return solve(*matrices, iterations=32, tolerance=1e-8)
 
@@ -264,6 +268,9 @@ class RecoverySQP(ScheduledSQP):
                     yield a, controls[k], tuple(value[k] for value in results)
 
     def solve(self, x0, guess, iterations=8):
+        from .go2_qp import WindowQP
+
+        self.window_qp = WindowQP(self.qp_options, self.qp_graphs) if self.qp_options else None
         self.p.validate_state(x0)
         if guess.shape != (self.p.batch_size, self.p.horizon, self.p.nu) or iterations < 1:
             raise ValueError("invalid SQP input")

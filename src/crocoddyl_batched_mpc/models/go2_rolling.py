@@ -129,7 +129,10 @@ class RollingMPC:
     True replays individual stages. "horizon" captures the whole candidate
     block including its costs and constraint metrics, once per event layout.
     graph_derivatives shares flow and impact graphs between FDDP and SQP
-    and replays approach-speed Jacobians. graph_qp replays fixed-budget QPs.
+    and replays approach-speed Jacobians. graph_qp replays fixed-budget QPs
+    or blocks selected by qp_options (Go2 QPOptions). A positive block
+    synchronizes the host between blocks. Warm seeds only survive within
+    one proposal. Defaults preserve the 32-iteration cold QP backend.
     Both require a cached CUDA schedule on one stream with fixed geometry.
     """
 
@@ -154,6 +157,7 @@ class RollingMPC:
         graph_single=False,
         batch_backward=False,
         graph_backward=False,
+        qp_options=None,
     ):
         if type(node_chunk) is not int or node_chunk < 1:
             raise ValueError("node_chunk must be a positive integer")
@@ -179,6 +183,7 @@ class RollingMPC:
         self.graph_single = graph_single
         self.batch_backward = batch_backward
         self.graph_backward = graph_backward
+        self.qp_options = qp_options
 
     def _solver(self, p):
         if (self.graph_backward or self.batch_backward) and not (
@@ -347,6 +352,7 @@ class RollingMPC:
     def propose(self, x, budget):
         p = window(self.plan, self.k, self.H)
         solver = self._solver(p)
+        solver.qp_options = self.qp_options
         guess = self.guesses(p, x)
         batch = (
             partial(

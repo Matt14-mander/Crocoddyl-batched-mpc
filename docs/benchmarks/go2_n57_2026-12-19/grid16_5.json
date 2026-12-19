@@ -1,0 +1,49 @@
+{
+  "batch": 16,
+  "chunk": 5,
+  "graphs": 14,
+  "memory": {
+    "free": 5305794560,
+    "allocated": 177721856,
+    "reserved": 1518338048,
+    "peak": 193959424
+  },
+  "rows": [
+    {
+      "rep": 0,
+      "name": "32",
+      "ms": 3112.8697,
+      "fresh": 16,
+      "valid": 16,
+      "failures": 0,
+      "violation": 4.474556309059777e-08
+    },
+    {
+      "rep": 0,
+      "name": "stop4",
+      "ms": 2695.7098,
+      "fresh": 16,
+      "valid": 16,
+      "failures": 0,
+      "violation": 4.474556309059777e-08
+    },
+    {
+      "rep": 1,
+      "name": "stop4",
+      "ms": 2688.7886,
+      "fresh": 16,
+      "valid": 16,
+      "failures": 0,
+      "violation": 4.474556309059777e-08
+    },
+    {
+      "rep": 1,
+      "name": "32",
+      "ms": 3065.5957,
+      "fresh": 16,
+      "valid": 16,
+      "failures": 0,
+      "violation": 4.474556309059777e-08
+    }
+  ]
+}
