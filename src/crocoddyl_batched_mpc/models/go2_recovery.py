@@ -187,7 +187,12 @@ class RecoverySQP(ScheduledSQP):
             speeds = None
             if self.batch_events:
                 times = list(self.events)
-                values = speed_linearization(*event_blocks(p, x, u, times))
+                speed_fn = (
+                    speed_linearization
+                    if self.derivative_graphs is None
+                    else self.derivative_graphs.speed
+                )
+                values = speed_fn(*event_blocks(p, x, u, times))
                 speeds = unpack_events(times, p.batch_size, values)
             for t in self.events:
                 stage = p.dynamics_at(t)
@@ -216,7 +221,8 @@ class RecoverySQP(ScheduledSQP):
             G, b = G / scale[:, :, None], b / scale
         H = torch.where(restore[:, None, None], eye, H)
         g = torch.where(restore[:, None], 0.0, g)
-        return solve_inequality_qp(H, g, G, b, iterations=32, tolerance=1e-8)
+        solve = solve_inequality_qp if self.qp_graphs is None else self.qp_graphs.qp
+        return solve(H, g, G, b, iterations=32, tolerance=1e-8)
 
     def _candidates(self, x0, start, direction, alphas):
         # Each block uses the same nominal controls. Yield in descending

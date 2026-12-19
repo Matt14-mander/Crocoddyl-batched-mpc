@@ -1,0 +1,175 @@
+{
+  "stages": {
+    "propose": {
+      "calls": 1,
+      "stream_ms": 2.2966963052749634,
+      "host_ms": 2.5195000000003347,
+      "total_stream_ms": 5900.53271484375
+    },
+    "propose/window": {
+      "calls": 1,
+      "stream_ms": 1.1724799871444702,
+      "host_ms": 0.9891,
+      "total_stream_ms": 1.1724799871444702
+    },
+    "propose/warm_start": {
+      "calls": 1,
+      "stream_ms": 5.239808082580566,
+      "host_ms": 5.2974,
+      "total_stream_ms": 5.239808082580566
+    },
+    "propose/fddp": {
+      "calls": 1,
+      "stream_ms": 1279.4788028895855,
+      "host_ms": 1288.5082000000007,
+      "total_stream_ms": 1795.15087890625
+    },
+    "propose/fddp/direct_solve": {
+      "calls": 20,
+      "stream_ms": 16.44544008374214,
+      "host_ms": 14.371699999999999,
+      "total_stream_ms": 16.44544008374214
+    },
+    "propose/fddp/reset": {
+      "calls": 5,
+      "stream_ms": 129.7264637351036,
+      "host_ms": 126.4131,
+      "total_stream_ms": 133.65862369537354
+    },
+    "propose/fddp/reset/lu_factor": {
+      "calls": 4,
+      "stream_ms": 1.3260799944400787,
+      "host_ms": 1.0121,
+      "total_stream_ms": 1.3260799944400787
+    },
+    "propose/fddp/reset/lu_solve": {
+      "calls": 4,
+      "stream_ms": 2.6060799658298492,
+      "host_ms": 1.7468999999999997,
+      "total_stream_ms": 2.6060799658298492
+    },
+    "propose/fddp/flow": {
+      "calls": 1,
+      "stream_ms": 41.8047981262207,
+      "host_ms": 2.0416,
+      "total_stream_ms": 41.8047981262207
+    },
+    "propose/fddp/backward": {
+      "calls": 1,
+      "stream_ms": 323.7632141113281,
+      "host_ms": 360.8997,
+      "total_stream_ms": 323.7632141113281
+    },
+    "propose/sqp": {
+      "calls": 1,
+      "stream_ms": 30.361661911010742,
+      "host_ms": 403.1786999999995,
+      "total_stream_ms": 4096.6728515625
+    },
+    "propose/sqp/trial": {
+      "calls": 1,
+      "stream_ms": 554.6157993376255,
+      "host_ms": 556.2767,
+      "total_stream_ms": 649.4218139648438
+    },
+    "propose/sqp/trial/direct_solve": {
+      "calls": 10,
+      "stream_ms": 9.648128122091293,
+      "host_ms": 8.311,
+      "total_stream_ms": 9.648128122091293
+    },
+    "propose/sqp/trial/reset": {
+      "calls": 2,
+      "stream_ms": 64.36863866448402,
+      "host_ms": 64.74950000000001,
+      "total_stream_ms": 66.54873466491699
+    },
+    "propose/sqp/trial/reset/lu_factor": {
+      "calls": 2,
+      "stream_ms": 0.7720960080623627,
+      "host_ms": 0.4869,
+      "total_stream_ms": 0.7720960080623627
+    },
+    "propose/sqp/trial/reset/lu_solve": {
+      "calls": 2,
+      "stream_ms": 1.4079999923706055,
+      "host_ms": 1.0071,
+      "total_stream_ms": 1.4079999923706055
+    },
+    "propose/sqp/trial/constraints": {
+      "calls": 1,
+      "stream_ms": 18.60915184020996,
+      "host_ms": 18.4496,
+      "total_stream_ms": 18.60915184020996
+    },
+    "propose/sqp/direction": {
+      "calls": 4,
+      "stream_ms": 939.1117534637451,
+      "host_ms": 963.3422999999999,
+      "total_stream_ms": 3317.0678100585938
+    },
+    "propose/sqp/direction/condense": {
+      "calls": 4,
+      "stream_ms": 1751.345106124878,
+      "host_ms": 1939.6079,
+      "total_stream_ms": 1968.637939453125
+    },
+    "propose/sqp/direction/condense/flow": {
+      "calls": 4,
+      "stream_ms": 176.20684814453125,
+      "host_ms": 14.2591,
+      "total_stream_ms": 176.20684814453125
+    },
+    "propose/sqp/direction/condense/reset": {
+      "calls": 4,
+      "stream_ms": 41.08598518371582,
+      "host_ms": 13.8169,
+      "total_stream_ms": 41.08598518371582
+    },
+    "propose/sqp/direction/speed": {
+      "calls": 4,
+      "stream_ms": 89.9509449005127,
+      "host_ms": 17.9966,
+      "total_stream_ms": 89.9509449005127
+    },
+    "propose/sqp/direction/qp": {
+      "calls": 4,
+      "stream_ms": 319.36717224121094,
+      "host_ms": 40.549099999999996,
+      "total_stream_ms": 319.36717224121094
+    },
+    "propose/sqp/candidates": {
+      "calls": 4,
+      "stream_ms": 99.82156562805176,
+      "host_ms": 54.535,
+      "total_stream_ms": 99.82156562805176
+    },
+    "apply": {
+      "calls": 1,
+      "stream_ms": 57.269247591495514,
+      "host_ms": 57.0943,
+      "total_stream_ms": 57.93791961669922
+    },
+    "apply/direct_solve": {
+      "calls": 1,
+      "stream_ms": 0.6686720252037048,
+      "host_ms": 0.6946,
+      "total_stream_ms": 0.6686720252037048
+    }
+  },
+  "check": {
+    "max_abs": {
+      "xs": 0.0,
+      "us": 0.0,
+      "forces": 0.0,
+      "cost": 0.0,
+      "violation": 0.0,
+      "last_step_norm": 0.0,
+      "accepted_alphas": 0.0,
+      "tracking": 0.0,
+      "normalized": 0.0,
+      "next": 0.0
+    },
+    "changed": []
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go2 · 五组独立闭环</title>
+<style>
+body{max-width:1000px;margin:4vw auto;padding:0 14px;color:#152e44;background:#f1f5f9;font:16px/1.6 system-ui}
+article{padding:3%;margin:16px 0;border-radius:16px;background:white}
+h1,h2{margin:0}h2{font-size:20px}small,legend{color:#52687c}select{font:inherit;border:1px solid #bacad5;padding:5px;border-radius:7px}
+.line{display:grid;grid-template-columns: minmax(95px,1fr) 4fr 120px;align-items:center;gap:10px;margin:12px 0}
+.bar{border-radius:3px;height:16px}text{fill:#5e7589;font-size:14px}
+label{display:inline-block;margin:5px 12px 5px 0;cursor:pointer}svg{width:100%}output{display:block;font-variant-numeric:tabular-nums}
+</style>
+<small>N5.4.8　 /　GO2　 /　RTX 4070 Laptop　 /　FP64</small>
+<h1>五组独立闭环的求解耗时</h1>
+<p>Walk、Trot 各 3 种载荷，6 环境整批计时。每周期 4 QP，排除初始化。A 为普通版，B 至 E 均启用整段候选图。</p>
+<article><select id="scope" aria-label="窗口范围"><option value="online">全部在线窗口</option><option value="warm">图缓存稳定后</option><option value="landing">触地</option><option value="release">离地</option><option value="swing">摆动</option></select>
+<p>条长表示周期中位数，倍数按同组窗口累计耗时计算。</p><div id="bars"></div></article>
+<article><h2>在线周期耗时（秒）</h2><div id="keys"></div><svg viewBox="0 0 960 290" id="plot"></svg>
+<small>金色虚线标记触地。拖动滑块查看单步及 E 相对 A 的最大分量误差。</small>
+<input type="range" min="1" value="3" style="width:100%" id="step" aria-label="在线窗口"><output id="info"></output></article>
+<article><h2>完整加速版的剩余耗时</h2>
+<select id="phase" aria-label="剖析窗口"><option value="3">第 3 步 · 触地</option><option value="5">第 5 步 · 摆动</option></select>
+<div id="profile"></div><small>取额外重放的 CUDA 流时间，按互斥区间统计。仅列占比超过 1% 的阶段。FDDP 其余项含前向动力学与线搜索。</small></article>
+<script>
+const data=__TABLES__, el=id=>document.getElementById(id);
+const names={A:'普通版',B:'仅候选',C:'候选＋导数',D:'候选＋QP',E:'三项全开'};
+const colors={A:'#41536f',B:'#3277b8',C:'#9a529d',D:'#c26b15',E:'#007966'};
+const groups=Object.keys(names),n=data.cycles.length/5,topY=Math.ceil(Math.max(...data.cycles.map(r=>r.wall_ms/1000))/5)*5;
+function bar(name,size,color,value){return '<div class="line"><b>'+name+'</b><div class="bar" style="width:'+size+'%;background:'+color+'"></div><span>'+value+'</span></div>'}
+function update(){
+const rows=data.summary.filter(r=>r.scope===el('scope').value),max=Math.max(...rows.map(r=>+r.median_ms));
+el('bars').innerHTML=rows.map(r=>bar(r.key+' '+names[r.key],100*r.median_ms/max,colors[r.key],(r.median_ms/1000).toFixed(2)+' s · '+(+r.speedup).toFixed(2)+'×')).join('');
+const labels={flow:'连续导数',reset:'冲击导数',speed:'速度导数',fddp_other:'FDDP 其余项',backward:'反向递推',trial:'初始轨迹',qp:'QP',candidates:'候选轨迹',direction:'方向其余项',condense:'凝聚其余项',sqp:'SQP 其余项',other:'其他'};
+el('profile').innerHTML=data.profiles.filter(r=>r.key==='E'&&r.k===el('phase').value&&r.pct>1).map(r=>bar(labels[r.stage],r.pct,'#007966',Math.round(r.ms)+' ms · '+(+r.pct).toFixed(1)+'%')).join('');
+}
+el('step').max=n;
+el('keys').innerHTML=groups.map(g=>'<label style="color:'+colors[g]+'"><input checked type="checkbox" id="show'+g+'">'+g+' '+names[g]+'</label>').join('');
+function plot(){
+const k=+el('step').value, X=i=>48+(i-1)*885/(n-1),Y=v=>250-v*230/topY;
+let h='';
+for(let y=0;y<=topY;y+=5)h+='<path stroke="#dce5ed" d="M48 '+Y(y)+'H933"/><text x="10" y="'+(Y(y)+4)+'">'+y+'</text>';
+for(let r of data.cycles.filter(r=>r.key==='A')){
+let x=X(r.k);h+='<text text-anchor="middle" x="'+x+'" y="276">'+r.k+'</text>';
+if(r.phase==='landing')h+='<path stroke="#dbaa50" stroke-dasharray="5 4" d="M'+x+' 15V250"/>'}
+h+='<path stroke="#344a64" d="M'+X(k)+' 15V250"/>';
+let detail='第 '+k+' 步　';
+for(let g of groups){
+if(!el('show'+g).checked)continue;
+const a=data.cycles.filter(r=>r.key===g);
+h+='<polyline stroke="'+colors[g]+'" stroke-width="2.6" fill="none" points="'+a.map(r=>X(r.k)+','+Y(r.wall_ms/1000)).join(' ')+'"/>';
+detail+=g+' '+(a[k-1].wall_ms/1000).toFixed(2)+' s　'}
+el('plot').innerHTML=h;
+const d=data.drift.find(r=>r.key==='E'&&+r.k===k);
+el('info').innerHTML=detail+'<br>首控 '+(+d.first_u).toExponential(2)+' N·m　下一状态 '+(+d.next).toExponential(2)+'　步长差异 '+d.alpha_diff+'/'+d.alpha_total;
+}
+el('phase').onchange=el('scope').onchange=update;
+el('keys').onchange=el('step').oninput=plot;
+update();plot();
+</script></html>

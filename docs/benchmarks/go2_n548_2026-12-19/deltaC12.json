@@ -1,0 +1,32 @@
+{
+  "max_abs": {
+    "xs": 3.1583003357038564e-07,
+    "us": 2.621190652973837e-06,
+    "forces": 1.2386858244894938e-05,
+    "cost": 4.403724322976643e-07,
+    "violation": 0.0,
+    "last_step_norm": 6.577439999114199e-07,
+    "accepted_alphas": 0.0,
+    "tracking": 6.577439999114199e-07,
+    "normalized": 0.0,
+    "next": 2.3095341794565627e-07
+  },
+  "changed": [],
+  "first_u": 1.7119762883988088e-06,
+  "base_mm": 1.4599979386673132e-06,
+  "vs_B": {
+    "max_abs": {
+      "xs": 0.0,
+      "us": 0.0,
+      "forces": 0.0,
+      "cost": 0.0,
+      "violation": 0.0,
+      "last_step_norm": 0.0,
+      "accepted_alphas": 0.0,
+      "tracking": 0.0,
+      "normalized": 0.0,
+      "next": 0.0
+    },
+    "changed": []
+  }
+}

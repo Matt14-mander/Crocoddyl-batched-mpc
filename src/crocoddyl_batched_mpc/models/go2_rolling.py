@@ -85,6 +85,8 @@ class _Schedule:
             **options,
         )
         self.key = self.signature(limits)
+        self.graphs = None
+        self.checked_flows = False
 
     def signature(self, limits):
         def version(t):
@@ -126,6 +128,9 @@ class RollingMPC:
     graphs on one stream for multi-alpha blocks with trial_mode="cached".
     True replays individual stages. "horizon" captures the whole candidate
     block including its costs and constraint metrics, once per event layout.
+    graph_derivatives shares flow and impact graphs between FDDP and SQP
+    and replays approach-speed Jacobians. graph_qp replays fixed-budget QPs.
+    Both require a cached CUDA schedule on one stream with fixed geometry.
     """
 
     def __init__(
@@ -141,6 +146,8 @@ class RollingMPC:
         alpha_chunk=1,
         cache_schedule=False,
         graph_candidates=False,
+        graph_derivatives=False,
+        graph_qp=False,
     ):
         if type(node_chunk) is not int or node_chunk < 1:
             raise ValueError("node_chunk must be a positive integer")
@@ -158,8 +165,16 @@ class RollingMPC:
         self.cache_schedule = cache_schedule
         self._schedule = None
         self.graph_candidates = graph_candidates
+        self.graph_derivatives = graph_derivatives
+        self.graph_qp = graph_qp
 
     def _solver(self, p):
+        if (self.graph_derivatives or self.graph_qp) and (
+            not self.cache_schedule or not p.x_init.is_cuda
+        ):
+            raise ValueError("solver graphs require CUDA and cache_schedule")
+        if self.graph_derivatives and not self.batch_events:
+            raise ValueError("derivative graphs require batch_events")
         if self.graph_candidates and (
             not self.cache_schedule
             or self.trial_mode != "cached"
@@ -186,18 +201,30 @@ class RollingMPC:
         ):
             self._schedule = _Schedule(self.plan, self.limits, opts)
         bank = self._schedule
+        if (self.graph_candidates or self.graph_derivatives) and not bank.checked_flows:
+            from .go2_nodes import pack_flows
+
+            pack_flows([getattr(s, "flow", s) for s in self.plan.stage_dynamics])
+            bank.checked_flows = True
         if self.graph_candidates:
             from .go2_graph import CandidateGraphs
             from .go2_horizon import HorizonGraphs
-            from .go2_nodes import pack_flows
 
             if self.graph_candidates not in (True, "horizon"):
                 raise ValueError("graph_candidates must be False, True or 'horizon'")
             factory = HorizonGraphs if self.graph_candidates == "horizon" else CandidateGraphs
             if not isinstance(bank.template.candidate_graphs, factory):
-                pack_flows([getattr(s, "flow", s) for s in self.plan.stage_dynamics])
                 bank.template.candidate_graphs = factory()
         solver = bank.at(self.k, p)
+        if self.graph_derivatives or self.graph_qp:
+            from .go2_solver_graphs import SolverGraphs
+
+            if bank.graphs is None:
+                bank.graphs = SolverGraphs()
+            if self.graph_derivatives:
+                solver.derivative_graphs = bank.graphs
+            if self.graph_qp:
+                solver.qp_graphs = bank.graphs
         if not self.graph_candidates:
             solver.candidate_graphs = None
         return solver
@@ -222,7 +249,12 @@ class RollingMPC:
         solver = self._solver(p)
         guess = self.guesses(p, x)
         batch = (
-            partial(linearize_nodes, chunk=self.node_chunk, batch_events=self.batch_events)
+            partial(
+                linearize_nodes,
+                chunk=self.node_chunk,
+                batch_events=self.batch_events,
+                graphs=solver.derivative_graphs,
+            )
             if self.node_chunk > 1 or self.batch_events
             else None
         )

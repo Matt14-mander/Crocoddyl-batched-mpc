@@ -31,7 +31,7 @@ def pack_flows(flows):
     return model
 
 
-def event_blocks(p, x, u, times, derivatives=None):
+def event_blocks(p, x, u, times, derivatives=None, graphs=None):
     """Environment-major event pairs. The last reset may target outside the window."""
     stages = [p.dynamics_at(t) for t in times]
     stage = ImpactStage(
@@ -46,6 +46,8 @@ def event_blocks(p, x, u, times, derivatives=None):
     if derivatives is None:
         return stage, xx, uu
     rows = tuple(pack(col) for col in zip(*derivatives, strict=True))
+    if graphs is not None:
+        return graphs.reset(stage, xx, uu, rows)
     return stage.compose_event(xx, uu, rows)
 
 
@@ -54,7 +56,7 @@ def unpack_events(times, batch, values):
     return {t: tuple(a[:, i] for a in shaped) for i, t in enumerate(times)}
 
 
-def linearize_nodes(p, x, u, chunk, batch_events=False):
+def linearize_nodes(p, x, u, chunk, batch_events=False, graphs=None):
     """Return stage tuples in time order, including event rows where applicable."""
     if type(chunk) is not int or chunk < 1:
         raise ValueError("chunk must be a positive integer")
@@ -65,10 +67,11 @@ def linearize_nodes(p, x, u, chunk, batch_events=False):
         flows = [s.flow if isinstance(s, ImpactStage) else s for s in stages]
         model = pack_flows(flows)
         width = stop - start
-        values = model.linearize(
+        args = (
             x[:, start:stop].flatten(0, 1).contiguous(),
             u[:, start:stop].flatten(0, 1).contiguous(),
         )
+        values = model.linearize(*args) if graphs is None else graphs.flow(model, *args)
         shaped = [a.unflatten(0, (p.batch_size, width)) for a in values]
         for i, stage in enumerate(stages):
             row = tuple(a[:, i] for a in shaped)
@@ -79,7 +82,7 @@ def linearize_nodes(p, x, u, chunk, batch_events=False):
     if batch_events:
         times = [t for t in range(p.horizon) if isinstance(p.dynamics_at(t), ImpactStage)]
         if times:
-            values = event_blocks(p, x, u, times, result)
+            values = event_blocks(p, x, u, times, result, graphs)
             for t, row in unpack_events(times, p.batch_size, values).items():
                 result[t] = row
     return result

@@ -49,6 +49,8 @@ class ScheduledSQP:
             raise ValueError("node_chunk must be a positive integer")
         self.node_chunk = node_chunk
         self.batch_events = batch_events
+        self.derivative_graphs = None
+        self.qp_graphs = None
         self.backend = TorchFDDPBackend()
         self.bounds = [Go2ContactConstraints(p.dynamics_at(t), **limits) for t in range(p.horizon)]
         self.mask = torch.stack([p.dynamics_at(t).contact_mask for t in range(p.horizon)], 1)
@@ -127,7 +129,9 @@ class ScheduledSQP:
         rhs = []
         derivatives = None
         if self.node_chunk != 1 or self.batch_events:
-            derivatives = linearize_nodes(p, x, u, self.node_chunk, self.batch_events)
+            derivatives = linearize_nodes(
+                p, x, u, self.node_chunk, self.batch_events, self.derivative_graphs
+            )
         for t in range(T + 1):
             if sensitivities is not None:
                 sensitivities.append(X)

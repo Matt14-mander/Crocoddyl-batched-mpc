@@ -1,0 +1,271 @@
+{
+  "stages": {
+    "propose": {
+      "calls": 1,
+      "stream_ms": 1.3905351161956787,
+      "host_ms": 2.0036999999992986,
+      "total_stream_ms": 17199.091796875
+    },
+    "propose/window": {
+      "calls": 1,
+      "stream_ms": 1.218559980392456,
+      "host_ms": 1.0827,
+      "total_stream_ms": 1.218559980392456
+    },
+    "propose/warm_start": {
+      "calls": 1,
+      "stream_ms": 5.618688106536865,
+      "host_ms": 5.4315,
+      "total_stream_ms": 5.618688106536865
+    },
+    "propose/fddp": {
+      "calls": 1,
+      "stream_ms": 1434.2367454767227,
+      "host_ms": 1438.235999999999,
+      "total_stream_ms": 2853.582763671875
+    },
+    "propose/fddp/direct_solve": {
+      "calls": 21,
+      "stream_ms": 21.274752020835876,
+      "host_ms": 16.3,
+      "total_stream_ms": 21.274752020835876
+    },
+    "propose/fddp/reset": {
+      "calls": 4,
+      "stream_ms": 137.32454511523247,
+      "host_ms": 139.0246,
+      "total_stream_ms": 141.17273712158203
+    },
+    "propose/fddp/reset/lu_factor": {
+      "calls": 4,
+      "stream_ms": 1.8944000005722046,
+      "host_ms": 1.2689,
+      "total_stream_ms": 1.8944000005722046
+    },
+    "propose/fddp/reset/lu_solve": {
+      "calls": 4,
+      "stream_ms": 1.953792005777359,
+      "host_ms": 1.8558,
+      "total_stream_ms": 1.953792005777359
+    },
+    "propose/fddp/flow_jacobian": {
+      "calls": 1,
+      "stream_ms": 234.69366976618767,
+      "host_ms": 236.3204,
+      "total_stream_ms": 430.9708557128906
+    },
+    "propose/fddp/flow_jacobian/lu_factor": {
+      "calls": 1,
+      "stream_ms": 0.5468159914016724,
+      "host_ms": 0.4106,
+      "total_stream_ms": 0.5468159914016724
+    },
+    "propose/fddp/flow_jacobian/lu_solve": {
+      "calls": 2,
+      "stream_ms": 0.9379200041294098,
+      "host_ms": 1.4746000000000001,
+      "total_stream_ms": 0.9379200041294098
+    },
+    "propose/fddp/flow_jacobian/kkt_jvp": {
+      "calls": 1,
+      "stream_ms": 194.79244995117188,
+      "host_ms": 192.5816,
+      "total_stream_ms": 194.79244995117188
+    },
+    "propose/fddp/reset_jacobian": {
+      "calls": 1,
+      "stream_ms": 261.2692900002003,
+      "host_ms": 261.58170000000007,
+      "total_stream_ms": 263.7916259765625
+    },
+    "propose/fddp/reset_jacobian/lu_factor": {
+      "calls": 1,
+      "stream_ms": 0.4106239974498749,
+      "host_ms": 0.3085,
+      "total_stream_ms": 0.4106239974498749
+    },
+    "propose/fddp/reset_jacobian/lu_solve": {
+      "calls": 2,
+      "stream_ms": 2.1117119789123535,
+      "host_ms": 1.8591,
+      "total_stream_ms": 2.1117119789123535
+    },
+    "propose/fddp/backward": {
+      "calls": 1,
+      "stream_ms": 562.1360473632812,
+      "host_ms": 562.1199,
+      "total_stream_ms": 562.1360473632812
+    },
+    "propose/sqp": {
+      "calls": 1,
+      "stream_ms": 45.36138916015625,
+      "host_ms": 46.86770000000001,
+      "total_stream_ms": 14337.28125
+    },
+    "propose/sqp/trial": {
+      "calls": 5,
+      "stream_ms": 3553.7088520526886,
+      "host_ms": 3565.2428,
+      "total_stream_ms": 4203.639831542969
+    },
+    "propose/sqp/trial/direct_solve": {
+      "calls": 50,
+      "stream_ms": 58.50828814506531,
+      "host_ms": 47.038700000000006,
+      "total_stream_ms": 58.50828814506531
+    },
+    "propose/sqp/trial/reset": {
+      "calls": 10,
+      "stream_ms": 432.14828902482986,
+      "host_ms": 436.0364,
+      "total_stream_ms": 443.6839370727539
+    },
+    "propose/sqp/trial/reset/lu_factor": {
+      "calls": 10,
+      "stream_ms": 5.4466560781002045,
+      "host_ms": 4.0237,
+      "total_stream_ms": 5.4466560781002045
+    },
+    "propose/sqp/trial/reset/lu_solve": {
+      "calls": 10,
+      "stream_ms": 6.088991969823837,
+      "host_ms": 4.6161,
+      "total_stream_ms": 6.088991969823837
+    },
+    "propose/sqp/trial/constraints": {
+      "calls": 5,
+      "stream_ms": 147.73875427246094,
+      "host_ms": 145.5267,
+      "total_stream_ms": 147.73875427246094
+    },
+    "propose/sqp/direction": {
+      "calls": 4,
+      "stream_ms": 1323.842594742775,
+      "host_ms": 1324.274,
+      "total_stream_ms": 10088.280029296875
+    },
+    "propose/sqp/direction/condense": {
+      "calls": 4,
+      "stream_ms": 2213.7964691519737,
+      "host_ms": 2215.4537,
+      "total_stream_ms": 5009.967041015625
+    },
+    "propose/sqp/direction/condense/flow_jacobian": {
+      "calls": 4,
+      "stream_ms": 856.3760324120522,
+      "host_ms": 960.5134000000002,
+      "total_stream_ms": 1820.37744140625
+    },
+    "propose/sqp/direction/condense/flow_jacobian/lu_factor": {
+      "calls": 4,
+      "stream_ms": 2.660224050283432,
+      "host_ms": 2.0332999999999997,
+      "total_stream_ms": 2.660224050283432
+    },
+    "propose/sqp/direction/condense/flow_jacobian/lu_solve": {
+      "calls": 8,
+      "stream_ms": 6.2707198560237885,
+      "host_ms": 6.952,
+      "total_stream_ms": 6.2707198560237885
+    },
+    "propose/sqp/direction/condense/flow_jacobian/kkt_jvp": {
+      "calls": 4,
+      "stream_ms": 955.0704650878906,
+      "host_ms": 849.7287,
+      "total_stream_ms": 955.0704650878906
+    },
+    "propose/sqp/direction/condense/direct_solve": {
+      "calls": 4,
+      "stream_ms": 3.9382720589637756,
+      "host_ms": 3.1787,
+      "total_stream_ms": 3.9382720589637756
+    },
+    "propose/sqp/direction/condense/reset_jacobian": {
+      "calls": 4,
+      "stream_ms": 962.4661864936352,
+      "host_ms": 963.2293999999999,
+      "total_stream_ms": 971.8548583984375
+    },
+    "propose/sqp/direction/condense/reset_jacobian/lu_factor": {
+      "calls": 4,
+      "stream_ms": 1.9527680575847626,
+      "host_ms": 1.3724,
+      "total_stream_ms": 1.9527680575847626
+    },
+    "propose/sqp/direction/condense/reset_jacobian/lu_solve": {
+      "calls": 8,
+      "stream_ms": 7.43590384721756,
+      "host_ms": 6.7895,
+      "total_stream_ms": 7.43590384721756
+    },
+    "propose/sqp/direction/direct_solve": {
+      "calls": 4,
+      "stream_ms": 3.7785600423812866,
+      "host_ms": 3.0120000000000005,
+      "total_stream_ms": 3.7785600423812866
+    },
+    "propose/sqp/direction/speed_jvp": {
+      "calls": 4,
+      "stream_ms": 1729.528080701828,
+      "host_ms": 1729.7638000000002,
+      "total_stream_ms": 1739.2875366210938
+    },
+    "propose/sqp/direction/speed_jvp/direct_solve": {
+      "calls": 4,
+      "stream_ms": 9.759455919265747,
+      "host_ms": 8.8898,
+      "total_stream_ms": 9.759455919265747
+    },
+    "propose/sqp/direction/qp": {
+      "calls": 4,
+      "stream_ms": 2011.404296875,
+      "host_ms": 2012.4898,
+      "total_stream_ms": 2011.404296875
+    },
+    "apply": {
+      "calls": 1,
+      "stream_ms": 61.49836492538452,
+      "host_ms": 62.5654,
+      "total_stream_ms": 97.35679626464844
+    },
+    "apply/direct_solve": {
+      "calls": 1,
+      "stream_ms": 2.155519962310791,
+      "host_ms": 1.075,
+      "total_stream_ms": 2.155519962310791
+    },
+    "apply/reset": {
+      "calls": 1,
+      "stream_ms": 32.66150340437889,
+      "host_ms": 32.763000000000005,
+      "total_stream_ms": 33.702911376953125
+    },
+    "apply/reset/lu_factor": {
+      "calls": 1,
+      "stream_ms": 0.4259839951992035,
+      "host_ms": 0.3028,
+      "total_stream_ms": 0.4259839951992035
+    },
+    "apply/reset/lu_solve": {
+      "calls": 1,
+      "stream_ms": 0.6154239773750305,
+      "host_ms": 0.4856,
+      "total_stream_ms": 0.6154239773750305
+    }
+  },
+  "check": {
+    "max_abs": {
+      "xs": 0.0,
+      "us": 0.0,
+      "forces": 0.0,
+      "cost": 0.0,
+      "violation": 0.0,
+      "last_step_norm": 0.0,
+      "accepted_alphas": 0.0,
+      "tracking": 0.0,
+      "normalized": 0.0,
+      "next": 0.0
+    },
+    "changed": []
+  }
+}
