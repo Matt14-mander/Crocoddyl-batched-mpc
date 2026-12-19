@@ -69,7 +69,10 @@ class ImpactStage:
         return self.linearize_event(x, u)[:4]
 
     def linearize_event(self, x, u):
-        fx, fu, dfx, dfu = self.flow.linearize(x, u)
+        return self.compose_event(x, u, self.flow.linearize(x, u))
+
+    def compose_event(self, x, u, derivatives):
+        fx, fu, dfx, dfu = derivatives
         pre = self.flow.calc(x, u)
         _, imp, R, P = plastic_impact(self.target, pre, derivatives=True)
         select = self.landing[:, None, None]

@@ -22,7 +22,9 @@ class NativeStep:
     converged: Tensor
 
 
-def native_step(p, *, alphas=tuple(2.0**-i for i in range(10)), regularization=None):
+def native_step(
+    p, *, alphas=tuple(2.0**-i for i in range(10)), regularization=None, linearize_trajectory=None
+):
     """Start at the supplied multiple-shooting guess, with fixed initial state."""
     if p.x_init is None or p.u_init is None or not alphas or not all(0 < a <= 1 for a in alphas):
         raise ValueError("provide both guesses and positive steps up to one")
@@ -40,9 +42,13 @@ def native_step(p, *, alphas=tuple(2.0**-i for i in range(10)), regularization=N
     if not ((reg >= 1e-9) & (reg <= 1e9)).all():
         raise ValueError("regularization outside native range")
     exhausted = torch.zeros_like(feasible)
+    # Only regularization changes on retries. Keep these local to this guess.
+    derivatives = linearize_trajectory(p, x, u) if linearize_trajectory else None
     while True:
         terms = []
-        K, k, _, ok, finite = backend._backward_pass(p, x, u, reg, gaps, native_terms=terms)
+        K, k, _, ok, finite = backend._backward_pass(
+            p, x, u, reg, gaps, native_terms=terms, dynamics_derivatives=derivatives
+        )
         retry = ~ok & finite & ~exhausted
         if not retry.any():
             break

@@ -194,6 +194,7 @@ class TorchDDPBackend:
         gaps: Tensor,
         *,
         native_terms=None,
+        dynamics_derivatives=None,
     ) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor]:
         batch, horizon, nu, ndx = (
             problem.batch_size,
@@ -217,7 +218,10 @@ class TorchDDPBackend:
             if native_terms is not None:
                 # Crocoddyl regularizes terminal and running value Hessians.
                 Vxx = Vxx + torch.diag_embed(reg[:, None].expand(-1, ndx))
-            Fx, Fu = problem.dynamics_at(t).calc_diff(xs[:, t], us[:, t])
+            if dynamics_derivatives is None:
+                Fx, Fu = problem.dynamics_at(t).calc_diff(xs[:, t], us[:, t])
+            else:
+                Fx, Fu = dynamics_derivatives[t][:2]
             lx, lu, lxx, luu, lxu = problem.cost_at(t).calc_diff(xs[:, t], us[:, t])
             assert lu is not None and luu is not None and lxu is not None
             for name, value, shape in (

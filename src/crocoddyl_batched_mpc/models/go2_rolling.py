@@ -2,10 +2,12 @@
 
 from copy import copy
 from dataclasses import replace
+from functools import partial
 
 import torch
 
 from ..backends.native_step import native_step
+from .go2_nodes import linearize_nodes
 from .go2_recovery import RecoverySQP
 
 METHODS = ("cold", "shift", "reference")
@@ -32,9 +34,14 @@ def window(plan, k, H):
     )
 
 
-def rolling_solver(plan, k, p, limits):
+def rolling_solver(plan, k, p, limits, *, node_chunk=1):
     o = RecoverySQP(
-        p, mode="adaptive", scenario_limits=limits, constrain_impulses=True, constrain_anchors=True
+        p,
+        mode="adaptive",
+        scenario_limits=limits,
+        constrain_impulses=True,
+        constrain_anchors=True,
+        node_chunk=node_chunk,
     )
     H = p.horizon
     after = plan.dynamics_at(k + H).contact_mask
@@ -63,9 +70,13 @@ class RollingMPC:
 
     For an unchanged reference, reference transport on the overlap reduces to
     copying it. The uncovered tail uses the new state and torque references.
+    Set node_chunk > 1 to batch fixed-trajectory flow Jacobians in both passes.
     """
 
-    def __init__(self, plan, limits, methods, horizon=10):
+    def __init__(self, plan, limits, methods, horizon=10, *, node_chunk=1):
+        if type(node_chunk) is not int or node_chunk < 1:
+            raise ValueError("node_chunk must be a positive integer")
+        self.node_chunk = node_chunk
         if len(methods) != plan.batch_size or not all(m in METHODS for m in methods):
             raise ValueError("one valid start method per sample required")
         self.plan, self.limits, self.H = plan, limits, horizon
@@ -91,9 +102,10 @@ class RollingMPC:
 
     def propose(self, x, budget):
         p = window(self.plan, self.k, self.H)
-        solver = rolling_solver(self.plan, self.k, p, self.limits)
+        solver = rolling_solver(self.plan, self.k, p, self.limits, node_chunk=self.node_chunk)
         guess = self.guesses(p, x)
-        step = native_step(guess)
+        batch = partial(linearize_nodes, chunk=self.node_chunk) if self.node_chunk > 1 else None
+        step = native_step(guess, linearize_trajectory=batch)
         result = solver.solve(x, step.us, iterations=budget)
         return result, solver.stats, step.accepted
 

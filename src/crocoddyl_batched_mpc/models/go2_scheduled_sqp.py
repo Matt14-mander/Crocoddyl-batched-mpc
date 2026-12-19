@@ -9,6 +9,7 @@ from ..backends.torch_ddp import TorchFDDPBackend, _mv
 from ..qp import solve_inequality_qp
 from .go2_constraints import Go2ContactConstraints
 from .go2_impact import ImpactStage, plastic_impact
+from .go2_nodes import linearize_nodes
 
 
 @dataclass
@@ -39,9 +40,13 @@ class ScheduledSQP:
         scenario_limits=None,
         constrain_impulses=False,
         constrain_anchors=False,
+        node_chunk=1,
         **limits,
     ):
         self.p = p
+        if type(node_chunk) is not int or node_chunk < 1:
+            raise ValueError("node_chunk must be a positive integer")
+        self.node_chunk = node_chunk
         self.backend = TorchFDDPBackend()
         self.bounds = [Go2ContactConstraints(p.dynamics_at(t), **limits) for t in range(p.horizon)]
         self.mask = torch.stack([p.dynamics_at(t).contact_mask for t in range(p.horizon)], 1)
@@ -118,6 +123,9 @@ class ScheduledSQP:
         g = x.new_zeros(b, T * n)
         rows = []
         rhs = []
+        derivatives = None
+        if self.node_chunk != 1:
+            derivatives = linearize_nodes(p, x, u, self.node_chunk)
         for t in range(T + 1):
             if sensitivities is not None:
                 sensitivities.append(X)
@@ -132,12 +140,20 @@ class ScheduledSQP:
             g = g + lu @ D
             stage = p.dynamics_at(t)
             if t in self.events:
-                fx, fu, dfx, dfu, imp, px, pu = stage.linearize_event(x[:, t], u[:, t])
+                fx, fu, dfx, dfu, imp, px, pu = (
+                    derivatives[t]
+                    if derivatives is not None
+                    else stage.linearize_event(x[:, t], u[:, t])
+                )
                 faces, selected = self.events[t]
                 rows.append((faces @ (px @ X + pu @ D)).masked_fill(~selected[:, :, None], 0.0))
                 rhs.append(torch.where(selected, -_mv(faces, imp.flatten(1)) - 1e-6, 1.0))
             else:
-                fx, fu, dfx, dfu = stage.linearize(x[:, t], u[:, t])
+                fx, fu, dfx, dfu = (
+                    derivatives[t][:4]
+                    if derivatives is not None
+                    else stage.linearize(x[:, t], u[:, t])
+                )
             A = self.faces
             active = self.mask[:, t].repeat_interleave(6, -1)
             # Omit structurally zero swing rows from the barrier using unit slack.
