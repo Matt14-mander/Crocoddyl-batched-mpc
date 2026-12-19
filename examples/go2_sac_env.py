@@ -28,6 +28,7 @@ class Go2SACEnv(QuadrupedMPCEnv):
 
     def __init__(self, cfg, *, continuous=False, cycles=2):
         super().__init__(cfg)
+        self.collector = None
         self.physics_ticks = self.solve_count = 0
         self.m = ContactPreviewGraph(self.tracking.controller.mpc, 2)
         self.c = TensorCrawl(
@@ -60,6 +61,8 @@ class Go2SACEnv(QuadrupedMPCEnv):
             return
         mask = torch.zeros_like(self.rows, dtype=torch.bool)
         mask[ids] = True
+        if self.collector is not None:
+            self.collector.reset(ids)
         self.c.reset(mask)
         self.m.reset(mask)
         self.last_mask[ids] = True
@@ -136,7 +139,11 @@ class Go2SACEnv(QuadrupedMPCEnv):
             - self.tracking_origins[:, None]
         )
         c = self.c
+        if self.collector is not None:
+            self.collector.propose(x)
         r, a, masks, points, load = c.update(x, feet, self._loads(), self.solve_count)
+        if self.collector is not None:
+            self.collector.check()
         # Bound the body-frame forward velocity residual to 0.5 mm/s.
         if not c.dynamic:
             r[:, :, 19] += ((c.index > 1) & (c.index < 1060))[:, None] * self.prev[:, :1] * 0.0005
@@ -201,4 +208,6 @@ class Go2SACEnv(QuadrupedMPCEnv):
             completed=self.c.completed.clone(),
             drift=self.c.drift.amax(1),
         )
+        if self.collector is not None:
+            self.collector.finish(self.transition)
         return reward
