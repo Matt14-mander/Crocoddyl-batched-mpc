@@ -49,6 +49,8 @@ class ContactPreviewGraph:
         local._maps = partial(local.model.control_affine_dynamics, kkt_solver=solve)
         local._physics = partial(local._raw_physics, kkt_solver=solve)
         self.solver = ContactPreviewMPC(local, horizon, batch_checks=True)
+        self.model = local.model
+        self.constraints = local.constraints
         self.warm = self.solver.warm
         self.stream = torch.cuda.current_stream(self.warm.device)
         self.horizon = horizon

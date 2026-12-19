@@ -25,7 +25,7 @@ def run(args):
     from crocoddyl_batched_mpc.models import go2_slow_walk_plan
 
     n = args.envs
-    tensor = args.mode == "tensor"
+    tensor = args.mode != "legacy"
     if tensor:
         from crocoddyl_batched_mpc.crawl_tensor import TensorCrawl
     times = []
@@ -129,7 +129,13 @@ def run(args):
 
         def __init__(self, cfg):
             super().__init__(cfg)
-            self.m = ContactPreviewMPC(self.tracking.controller.mpc, 5)
+            tracker = self.tracking.controller.mpc
+            if args.mode == "graph":
+                from crocoddyl_batched_mpc.contact_graph import ContactPreviewGraph
+
+                self.m = ContactPreviewGraph(tracker, args.nodes)
+            else:
+                self.m = ContactPreviewMPC(tracker, args.nodes)
             self.failed = torch.zeros(n, dtype=torch.bool, device=self.device)
             self.physics_ticks = self.solve_count = self.mixed = self.switches = 0
             self.feet_ids = self._foot_body_indices.tolist()
@@ -342,7 +348,10 @@ def run(args):
     class Fast(Env):
         def __init__(self, cfg):
             super().__init__(cfg)
-            self.c = TensorCrawl(self.m.model, n, self.cfg.foot_contact_force_threshold)
+            self.c = TensorCrawl(self.m.model, n, self.cfg.foot_contact_force_threshold, args.nodes)
+            self.rejected = torch.zeros_like(self.failed)
+            self.first_reject = torch.full_like(self.rows, -1)
+            self.reject_status = torch.full_like(self.rows, -1)
             self.mixed = self.rows.new_zeros(())
             self.switches = self.rows.new_zeros(())
             self.goal_mm = torch.tensor(
@@ -429,6 +438,11 @@ def run(args):
             self.m.reset((mask != self.last_mask).any(1))
             self.last_mask.copy_(mask)
             tau, res = self.solve_batch(x, r, a, masks, points)
+            if args.nodes == 10:
+                first = ~self.rejected & ~res.usable
+                self.first_reject.masked_fill_(first, self.solve_count)
+                self.reject_status.copy_(torch.where(first, res.status, self.reject_status))
+            self.rejected |= ~res.usable
             self.c.failed |= ~res.usable
             jac = self.m.model._kinematics(x[:, :19], x[:, 19:])[4].reshape(n, 4, 3, 18)
             tau = tau - (load[:, :, None] * jac[:, :, 2, 6:]).sum(1)
@@ -518,6 +532,25 @@ def run(args):
                 "bad transition",
             )
             if tensor and env.c.failed.any():
+                if args.mode in ("graph", "tensor"):
+                    failure = dict(
+                        mode=args.mode,
+                        nodes=args.nodes,
+                        envs=n,
+                        tick=env.solve_count,
+                        failed=env.c.failed.tolist(),
+                        mpc_rejected=env.rejected.tolist(),
+                        first_reject=env.first_reject.tolist() if args.nodes == 10 else None,
+                        reject_status=env.reject_status.tolist() if args.nodes == 10 else None,
+                        index=env.c.index.tolist(),
+                        completed=env.c.completed.tolist(),
+                        drift_mm=(env.c.drift * 1000).tolist(),
+                        reset_tick=reset_tick,
+                    )
+                    args.output.parent.mkdir(parents=True, exist_ok=True)
+                    args.output.with_suffix(".failure.json").write_text(
+                        json.dumps(failure, indent=2, allow_nan=False)
+                    )
                 raise RuntimeError(
                     f"tick {env.solve_count} failed {env.c.failed.tolist()} "
                     f"idx {env.c.index.tolist()} drift {env.c.drift.amax(1).tolist()}"
@@ -543,6 +576,7 @@ def run(args):
         latency = torch.tensor([a.elapsed_time(b) for a, b in times[warm:]])
         info = dict(
             mode=args.mode,
+            nodes=args.nodes,
             envs=n,
             steps=step + 1,
             measured_steps=step - 4,
@@ -585,7 +619,10 @@ def run(args):
                 )
             )
         check(
-            reset_tick and env.mixed > 0 and env.switches >= (512 if args.full else 8), "coverage"
+            reset_tick
+            and env.mixed > 0
+            and env.switches >= (128 if args.full else 2) * (args.nodes - 1),
+            "coverage",
         )
         out = dict(
             **info,
@@ -610,13 +647,16 @@ def run(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=["legacy", "tensor"], default="legacy")
+    p.add_argument("--mode", choices=["legacy", "tensor", "graph"], default="legacy")
+    p.add_argument("--nodes", type=int, choices=[2, 5, 10], default=5)
     p.add_argument("--envs", type=int, choices=[8, 32, 128], default=8)
     p.add_argument("--full", action="store_true")
     p.add_argument("--integration", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     AppLauncher.add_app_launcher_args(p)
     args = p.parse_args()
+    if args.mode == "legacy" and args.nodes != 5:
+        p.error("legacy requires five nodes")
     app = AppLauncher(args)
     try:
         run(args)
