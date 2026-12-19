@@ -15,20 +15,29 @@ def run(args):
 
     args.out.mkdir(parents=True, exist_ok=False)
 
-    def read(name):
-        return torch.load(args.source / name, map_location="cpu", weights_only=True)
+    models = {}
 
-    pre, post = SAC(args.device), SAC(args.device)
-    pre.load_state_dict(read("trial.pt")["initial"])
-    trained = read("sac.pt")["agent"]
-    post.load_state_dict(trained["model"])
-    pre.eval()
-    post.eval()
-    env = make_env(args.device, count=120)
+    def register(name, path, initial=False):
+        ck = torch.load(path, map_location="cpu", weights_only=True)
+        net = SAC(args.device)
+        net.load_state_dict(ck["initial"] if initial else ck["agent"]["model"])
+        models[name] = net.eval()
+        return 0 if initial else ck["agent"]["updates"]
+
+    if args.pair:
+        for mark in (25000, 50000, 75000, 100000):
+            for method in ("uniform", "stratified"):
+                name = f"{method}_{mark}"
+                updates = register(name, args.pair / f"{name}.pt")
+    else:
+        register("initial", args.source / "trial.pt", True)
+        updates = register("trained", args.source / "sac.pt")
+    count = len(models) + 2
+    env = make_env(args.device, count=count * 30)
     try:
         env.reset(seed=37)
-        mode = env.rows % 4
-        goal = 36 + 2 * ((env.rows // 4) % 5)
+        mode = env.rows % count
+        goal = 36 + 2 * ((env.rows // count) % 5)
         env.goal.copy_(goal)
         x = env._obs()
         history = []
@@ -48,7 +57,7 @@ def run(args):
                 action[:, 2] = 1
                 launch = x[:, 39] == 0
                 action[:, 0] = torch.where((mode == 1) & launch, (goal - 40) / 4, 0.0)
-                for j, agent in enumerate((pre, post), 2):
+                for j, agent in enumerate(models.values(), 2):
                     action = torch.where(
                         (mode == j)[:, None], agent.policy(x, deterministic=True)[0], action
                     )
@@ -68,7 +77,8 @@ def run(args):
                 data={k: torch.stack([s[k] for s in history]).cpu() for k in history[0]},
                 mode=mode.cpu(),
                 goal=goal.cpu(),
-                updates=trained["updates"],
+                updates=updates,
+                labels=["fixed20", "rule", *models],
                 ticks=env.solve_count,
             ),
             args.out / "episodes.pt",
@@ -81,6 +91,7 @@ def run(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--source", type=Path, default=Path("artifacts/l2b"))
+    p.add_argument("--pair", type=Path, help="Evaluate all eight frozen L2-D snapshots")
     p.add_argument("--out", type=Path, required=True)
     AppLauncher.add_app_launcher_args(p)
     args = p.parse_args()

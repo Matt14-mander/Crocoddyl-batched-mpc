@@ -48,6 +48,35 @@ class Replay:
         idx = torch.randint(self.size, (batch,), generator=self.rng, device=self.device)
         return {k: v.index_select(0, idx) for k, v in self.data.items()}
 
+    def draw(self, stratified):
+        """256 draws with replacement. Include overlap in the mixture probability."""
+        n = self.size
+        data = self.data
+        launch = (data["obs"][:n, 39] == 0) & (data["action"][:n, 2] > 0)
+        end = data["terminated"][:n] | data["truncated"][:n]
+
+        def rand(size, k):
+            return torch.randint(size, (k,), generator=self.rng, device=self.device)
+
+        parts = []
+        pools = []
+        if stratified:
+            for mask, k in ((launch, 51), (end, 26)):
+                pool = mask.nonzero().flatten()
+                if len(pool):
+                    parts.append(pool[rand(len(pool), k)])
+                    pools.append((mask, k, len(pool)))
+        uniform = 256 - sum(k for _, k, _ in pools)
+        idx = torch.cat([rand(n, uniform), *parts])
+        prob = torch.full((256,), uniform / (256 * n), device=self.device)
+        for mask, k, count in pools:
+            prob += mask[idx] * (k / (256 * count))
+        weight = 1 / (prob * n)
+        batch = {k: v.index_select(0, idx) for k, v in data.items()}
+        if stratified:
+            batch["critic_weight"] = weight
+        return batch, dict(index=idx, prob=prob, weight=weight, launch=launch[idx], end=end[idx])
+
     def state_dict(self):
         return dict(
             total=self.total,
@@ -116,7 +145,10 @@ class SAC(nn.Module):
             v = self.values(self.target, b["next_obs"], a).amin(0) - alpha * lp
             y = bellman(b, v, self.gamma)
         pred = self.values(self.q, x, b["action"])
-        qloss = (pred - y).square().mean(1).sum()
+        errors = (pred - y).square()
+        if "critic_weight" in b:
+            errors = errors * b["critic_weight"]
+        qloss = errors.mean(1).sum()
         critic.zero_grad(set_to_none=True)
         qloss.backward()
         critic.step()
