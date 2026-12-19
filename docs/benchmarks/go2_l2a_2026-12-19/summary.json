@@ -1,0 +1,31 @@
+{
+  "transitions": 15360,
+  "steps": 120,
+  "envs": 128,
+  "successes": 86,
+  "failures": 1,
+  "truncations": 1,
+  "fault_status": 1,
+  "fallback_ticks": 1,
+  "fallback_nm": 6.977739334106445,
+  "fault_height_m": 0.30123579502105713,
+  "fault_drift_mm": 5.875028147852314,
+  "normal_max_drift_mm": 9.780803831072259,
+  "stopped": 127,
+  "requests": [
+    256,
+    257,
+    317,
+    323
+  ],
+  "max_drift_mm": 9.780803831072259,
+  "stride_counts": [
+    2208,
+    3761,
+    4667,
+    3433,
+    1291
+  ],
+  "reset_checks": 7,
+  "mpc_ticks": 1500
+}
