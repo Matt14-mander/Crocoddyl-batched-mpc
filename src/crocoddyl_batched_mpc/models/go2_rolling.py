@@ -153,6 +153,7 @@ class RollingMPC:
         graph_qp=False,
         batch_assembly=False,
         graph_assembly=False,
+        reuse_contact=False,
         graph_forward=False,
         graph_single=False,
         batch_backward=False,
@@ -179,6 +180,9 @@ class RollingMPC:
         self.graph_qp = graph_qp
         self.batch_assembly = batch_assembly
         self.graph_assembly = graph_assembly
+        if reuse_contact and not (batch_assembly or graph_assembly):
+            raise ValueError("contact reuse requires assembly")
+        self.reuse_contact = reuse_contact
         self.graph_forward = graph_forward
         self.graph_single = graph_single
         self.batch_backward = batch_backward
@@ -272,7 +276,9 @@ class RollingMPC:
             from .go2_condense import Assembly
 
             solver.assembly = Assembly(
-                self.batch_assembly, bank.graphs if self.graph_assembly else None
+                self.batch_assembly,
+                bank.graphs if self.graph_assembly else None,
+                reuse=self.reuse_contact,
             )
         solver.single_graph = self.graph_single
         if not self.graph_candidates:

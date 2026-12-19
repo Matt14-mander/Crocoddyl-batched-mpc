@@ -4,9 +4,50 @@ All methods operate on batch-major tensors: [batch, ...].
 Implementations must support both CPU and CUDA devices.
 """
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Protocol
 
 from torch import Tensor
+
+from .manifolds import StateManifold
+
+
+@dataclass(frozen=True)
+class AutoDiffDynamics:
+    """Reference linearization for independent, torch.func-compatible discrete steps.
+
+    The callable owns integration and receives (x, u). Supply device/dtype
+    through the problem, its initial guess or the cost.
+    """
+
+    manifold: StateManifold
+    nu: int
+    dt: float
+    step: Callable[[Tensor, Tensor], Tensor]
+
+    def __post_init__(self):
+        import math
+
+        if type(self.nu) is not int or self.nu < 1 or not math.isfinite(self.dt) or self.dt <= 0:
+            raise ValueError("expected positive control dimension and finite positive dt")
+
+    @property
+    def nx(self):
+        return self.manifold.nx
+
+    @property
+    def ndx(self):
+        return self.manifold.ndx
+
+    def calc(self, x, u):
+        y = self.step(x, u)
+        if y.shape != x.shape or y.device != x.device or y.dtype != x.dtype:
+            raise ValueError("step must preserve state layout, dtype and device")
+        return y
+
+    def calc_diff(self, x, u):
+        return tangent_dynamics_jacobians(self, self.manifold, x, u)
 
 
 class DynamicsModel(Protocol):

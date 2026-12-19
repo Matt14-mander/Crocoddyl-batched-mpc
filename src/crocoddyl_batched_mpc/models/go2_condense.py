@@ -50,12 +50,18 @@ def derivatives(s, x, u):
 
 
 class Assembly:
-    def __init__(self, batch, pool):
+    def __init__(self, batch, pool, *, reuse=False):
+        self.reuse = reuse
         self.batch = batch
         self.pool = pool
 
     def matrices(self, s, x, u, f, restore):
-        return self.build(s, x, u, f, restore, *derivatives(s, x, u))
+        data = (
+            linearize_nodes(s.p, x, u, s.node_chunk, True, s.derivative_graphs, reuse=True)
+            if self.reuse
+            else derivatives(s, x, u)
+        )
+        return self.build(s, x, u, f, restore, *data)
 
     def build(self, s, x, u, f, restore, d, v):
         def assemble(model, y, w, forces, mask, diffs, speeds):

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import torch
 from torch import Tensor
 
+from .action import BatchedActionModel
 from .costs import CostModel
 from .dynamics import DynamicsModel
 from .manifolds import EuclideanManifold, StateManifold
@@ -48,6 +49,36 @@ class DDPProblem:
     # Optional nonstationary shooting models. Costs include the terminal node.
     stage_dynamics: tuple[DynamicsModel, ...] | None = None
     stage_costs: tuple[CostModel, ...] | None = None
+
+    @classmethod
+    def from_actions(
+        cls,
+        actions: tuple[BatchedActionModel, ...],
+        terminal: CostModel,
+        *,
+        batch_size: int,
+        manifold: StateManifold,
+        **kwargs,
+    ):
+        """Lower a sequence once, retaining existing stage-specific fast paths."""
+        actions = tuple(actions)
+        if not actions:
+            raise ValueError("expected at least one running action")
+        return cls.from_models(
+            actions[0].dynamics,
+            actions[0].cost,
+            batch_size,
+            len(actions),
+            manifold=manifold,
+            stage_dynamics=tuple(a.dynamics for a in actions),
+            stage_costs=(*[a.cost for a in actions], terminal),
+            **kwargs,
+        )
+
+    def action_at(self, t: int) -> BatchedActionModel:
+        if not 0 <= t < self.horizon:
+            raise IndexError("expected a running knot")
+        return BatchedActionModel(self.dynamics_at(t), self.cost_at(t))
 
     def dynamics_at(self, t: int) -> DynamicsModel:
         return self.dynamics if self.stage_dynamics is None else self.stage_dynamics[t]

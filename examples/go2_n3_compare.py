@@ -16,6 +16,21 @@ ROOT = Path(__file__).resolve().parents[1]
 NATIVE = ROOT / "docs/benchmarks/go2_n0_2026-12-18"
 
 
+def fixture_matches(path, expected):
+    data = path.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    if digest == expected:
+        return True
+    if path.name != "go2.urdf":
+        return False
+    # Frozen Windows archives recorded CRLF. Verify the pinned LF source first.
+    source = json.loads(path.with_name("SOURCE.json").read_text())
+    return (
+        digest == source["sha256"]
+        and hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest() == expected
+    )
+
+
 def build(device):
     meta = json.loads((NATIVE / "manifest.json").read_text())
     archive = NATIVE / "native.npz"
@@ -23,20 +38,8 @@ def build(device):
         (archive, "native"),
         (ROOT / "src/crocoddyl_batched_mpc/assets/go2/go2.urdf", "urdf"),
     ]:
-        data = f.read_bytes()
-        expected = meta[key + "_sha256"]
-        if hashlib.sha256(data).hexdigest() == expected:
-            continue
-        # N0 recorded a Windows checkout. Only reconstruct those exact bytes
-        # from the independently pinned LF source, never normalize the archive.
-        if key == "urdf":
-            source = json.loads(f.with_name("SOURCE.json").read_text())
-            if (
-                hashlib.sha256(data).hexdigest() == source["sha256"]
-                and hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest() == expected
-            ):
-                continue
-        raise ValueError(f"native fixture mismatch: {f.name}")
+        if not fixture_matches(f, meta[key + "_sha256"]):
+            raise ValueError(f"native fixture mismatch: {f.name}")
     with np.load(archive) as z:
         model = Go2ShootingDynamics(
             device=device, dt=float(z["dt"]), stabilization=tuple(z["gains"])

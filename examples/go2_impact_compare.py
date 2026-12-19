@@ -1,6 +1,5 @@
 """Compare full impact derivatives and directional differences on the N4.2 archive."""
 
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -10,6 +9,7 @@ import torch
 
 from crocoddyl_batched_mpc.models.go2_impact import plastic_impact
 from crocoddyl_batched_mpc.models.go2_shooting import Go2ShootingDynamics
+from examples.go2_n3_compare import fixture_matches
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs/benchmarks/go2_n42_n44_2026-12-19"
@@ -21,7 +21,7 @@ def compare(device):
         ("archive", DATA / "impact.npz"),
         ("urdf", ROOT / "src/crocoddyl_batched_mpc/assets/go2/go2.urdf"),
     ]:
-        if hashlib.sha256(path.read_bytes()).hexdigest() != meta[key]:
+        if not fixture_matches(path, meta[key]):
             raise ValueError("impact oracle mismatch")
     with np.load(DATA / "impact.npz") as z:
         a = {k: torch.as_tensor(z[k], device=device) for k in z.files}

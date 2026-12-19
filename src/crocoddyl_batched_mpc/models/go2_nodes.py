@@ -56,7 +56,7 @@ def unpack_events(times, batch, values):
     return {t: tuple(a[:, i] for a in shaped) for i, t in enumerate(times)}
 
 
-def linearize_nodes(p, x, u, chunk, batch_events=False, graphs=None):
+def linearize_nodes(p, x, u, chunk, batch_events=False, graphs=None, *, reuse=False):
     """Return stage tuples in time order, including event rows where applicable."""
     if type(chunk) is not int or chunk < 1:
         raise ValueError("chunk must be a positive integer")
@@ -71,7 +71,14 @@ def linearize_nodes(p, x, u, chunk, batch_events=False, graphs=None):
             x[:, start:stop].flatten(0, 1).contiguous(),
             u[:, start:stop].flatten(0, 1).contiguous(),
         )
-        values = model.linearize(*args) if graphs is None else graphs.flow(model, *args)
+        if reuse:
+            values = (
+                model.linearize(*args, return_pre=True)
+                if graphs is None
+                else graphs.flow(model, *args, return_pre=True)
+            )
+        else:
+            values = model.linearize(*args) if graphs is None else graphs.flow(model, *args)
         shaped = [a.unflatten(0, (p.batch_size, width)) for a in values]
         for i, stage in enumerate(stages):
             row = tuple(a[:, i] for a in shaped)
@@ -85,4 +92,8 @@ def linearize_nodes(p, x, u, chunk, batch_events=False, graphs=None):
             values = event_blocks(p, x, u, times, result, graphs)
             for t, row in unpack_events(times, p.batch_size, values).items():
                 result[t] = row
+    if reuse:
+        return [r[:7] if len(r) == 10 else r[:4] for r in result], {
+            t: r[7:] for t, r in enumerate(result) if len(r) == 10
+        }
     return result

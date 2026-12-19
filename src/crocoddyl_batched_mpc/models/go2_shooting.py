@@ -13,14 +13,18 @@ from .go2_torch import _mv
 class Go2ShootingDynamics(Go2HybridDynamics):
     """One scheduled stage. Geometry is shared, masks and anchors belong to the stage."""
 
-    def linearize(self, x, u, *, solve_chunk=None):
+    def linearize(self, x, u, *, solve_chunk=None, return_pre=False, mark=None):
         """Implicit KKT derivatives in the local state chart, then Euler transport."""
 
         def system(state, control):
             _, h, _, drift, kkt = self._contact_system(state)
             return kkt, torch.cat((_mv(self.actuation, control) - h, -drift), -1)
 
+        if mark:
+            mark("system")
         kkt, rhs = system(x, u)
+        if mark:
+            mark("factor")
         if solve_chunk is None:
             lu, pivots, info = torch.linalg.lu_factor_ex(kkt, check_errors=False)
         else:
@@ -36,6 +40,8 @@ class Go2ShootingDynamics(Go2HybridDynamics):
             y = torch.linalg.lu_solve(lu, pivots, b)
             return torch.where((info == 0)[:, None, None], y, float("nan"))
 
+        if mark:
+            mark("nominal")
         value = solve(rhs.unsqueeze(-1)).squeeze(-1).detach()
 
         def residual(state, control):
@@ -43,13 +49,19 @@ class Go2ShootingDynamics(Go2HybridDynamics):
             return b - _mv(matrix, value)
 
         # K dy = db - dK y. Reuse the nominal LU for all tangent directions.
+        if mark:
+            mark("residual_jvp")
         dx, du = self._local_jacobians(residual, x, u)
+        if mark:
+            mark("multi_rhs")
         jac = solve(torch.cat((dx, du), -1))
 
         def advance(state, a):
             v = state[:, 19:] + self.dt * a
             return self.manifold.integrate(state, torch.cat((self.dt * v, self.dt * a), -1))
 
+        if mark:
+            mark("transport")
         predicted = advance(x, value[:, :18])
 
         def local(delta):
@@ -63,7 +75,8 @@ class Go2ShootingDynamics(Go2HybridDynamics):
             return torch.func.jvp(local, (zero,), (direction.expand_as(zero),))[1]
 
         F = torch.func.vmap(column)(torch.eye(48, device=x.device, dtype=x.dtype)).permute(1, 2, 0)
-        return F[:, :, :36], F[:, :, 36:], jac[:, 18:, :36], jac[:, 18:, 36:]
+        row = F[:, :, :36], F[:, :, 36:], jac[:, 18:, :36], jac[:, 18:, 36:]
+        return (*row, predicted) if return_pre else row
 
     def calc_diff(self, x, u):
         return self.linearize(x, u)[:2]

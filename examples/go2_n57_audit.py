@@ -16,12 +16,12 @@ from examples.go2_n54 import timed
 from examples.go2_n57 import MODES
 
 
-def profile(mats, solve=solve_inequality_qp):
+def profile(mats, solve=solve_inequality_qp, *, marks=32 * 7 + 1):
     # Windows CUDA 12: use native external events inside graph capture.
     lib = ctypes.CDLL(str(Path(torch.__file__).parent / "lib" / "cudart64_12.dll"))
     record = lib.cudaEventRecordWithFlags
     record.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint]
-    events = [torch.cuda.Event(enable_timing=True) for _ in range(32 * 7 + 2)]
+    events = [torch.cuda.Event(enable_timing=True) for _ in range(marks + 1)]
     for event in events:
         event.record()
     torch.cuda.synchronize()

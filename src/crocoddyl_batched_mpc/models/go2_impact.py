@@ -19,8 +19,6 @@ def plastic_impact(node, x, *, derivatives=False, return_speed=False, solve_chun
     Jacobians are [B,36,36] and [B,12,36] in local state coordinates.
     No clipping or mode selection. Singular KKT systems return nonfinite outputs.
     """
-    if derivatives and return_speed:
-        raise ValueError("speed output is only supported on forward impact evaluations")
     K, b = _system(node, x)
     if solve_chunk is None:
         lu, piv, info = torch.linalg.lu_factor_ex(K, check_errors=False)
@@ -37,7 +35,7 @@ def plastic_impact(node, x, *, derivatives=False, return_speed=False, solve_chun
     y = solve(b.unsqueeze(-1)).squeeze(-1)
     post = torch.cat((x[:, :19], x[:, 19:] + y[:, :18]), 1)
     impulse = y[:, 18:].reshape(-1, 4, 3)
-    if return_speed:
+    if return_speed and not derivatives:
         # The impact RHS already contains -J(q) v_minus on the new support.
         return post, impulse, -b[:, 18:]
     if not derivatives:
@@ -45,7 +43,8 @@ def plastic_impact(node, x, *, derivatives=False, return_speed=False, solve_chun
 
     def residual(delta):
         A, rhs = _system(node, node.manifold.integrate(x, delta))
-        return rhs - _mv(A, y.detach())
+        residual_value = rhs - _mv(A, y.detach())
+        return torch.cat((residual_value, -rhs[:, 18:]), 1) if return_speed else residual_value
 
     zero = x.new_zeros(len(x), 36)
     basis = torch.eye(36, device=x.device, dtype=x.dtype)
@@ -53,11 +52,15 @@ def plastic_impact(node, x, *, derivatives=False, return_speed=False, solve_chun
     def column(direction):
         return torch.func.jvp(residual, (zero,), (direction.expand_as(zero),))[1]
 
-    jac = solve(torch.func.vmap(column)(basis).permute(1, 2, 0))
+    columns = torch.func.vmap(column)(basis).permute(1, 2, 0)
+    jac = solve(columns[:, : K.shape[1]])
     # Configuration is continuous, velocity increments live in the joint tangent.
     R = basis.expand(len(x), -1, -1).clone()
     R[:, 18:] += jac[:, :18]
-    return post, impulse, R, jac[:, 18:]
+    result = post, impulse, R, jac[:, 18:]
+    if return_speed:
+        return (*result, -b[:, 18:], columns[:, K.shape[1] :])
+    return result
 
 
 class ImpactStage:
@@ -87,12 +90,14 @@ class ImpactStage:
         return self.compose_event(x, u, self.flow.linearize(x, u))
 
     def compose_event(self, x, u, derivatives):
-        fx, fu, dfx, dfu = derivatives
-        pre = self.flow.calc(x, u)
-        _, imp, R, P = plastic_impact(self.target, pre, derivatives=True)
+        fx, fu, dfx, dfu, *cached = derivatives
+        pre = cached[0] if cached else self.flow.calc(x, u)
+        _, imp, R, P, *speed = plastic_impact(
+            self.target, pre, derivatives=True, return_speed=bool(cached)
+        )
         select = self.landing[:, None, None]
         # Running forces precede the impulse and keep their original derivatives.
-        return (
+        result = (
             torch.where(select, R @ fx, fx),
             torch.where(select, R @ fu, fu),
             dfx,
@@ -101,6 +106,10 @@ class ImpactStage:
             torch.where(select, P @ fx, 0.0),
             torch.where(select, P @ fu, 0.0),
         )
+        if speed:
+            v, J = speed
+            return (*result, v, J @ fx, J @ fu)
+        return result
 
     def calc_diff(self, x, u):
         return self.linearize(x, u)[:2]

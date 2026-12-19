@@ -38,11 +38,11 @@ class SolverGraphs:
             self.graphs[key] = TensorReplay(fn, args)
         return self.graphs[key](*args)
 
-    def flow(self, model, x, u):
+    def flow(self, model, x, u, *, return_pre=False):
         def run(y, w, *data):
-            return bind(model, data).linearize(y, w, solve_chunk=12)
+            return bind(model, data).linearize(y, w, solve_chunk=12, return_pre=return_pre)
 
-        return self._run("flow", run, x, u, *params(model))
+        return self._run("flow_pre" if return_pre else "flow", run, x, u, *params(model))
 
     def _event(self, name, fn, stage, x, u, *rows):
         def run(y, w, *data):
