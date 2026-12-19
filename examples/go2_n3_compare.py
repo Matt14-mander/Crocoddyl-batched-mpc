@@ -23,8 +23,20 @@ def build(device):
         (archive, "native"),
         (ROOT / "src/crocoddyl_batched_mpc/assets/go2/go2.urdf", "urdf"),
     ]:
-        if hashlib.sha256(f.read_bytes()).hexdigest() != meta[key + "_sha256"]:
-            raise ValueError("native fixture mismatch")
+        data = f.read_bytes()
+        expected = meta[key + "_sha256"]
+        if hashlib.sha256(data).hexdigest() == expected:
+            continue
+        # N0 recorded a Windows checkout. Only reconstruct those exact bytes
+        # from the independently pinned LF source, never normalize the archive.
+        if key == "urdf":
+            source = json.loads(f.with_name("SOURCE.json").read_text())
+            if (
+                hashlib.sha256(data).hexdigest() == source["sha256"]
+                and hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest() == expected
+            ):
+                continue
+        raise ValueError(f"native fixture mismatch: {f.name}")
     with np.load(archive) as z:
         model = Go2ShootingDynamics(
             device=device, dt=float(z["dt"]), stabilization=tuple(z["gains"])

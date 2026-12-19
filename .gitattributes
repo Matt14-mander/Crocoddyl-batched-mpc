@@ -1,3 +1,4 @@
+src/crocoddyl_batched_mpc/assets/go2/go2.urdf text eol=lf
 docs/benchmarks/go2_z1_b*/*traces.npz filter=lfs diff=lfs merge=lfs -text
 docs/benchmarks/go2_z1_b*/**/traces.npz filter=lfs diff=lfs merge=lfs -text
 docs/benchmarks/go2_z1_b*/**/arm_states.npz filter=lfs diff=lfs merge=lfs -text
