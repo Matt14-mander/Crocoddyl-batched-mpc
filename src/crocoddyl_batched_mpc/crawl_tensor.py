@@ -88,7 +88,7 @@ def templates(model, strides, mirrored):
 class TensorCrawl:
     """Eight-request straight trials. All mutable row state lives on the model device."""
 
-    def __init__(self, model, count, threshold, horizon=5):
+    def __init__(self, model, count, threshold, horizon=5, *, continuous=False):
         self.model = model
         self.threshold = threshold
         self.n = count
@@ -96,6 +96,8 @@ class TensorCrawl:
         d = model.device
         q = model.reference_configuration
         strides = torch.arange(18, 23, device=d, dtype=q.dtype).repeat(2) * 0.001
+        self.continuous = continuous
+        self.stride_mm = q.new_zeros(count)
         self.table = templates(model, strides, torch.arange(10, device=d) >= 5)
         self.rows = torch.arange(count, device=d)
         self.legs = torch.arange(4, device=d)
@@ -142,8 +144,22 @@ class TensorCrawl:
     def submit(self, a):
         if a.shape != (self.n, 10):
             raise ValueError("expected [B,10]")
-        stride = (a[:, 0].double() * 0.576 * 1e6).round()
-        slot = (stride / 1000).round().long() - 18
+        raw = a[:, 0].double() * 576
+        if self.continuous:
+            # plan selects the lower template and mirror. Keep the fractional
+            # distance through preview, landing alignment and future contacts.
+            mm = raw.nan_to_num(20.0).clamp(18, 22)
+            locked = self.requests > 0
+            self.failed |= (raw - mm).abs() > 1e-5
+            self.failed |= locked & ((mm - self.stride_mm).abs() > 1e-5)
+            self.stride_mm.copy_(torch.where(locked, self.stride_mm, mm))
+            slot = self.stride_mm.floor().long() - 18
+        else:
+            stride = (raw * 1000).round()
+            slot = (stride / 1000).round().long() - 18
+            self.failed |= (stride != (slot + 18) * 1000) | (
+                (self.age > 0) & (slot != self.plan % 5)
+            )
         legs = a[:, 6:] < 0
         req = legs.any(1)
         selected = legs.long().argmax(1)
@@ -153,9 +169,7 @@ class TensorCrawl:
             | (a[:, 1:6] != 0).any(1)
             | (slot < 0)
             | (slot > 4)
-            | (stride != (slot + 18) * 1000)
             | (legs.sum(1) > 1)
-            | ((self.age > 0) & (slot != self.plan % 5))
         )
         self.plan.copy_(
             torch.where(self.requests == 0, slot.clamp(0, 4) + 5 * (selected == 3), self.plan)
@@ -166,6 +180,14 @@ class TensorCrawl:
             (selected != expected) | (self.requests != self.completed) | (self.requests >= 8)
         )
         self.requests += req.long()
+
+    def sample_geometry(self, table, p, k):
+        low = table[p, k]
+        if not self.continuous:
+            return low
+        upper = p + (p % 5 < 4).long()
+        alpha = self.stride_mm - self.stride_mm.floor()
+        return torch.lerp(low, table[upper, k], alpha.view(self.n, *([1] * (low.ndim - 1))))
 
     def update(self, x, feet, loads, tick):
         body, targets, placed, contacts, legs, shift, swing, land = self.table
@@ -209,7 +231,11 @@ class TensorCrawl:
             torch.where(change[..., None], feet[..., :2], self.anchors[..., :2])
         )
         self.offset.copy_(
-            torch.where(change[..., None], feet[..., :2] - targets[p, i, :, :2], self.offset)
+            torch.where(
+                change[..., None],
+                feet[..., :2] - self.sample_geometry(targets, p, i)[..., :2],
+                self.offset,
+            )
         )
         self.aligned.copy_(torch.where(change, i[:, None], self.aligned))
         self.stable.copy_(
@@ -264,8 +290,8 @@ class TensorCrawl:
         p = self.plan[:, None]
         # Centered differences require two extra samples on either side.
         k = (self.index[:, None] + self.window).clamp(0, 1080)
-        xyz = body[p, k]
-        feet = targets[p, k]
+        xyz = self.sample_geometry(body, p, k)
+        feet = self.sample_geometry(targets, p, k)
         # First contact occurs 50 ticks after swing start. Blend out over next swing.
         t = ((k[:, :, None] - self.aligned[:, None] - 480).to(xyz) / 50).clamp(0, 1)
         feet[..., :2] += (1 - smoothstep(t))[..., None] * self.offset[:, None]
@@ -294,5 +320,7 @@ class TensorCrawl:
         mask[:, 0] = ~(unsupported[:, None] & moving)
         mask = torch.where(frozen, mask[:, :1], mask)
         gained = mask & (~mask).long().cumsum(1).bool()
-        points = torch.where(gained[..., None], placed[p, idx], self.anchors[:, None])
+        points = torch.where(
+            gained[..., None], self.sample_geometry(placed, p, idx), self.anchors[:, None]
+        )
         return ref, acc, mask, points

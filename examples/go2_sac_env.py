@@ -8,7 +8,7 @@ from crocoddyl_batched_mpc.contact_graph import ContactPreviewGraph
 from crocoddyl_batched_mpc.crawl_tensor import TensorCrawl
 
 
-def make_env(device="cuda:0", count=128, seed=37):
+def make_env(device="cuda:0", count=128, seed=37, *, continuous=False):
     cfg = Go2AugMPCEnvCfg()
     cfg.scene.num_envs = count
     cfg.sim.device = device
@@ -16,7 +16,7 @@ def make_env(device="cuda:0", count=128, seed=37):
     cfg.observation_space = 56
     cfg.episode_length_s = 36.0
     cfg.seed = seed
-    return Go2SACEnv(cfg)
+    return Go2SACEnv(cfg, continuous=continuous)
 
 
 class Go2SACEnv(QuadrupedMPCEnv):
@@ -26,11 +26,13 @@ class Go2SACEnv(QuadrupedMPCEnv):
     _loads = Go2AugMPCEnv._loads
     _apply_action = Go2AugMPCEnv._apply_action
 
-    def __init__(self, cfg):
+    def __init__(self, cfg, *, continuous=False):
         super().__init__(cfg)
         self.physics_ticks = self.solve_count = 0
         self.m = ContactPreviewGraph(self.tracking.controller.mpc, 2)
-        self.c = TensorCrawl(self.m.model, self.num_envs, cfg.foot_contact_force_threshold, 2)
+        self.c = TensorCrawl(
+            self.m.model, self.num_envs, cfg.foot_contact_force_threshold, 2, continuous=continuous
+        )
         self.rows = self.c.rows
         self.feet = torch.as_tensor(self._foot_body_indices, device=self.device, dtype=torch.long)
         self.episode = torch.full_like(self.rows, -1)
@@ -102,7 +104,10 @@ class Go2SACEnv(QuadrupedMPCEnv):
         leg = ((1 - j % 2) * 2 + j // 2) ^ mirror
         due = (c.completed == c.requests) & (c.requests < 8) & (locked | (self.prev[:, 2] > 0))
         self.command.zero_()
-        self.command[:, 0] = (slot + 18) / 576
+        if c.continuous:
+            self.command[:, 0] = torch.where(locked, c.stride_mm, self.prev[:, 0] * 2 + 20) / 576
+        else:
+            self.command[:, 0] = (slot + 18) / 576
         self.command[:, 6:] = torch.where(due[:, None] & (self.c.legs == leg[:, None]), -1.0, 1.0)
         c.submit(self.command)
 
