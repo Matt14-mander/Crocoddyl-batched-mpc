@@ -23,7 +23,9 @@ def level_ik(model, base, feet):
     return torch.stack((hip, pitch, knee), -1).flatten(-2)
 
 
-def templates(model, strides, mirrored):
+def templates(
+    model, strides, mirrored, *, shift_ticks=50, swing_ticks=50, land_ticks=20, support=0.75
+):
     """Generate nominal two-cycle transfer, swing and center samples in parallel."""
     if model.dt != 0.02:
         raise ValueError("crawl requires 20 ms nodes")
@@ -39,7 +41,7 @@ def templates(model, strides, mirrored):
     edge = ((seq[:, :, None] ^ 1) == foot) | ((seq[:, :, None] ^ 2) == foot)
     centroid = (anchors[..., :2] * (~moving)[..., None]).sum(2) / 3
     midpoint = (anchors[..., :2] * edge[..., None]).sum(2) / 2
-    desired = torch.lerp(midpoint, centroid, 0.75)
+    desired = torch.lerp(midpoint, centroid, support)
     bases = q.expand(len(seq), 8, 19).clone()
     bases[..., :2] = desired
     for _ in range(3):
@@ -58,19 +60,20 @@ def templates(model, strides, mirrored):
         ),
         1,
     )
-    # Node 0 stance, two cycles of (4 x 120 + 50), 20 settling nodes.
-    k = torch.arange(1081, device=device)
-    tick = (k - 1).clamp(0, 1059)
-    cycle = tick // 530
-    slot = tick % 530 // 120
-    phase = tick % 530 % 120
+    slot_size = shift_ticks + swing_ticks + land_ticks
+    period = 4 * slot_size + shift_ticks
+    k = torch.arange(2 * period + 21, device=device)
+    tick = (k - 1).clamp(0, 2 * period - 1)
+    cycle = tick // period
+    slot = tick % period // slot_size
+    phase = tick % period % slot_size
     j = cycle * 5 + slot
-    weight = smoothstep(((phase + 1).to(q) / 50.0).clamp_max(1))
+    weight = smoothstep(((phase + 1).to(q) / shift_ticks).clamp_max(1))
     weight[0] = 0
     body = torch.lerp(targets[:, j], targets[:, j + 1], weight[None, :, None])
-    move = (slot < 4) & (k > 0) & (k <= 1060)
-    swing = move & (phase >= 50) & (phase < 100)
-    land = move & (phase >= 100)
+    move = (slot < 4) & (k > 0) & (k <= 2 * period)
+    swing = move & (phase >= shift_ticks) & (phase < shift_ticks + swing_ticks)
+    land = move & (phase >= shift_ticks + swing_ticks)
     idx = cycle * 4 + slot.clamp_max(3)
     leg = seq[:, idx]
     active = moving[:, idx]
@@ -78,19 +81,29 @@ def templates(model, strides, mirrored):
     placed = anchors[:, idx].clone()
     placed[..., 0] += active * (land | (slot == 4))[None, :, None] * strides[:, None, None]
     feet = placed.clone()
-    s = ((phase.to(q) - 50) / 50).clamp(0, 1)
+    s = ((phase.to(q) - shift_ticks) / swing_ticks).clamp(0, 1)
     flying = ~contact
     feet[..., 0] += flying * smoothstep(s)[None, :, None] * strides[:, None, None]
     feet[..., 2] += flying * (0.02 * 64 * s**3 * (1 - s) ** 3)[None, :, None]
-    return body, feet, placed, contact, leg, move & (phase < 50), swing, land
+    return body, feet, placed, contact, leg, move & (phase < shift_ticks), swing, land
 
 
 class TensorCrawl:
     """Straight trials with optional rolling second cycle and row-local device clocks."""
 
-    def __init__(self, model, count, threshold, horizon=5, *, continuous=False, cycles=2):
+    def __init__(
+        self, model, count, threshold, horizon=5, *, continuous=False, cycles=2, fast=False
+    ):
         if cycles < 2 or (cycles != 2 and not continuous):
             raise ValueError("extended trials require continuous strides and >=2 cycles")
+        if fast and cycles <= 2:
+            raise ValueError("fast crawl needs rolling cycles")
+        self.fast = fast
+        self.shift, self.swing, self.land = (30, 25, 14) if fast else (50, 50, 20)
+        self.period = 4 * (self.shift + self.swing + self.land) + self.shift
+        self.last = 2 * self.period + 20
+        self.minimum, self.spacing = (20, 15) if fast else (18, 1)
+        self.maximum = self.minimum + 4 * self.spacing
         self.cycles = cycles
         self.dynamic = cycles > 2
         self.model = model
@@ -99,10 +112,20 @@ class TensorCrawl:
         self.h = horizon
         d = model.device
         q = model.reference_configuration
-        strides = torch.arange(18, 23, device=d, dtype=q.dtype).repeat(2) * 0.001
+        strides = (
+            torch.linspace(self.minimum, self.maximum, 5, device=d, dtype=q.dtype).repeat(2) * 0.001
+        )
         self.continuous = continuous
         self.stride_mm = q.new_zeros(count)
-        self.table = templates(model, strides, torch.arange(10, device=d) >= 5)
+        self.table = templates(
+            model,
+            strides,
+            torch.arange(10, device=d) >= 5,
+            shift_ticks=self.shift,
+            swing_ticks=self.swing,
+            land_ticks=self.land,
+            support=0.52 if fast else 0.75,
+        )
         self.rows = torch.arange(count, device=d)
         self.legs = torch.arange(4, device=d)
         self.window = torch.arange(-2, horizon + 3, device=d)
@@ -162,7 +185,7 @@ class TensorCrawl:
         if self.continuous:
             # plan selects the lower template and mirror. Keep the fractional
             # distance through preview, landing alignment and future contacts.
-            mm = raw.nan_to_num(20.0).clamp(18, 22)
+            mm = raw.nan_to_num(20.0).clamp(self.minimum, self.maximum)
             locked = self.requests > 0
             self.failed |= (raw - mm).abs() > 1e-5
             if self.dynamic:
@@ -171,7 +194,7 @@ class TensorCrawl:
             else:
                 self.failed |= locked & ((mm - self.stride_mm).abs() > 1e-5)
             self.stride_mm.copy_(torch.where(locked, self.stride_mm, mm))
-            slot = self.stride_mm.floor().long() - 18
+            slot = self.stride_slot().long()
         else:
             stride = (raw * 1000).round()
             slot = (stride / 1000).round().long() - 18
@@ -201,12 +224,15 @@ class TensorCrawl:
         )
         self.requests += req.long()
 
+    def stride_slot(self):
+        return (self.stride_mm - self.minimum) / self.spacing
+
     def sample_geometry(self, table, p, k):
         low = table[p, k]
         if not self.continuous:
             return low
         upper = p + (p % 5 < 4).long()
-        alpha = self.stride_mm - self.stride_mm.floor()
+        alpha = self.stride_slot().frac()
         out = torch.lerp(low, table[upper, k], alpha.view(self.n, *([1] * (low.ndim - 1))))
         if self.dynamic:
             out[..., 0] += self.translation.view(self.n, *([1] * (low.ndim - 2)))
@@ -215,8 +241,8 @@ class TensorCrawl:
     def _advance_cycle(self):
         # Reuse the second template, whose start is centered (unlike node zero).
         # Preserve world anchors and relative touchdown corrections across wraps.
-        wrap = (self.index == 1061) & (self.cycle + 1 < self.limit)
-        edge = (self.index == 531) | wrap
+        wrap = (self.index == 2 * self.period + 1) & (self.cycle + 1 < self.limit)
+        edge = (self.index == self.period + 1) | wrap
         self.failed |= edge & (
             (self.completed != 4 * (self.cycle + 1)) | (self.requests != self.completed + 1)
         )
@@ -226,10 +252,10 @@ class TensorCrawl:
             torch.where(edge, self.travel - self.stride_mm * 0.001, self.translation)
         )
         self.plan.copy_(
-            torch.where(edge, self.plan // 5 * 5 + self.stride_mm.long() - 18, self.plan)
+            torch.where(edge, self.plan // 5 * 5 + self.stride_slot().long(), self.plan)
         )
-        self.index -= wrap.long() * 530
-        self.aligned -= wrap[:, None].long() * 530
+        self.index -= wrap.long() * self.period
+        self.aligned -= wrap[:, None].long() * self.period
         self.cycle += edge.long()
 
     def update(self, x, feet, loads, tick):
@@ -269,7 +295,10 @@ class TensorCrawl:
         gained = landing & ~self.confirmed & (self.touch >= 3)
         self.confirmed |= gained
         self.dx.copy_(torch.where(gained, foot[:, 0] - self.origin[:, 0], self.dx))
-        self.failed |= gained & ((self.dx < 0.010) | (self.dx > 0.030))
+        if self.fast:
+            self.failed |= gained & ((self.dx * 1000 - self.stride_mm).abs() > 10)
+        else:
+            self.failed |= gained & ((self.dx < 0.010) | (self.dx > 0.030))
         change = moving & gained[:, None]
         self.segment.copy_(torch.where((begin[:, None] | change)[..., None], feet, self.segment))
         self.anchors[..., :2].copy_(
@@ -319,7 +348,7 @@ class TensorCrawl:
             )
         self.failed |= (self.drift > 0.010).any(1)
         good = (
-            (i == 1080)
+            (i == self.last)
             & all_down
             & (x[:, 19:22].norm(dim=1) <= 0.01)
             & (x[:, 22:25].norm(dim=1) <= 0.04)
@@ -332,18 +361,20 @@ class TensorCrawl:
         )
         out = self.preview(hold, unsupported, moving)
         self.age += 1
-        self.index.add_((~hold).long()).clamp_max_(1080)
+        self.index.add_((~hold).long()).clamp_max_(self.last)
         return (*out, load)
 
     def preview(self, hold, unsupported, moving):
         body, targets, placed, contacts, *_ = self.table
         p = self.plan[:, None]
         # Centered differences require two extra samples on either side.
-        k = (self.index[:, None] + self.window).clamp(0, 1080)
+        k = (self.index[:, None] + self.window).clamp(0, self.last)
         xyz = self.sample_geometry(body, p, k)
         feet = self.sample_geometry(targets, p, k)
-        # First contact occurs 50 ticks after swing start. Blend out over next swing.
-        t = ((k[:, :, None] - self.aligned[:, None] - 480).to(xyz) / 50).clamp(0, 1)
+        # Blend touchdown correction out over the next swing.
+        t = (
+            (k[:, :, None] - self.aligned[:, None] - self.period + self.swing).to(xyz) / self.swing
+        ).clamp(0, 1)
         feet[..., :2] += (1 - smoothstep(t))[..., None] * self.offset[:, None]
         joints = level_ik(self.model, xyz, feet)
         self.failed |= (
@@ -353,10 +384,10 @@ class TensorCrawl:
         ).any((1, 2))
         pos = torch.cat((xyz, xyz.new_zeros(self.n, self.h + 5, 3), joints), 2)
         v = (pos[:, 2:] - pos[:, :-2]) / 0.04
-        v.masked_fill_(((k[:, 1:-1] == 0) | (k[:, 1:-1] == 1080))[:, :, None], 0)
+        v.masked_fill_(((k[:, 1:-1] == 0) | (k[:, 1:-1] == self.last))[:, :, None], 0)
         a = (v[:, 2:] - v[:, :-2]) / 0.04
         ids = k[:, 2:-2]
-        a.masked_fill_(((ids == 0) | (ids == 1080))[:, :, None], 0)
+        a.masked_fill_(((ids == 0) | (ids == self.last))[:, :, None], 0)
         q = self.model.reference_configuration.expand(self.n, self.h + 1, 19).clone()
         q[:, :, :3] = xyz[:, 2:-2]
         q[:, :, 7:] = joints[:, 2:-2]

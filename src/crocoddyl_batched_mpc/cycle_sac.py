@@ -25,6 +25,8 @@ class CycleCollector:
     def __init__(self, env, policy, replay):
         if not env.c.dynamic:
             raise ValueError("requires rolling crawl")
+        if getattr(env.c, "fast", False):
+            raise ValueError("L2 cycle replay requires 18-22 mm actions")
         self.env, self.policy, self.replay = env, policy, replay
         r = env.rows
         self.live = torch.zeros_like(r, dtype=torch.bool)
