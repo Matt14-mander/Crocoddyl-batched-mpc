@@ -86,9 +86,13 @@ def templates(model, strides, mirrored):
 
 
 class TensorCrawl:
-    """Eight-request straight trials. All mutable row state lives on the model device."""
+    """Straight trials with optional rolling second cycle and row-local device clocks."""
 
-    def __init__(self, model, count, threshold, horizon=5, *, continuous=False):
+    def __init__(self, model, count, threshold, horizon=5, *, continuous=False, cycles=2):
+        if cycles < 2 or (cycles != 2 and not continuous):
+            raise ValueError("extended trials require continuous strides and >=2 cycles")
+        self.cycles = cycles
+        self.dynamic = cycles > 2
         self.model = model
         self.threshold = threshold
         self.n = count
@@ -102,7 +106,15 @@ class TensorCrawl:
         self.rows = torch.arange(count, device=d)
         self.legs = torch.arange(4, device=d)
         self.window = torch.arange(-2, horizon + 3, device=d)
-        self.events = q.new_zeros(count, 8, 6)
+        self.events = q.new_zeros(count, cycles * 4, 6)
+        if self.dynamic:
+            self.limit = self.rows.new_full((count,), cycles)
+            self.pending = q.new_zeros(count)
+            self.travel = q.new_zeros(count)
+            self.translation = q.new_zeros(count)
+            self.cycle = self.rows.new_zeros(count)
+            self.segment_peak = q.new_zeros(count, 4)
+            self.past_drift = q.new_zeros(count, 4)
         self.anchors = model.contact_positions.expand(count, 4, 3).clone()
         self.offset = q.new_zeros(count, 4, 2)
         self.segment = torch.zeros_like(self.anchors)
@@ -140,6 +152,8 @@ class TensorCrawl:
         self.anchors.copy_(
             torch.where(mask[:, None, None], self.model.contact_positions, self.anchors)
         )
+        if self.dynamic:
+            self.limit.masked_fill_(mask, self.cycles)
 
     def submit(self, a):
         if a.shape != (self.n, 10):
@@ -151,7 +165,11 @@ class TensorCrawl:
             mm = raw.nan_to_num(20.0).clamp(18, 22)
             locked = self.requests > 0
             self.failed |= (raw - mm).abs() > 1e-5
-            self.failed |= locked & ((mm - self.stride_mm).abs() > 1e-5)
+            if self.dynamic:
+                self.pending.copy_(mm)
+                self.failed |= (self.limit < 2) | (self.limit > self.cycles)
+            else:
+                self.failed |= locked & ((mm - self.stride_mm).abs() > 1e-5)
             self.stride_mm.copy_(torch.where(locked, self.stride_mm, mm))
             slot = self.stride_mm.floor().long() - 18
         else:
@@ -177,7 +195,9 @@ class TensorCrawl:
         j = self.requests % 4
         expected = ((1 - j % 2) * 2 + j // 2) ^ (self.plan // 5)
         self.failed |= req & (
-            (selected != expected) | (self.requests != self.completed) | (self.requests >= 8)
+            (selected != expected)
+            | (self.requests != self.completed)
+            | (self.requests >= (4 * self.limit if self.dynamic else 8))
         )
         self.requests += req.long()
 
@@ -187,9 +207,34 @@ class TensorCrawl:
             return low
         upper = p + (p % 5 < 4).long()
         alpha = self.stride_mm - self.stride_mm.floor()
-        return torch.lerp(low, table[upper, k], alpha.view(self.n, *([1] * (low.ndim - 1))))
+        out = torch.lerp(low, table[upper, k], alpha.view(self.n, *([1] * (low.ndim - 1))))
+        if self.dynamic:
+            out[..., 0] += self.translation.view(self.n, *([1] * (low.ndim - 2)))
+        return out
+
+    def _advance_cycle(self):
+        # Reuse the second template, whose start is centered (unlike node zero).
+        # Preserve world anchors and relative touchdown corrections across wraps.
+        wrap = (self.index == 1061) & (self.cycle + 1 < self.limit)
+        edge = (self.index == 531) | wrap
+        self.failed |= edge & (
+            (self.completed != 4 * (self.cycle + 1)) | (self.requests != self.completed + 1)
+        )
+        self.travel += edge * self.stride_mm * 0.001
+        self.stride_mm.copy_(torch.where(edge, self.pending, self.stride_mm))
+        self.translation.copy_(
+            torch.where(edge, self.travel - self.stride_mm * 0.001, self.translation)
+        )
+        self.plan.copy_(
+            torch.where(edge, self.plan // 5 * 5 + self.stride_mm.long() - 18, self.plan)
+        )
+        self.index -= wrap.long() * 530
+        self.aligned -= wrap[:, None].long() * 530
+        self.cycle += edge.long()
 
     def update(self, x, feet, loads, tick):
+        if self.dynamic:
+            self._advance_cycle()
         body, targets, placed, contacts, legs, shift, swing, land = self.table
         p, i = self.plan, self.index
         leg = legs[p, i]
@@ -258,7 +303,7 @@ class TensorCrawl:
             ),
             1,
         )
-        slot = self.completed.clamp_max(7)
+        slot = self.completed.clamp_max(self.events.shape[1] - 1)
         self.events[self.rows, slot] = torch.where(
             done[:, None], record, self.events[self.rows, slot]
         )
@@ -267,6 +312,11 @@ class TensorCrawl:
         drift = (feet - self.segment).norm(dim=-1)
         drift.masked_fill_((start & hold)[:, None] | (unsupported[:, None] & moving), 0)
         self.drift.copy_(torch.maximum(self.drift, drift))
+        if self.dynamic:
+            self.past_drift += change * self.segment_peak
+            self.segment_peak.copy_(
+                torch.where(change, drift, torch.maximum(self.segment_peak, drift))
+            )
         self.failed |= (self.drift > 0.010).any(1)
         good = (
             (i == 1080)

@@ -135,3 +135,47 @@ def test_continuous_geometry_and_lock():
     a[:2, 0] = mm.new_tensor([17.999, 22.001]) / 576
     c.submit(a)
     assert c.failed.tolist() == [True, True, False, False, False]
+
+
+@pytest.mark.parametrize("device", ["cpu", "cuda:0"])
+def test_rolling_stride(device):
+    if device != "cpu" and not torch.cuda.is_available():
+        pytest.skip()
+    model = Go2HybridDynamics(dt=0.02, device=device)
+    c = TensorCrawl(model, 2, 5, continuous=True, cycles=4)
+    a = c.travel.new_zeros(2, 10)
+    a[:, 0] = 18 / 576
+    a[c.rows, 8 + c.rows] = -1
+    c.submit(a)
+    a[:, 6:] = 1
+    a[:, 0] = 22 / 576
+    c.submit(a)
+    assert c.stride_mm.tolist() == [18, 18]
+    c.index[1] = 531
+    c.completed[1], c.requests[1] = 4, 5
+    c.aligned[1] = 101
+    c.offset[1] = 0.001
+    anchors = c.anchors.clone()
+    c._advance_cycle()
+    assert c.plan.tolist() == [0, 9]
+    assert c.stride_mm.tolist() == [18, 22]
+    c.index[1] = 1061
+    c.completed[1], c.requests[1] = 8, 9
+    c.aligned[1] += 530
+    a[:, 0] = 19.5 / 576
+    c.submit(a)
+    c._advance_cycle()
+    assert c.index.tolist() == [0, 531]
+    assert c.cycle.tolist() == [0, 2]
+    assert c.aligned[1].tolist() == [101] * 4
+    assert c.stride_mm.tolist() == [18, 19.5]
+    assert torch.equal(c.anchors, anchors)
+    assert not c.failed.any()
+    k = c.index[:, None] + c.rows.new_tensor([0, 100])
+    feet = c.sample_geometry(c.table[1], c.plan[:, None], k)
+    dx = feet[1, :, 3, 0] - model.contact_positions[3, 0]
+    torch.testing.assert_close(dx, dx.new_tensor([0.040, 0.0595]))
+    c.reset(c.rows == 1)
+    assert c.pending.tolist() == [19.5, 0]
+    assert not c.translation.any() and not c.offset.any()
+    assert c.limit.tolist() == [4, 4]

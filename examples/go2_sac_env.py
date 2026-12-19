@@ -8,15 +8,15 @@ from crocoddyl_batched_mpc.contact_graph import ContactPreviewGraph
 from crocoddyl_batched_mpc.crawl_tensor import TensorCrawl
 
 
-def make_env(device="cuda:0", count=128, seed=37, *, continuous=False):
+def make_env(device="cuda:0", count=128, seed=37, *, continuous=False, cycles=2):
     cfg = Go2AugMPCEnvCfg()
     cfg.scene.num_envs = count
     cfg.sim.device = device
     cfg.action_space = 3
     cfg.observation_space = 56
-    cfg.episode_length_s = 36.0
+    cfg.episode_length_s = 18.0 * cycles
     cfg.seed = seed
-    return Go2SACEnv(cfg, continuous=continuous)
+    return Go2SACEnv(cfg, continuous=continuous, cycles=cycles)
 
 
 class Go2SACEnv(QuadrupedMPCEnv):
@@ -26,17 +26,26 @@ class Go2SACEnv(QuadrupedMPCEnv):
     _loads = Go2AugMPCEnv._loads
     _apply_action = Go2AugMPCEnv._apply_action
 
-    def __init__(self, cfg, *, continuous=False):
+    def __init__(self, cfg, *, continuous=False, cycles=2):
         super().__init__(cfg)
         self.physics_ticks = self.solve_count = 0
         self.m = ContactPreviewGraph(self.tracking.controller.mpc, 2)
         self.c = TensorCrawl(
-            self.m.model, self.num_envs, cfg.foot_contact_force_threshold, 2, continuous=continuous
+            self.m.model,
+            self.num_envs,
+            cfg.foot_contact_force_threshold,
+            2,
+            continuous=continuous,
+            cycles=cycles,
         )
         self.rows = self.c.rows
         self.feet = torch.as_tensor(self._foot_body_indices, device=self.device, dtype=torch.long)
         self.episode = torch.full_like(self.rows, -1)
-        self.goal = torch.zeros_like(self.rows)
+        self.goal = (
+            torch.zeros_like(self.rows, dtype=torch.float32)
+            if self.c.dynamic
+            else torch.zeros_like(self.rows)
+        )
         self.last_mask = torch.ones(self.num_envs, 4, device=self.device, dtype=torch.bool)
         self.prev = torch.zeros(self.num_envs, 3, device=self.device)
         self.command = torch.zeros(self.num_envs, 10, device=self.device)
@@ -59,7 +68,7 @@ class Go2SACEnv(QuadrupedMPCEnv):
         self.rejected[ids] = 0
         self.fallback[ids] = 0
         self.episode[ids] += 1
-        self.goal[ids] = torch.randint(18, 23, (len(ids),), device=self.device) * 2
+        self.goal[ids] = torch.randint(18, 23, (len(ids),), device=self.device).to(self.goal) * 2
 
     def _obs(self):
         c = self.c
@@ -102,9 +111,15 @@ class Go2SACEnv(QuadrupedMPCEnv):
         mirror = torch.where(locked, c.plan // 5, (self.prev[:, 1] > 0).long())
         j = c.requests % 4
         leg = ((1 - j % 2) * 2 + j // 2) ^ mirror
-        due = (c.completed == c.requests) & (c.requests < 8) & (locked | (self.prev[:, 2] > 0))
+        due = (
+            (c.completed == c.requests)
+            & (c.requests < (4 * c.limit if c.dynamic else 8))
+            & (locked | (self.prev[:, 2] > 0))
+        )
         self.command.zero_()
-        if c.continuous:
+        if c.dynamic:
+            self.command[:, 0] = (self.prev[:, 0] * 2 + 20) / 576
+        elif c.continuous:
             self.command[:, 0] = torch.where(locked, c.stride_mm, self.prev[:, 0] * 2 + 20) / 576
         else:
             self.command[:, 0] = (slot + 18) / 576
@@ -123,7 +138,8 @@ class Go2SACEnv(QuadrupedMPCEnv):
         c = self.c
         r, a, masks, points, load = c.update(x, feet, self._loads(), self.solve_count)
         # Bound the body-frame forward velocity residual to 0.5 mm/s.
-        r[:, :, 19] += ((c.index > 1) & (c.index < 1060))[:, None] * self.prev[:, :1] * 0.0005
+        if not c.dynamic:
+            r[:, :, 19] += ((c.index > 1) & (c.index < 1060))[:, None] * self.prev[:, :1] * 0.0005
         self.m.reset((masks[:, 0] != self.last_mask).any(1))
         self.last_mask.copy_(masks[:, 0])
         tau, res = self._solve(x, r, a, masks, points)
