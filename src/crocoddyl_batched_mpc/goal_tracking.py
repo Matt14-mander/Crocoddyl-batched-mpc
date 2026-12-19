@@ -4,6 +4,8 @@ import torch
 
 PERIOD_S = 8.2
 MAX_SPEED = 0.080 / PERIOD_S
+RAPID_PERIOD_S = 4.68  # nominal cycle including touchdown recovery
+RAPID_SPEED = 0.100 / RAPID_PERIOD_S
 
 
 def sample_goals(xy, radius=5.0, generator=None):
@@ -20,11 +22,13 @@ def velocity_command(xy, goal, vmax=MAX_SPEED, gain=0.55 / PERIOD_S):
     return v * (vmax / v.norm(dim=1, keepdim=True).clamp_min(1e-12)).clamp_max(1)
 
 
-def straight_stride(xy, goal, previous_mm):
+def straight_stride(xy, goal, previous_mm, *, rapid=False):
     """Rate limit at start, shrink with distance and close the final step."""
     remaining = (goal[:, 0] - xy[:, 0]) * 1000
-    v = velocity_command(xy, goal)[:, 0]
-    cap = torch.where(previous_mm == 0, 40.0, previous_mm + 20)
+    period = RAPID_PERIOD_S if rapid else PERIOD_S
+    maximum = 100 if rapid else 80
+    v = velocity_command(xy, goal, maximum * 0.001 / period, 0.55 / period)[:, 0]
+    cap = torch.where(previous_mm == 0, 40.0, previous_mm + (30 if rapid else 20))
     final = remaining <= 50
-    stride = torch.where(final, remaining, torch.minimum(v * PERIOD_S * 1000, cap))
-    return stride.clamp(20, 80), final
+    stride = torch.where(final, remaining, torch.minimum(v * period * 1000, cap))
+    return stride.clamp(20, maximum), final

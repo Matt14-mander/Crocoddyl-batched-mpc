@@ -26,16 +26,30 @@ class Go2SACEnv(QuadrupedMPCEnv):
     _loads = Go2AugMPCEnv._loads
     _apply_action = Go2AugMPCEnv._apply_action
 
-    def __init__(self, cfg, *, continuous=False, cycles=2, fast=False):
+    def __init__(
+        self,
+        cfg,
+        *,
+        continuous=False,
+        cycles=2,
+        fast=False,
+        horizon=2,
+        profiles=None,
+        rapid=False,
+        flow=False,
+    ):
         super().__init__(cfg)
         self.collector = None
         self.physics_ticks = self.solve_count = 0
-        self.m = ContactPreviewGraph(self.tracking.controller.mpc, 2)
+        self.m = ContactPreviewGraph(self.tracking.controller.mpc, horizon)
         self.c = TensorCrawl(
             self.m.model,
             self.num_envs,
             cfg.foot_contact_force_threshold,
-            2,
+            horizon,
+            profiles=profiles,
+            rapid=rapid,
+            flow=flow,
             continuous=continuous,
             cycles=cycles,
             fast=fast,

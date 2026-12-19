@@ -88,21 +88,56 @@ def templates(
     return body, feet, placed, contact, leg, move & (phase < shift_ticks), swing, land
 
 
+def forward_profiles(body, period, shift, swing, land):
+    """Ease longitudinal motion to rest during variable contact recovery."""
+    k = torch.arange(body.shape[1], device=body.device)
+    cycle = (k - 1).clamp(0, 2 * period - 1) // period
+    local = (k - cycle * period).clamp_max(period)
+    slot = shift + swing + land
+    j = (local // slot).clamp_max(3)
+    phase = ((local - j * slot).to(body) / (shift + swing)).clamp_max(1)
+    fraction = (j + smoothstep(phase)) / 4
+    straight = torch.lerp(
+        body[:, cycle * period, 0], body[:, (cycle + 1) * period, 0], fraction[None]
+    )
+    return torch.stack((body[..., 0], torch.lerp(body[..., 0], straight, 0.6), straight))
+
+
 class TensorCrawl:
     """Straight trials with optional rolling second cycle and row-local device clocks."""
 
     def __init__(
-        self, model, count, threshold, horizon=5, *, continuous=False, cycles=2, fast=False
+        self,
+        model,
+        count,
+        threshold,
+        horizon=5,
+        *,
+        continuous=False,
+        cycles=2,
+        fast=False,
+        profiles=None,
+        rapid=False,
+        flow=False,
     ):
         if cycles < 2 or (cycles != 2 and not continuous):
             raise ValueError("extended trials require continuous strides and >=2 cycles")
         if fast and cycles <= 2:
             raise ValueError("fast crawl needs rolling cycles")
         self.fast = fast
+        self.flow = flow
+        if flow and not rapid:
+            raise ValueError("recovery motion requires rapid timing")
         self.shift, self.swing, self.land = (30, 25, 14) if fast else (50, 50, 20)
+        if rapid:
+            if not fast:
+                raise ValueError("rapid requires fast crawl")
+            self.shift, self.swing, self.land = 14, 15, 1
         self.period = 4 * (self.shift + self.swing + self.land) + self.shift
         self.last = 2 * self.period + 20
         self.minimum, self.spacing = (20, 15) if fast else (18, 1)
+        if rapid:
+            self.spacing = 20
         self.maximum = self.minimum + 4 * self.spacing
         self.cycles = cycles
         self.dynamic = cycles > 2
@@ -124,8 +159,16 @@ class TensorCrawl:
             shift_ticks=self.shift,
             swing_ticks=self.swing,
             land_ticks=self.land,
-            support=0.52 if fast else 0.75,
+            support=0.46 if flow else (0.52 if fast else 0.75),
         )
+        self.forward = None
+        if profiles is not None:
+            if not fast or len(profiles) != count or not set(profiles) <= {0, 1, 2}:
+                raise ValueError("expected one fast crawl profile per row")
+            self.forward = forward_profiles(
+                self.table[0], self.period, self.shift, self.swing, self.land
+            )
+            self.profile = torch.tensor(profiles, device=d)
         self.rows = torch.arange(count, device=d)
         self.legs = torch.arange(4, device=d)
         self.window = torch.arange(-2, horizon + 3, device=d)
@@ -166,7 +209,8 @@ class TensorCrawl:
         self.buffers = {
             k: v
             for k, v in vars(self).items()
-            if isinstance(v, torch.Tensor) and k not in ("rows", "legs", "window")
+            if isinstance(v, torch.Tensor)
+            and k not in ("rows", "legs", "window", "forward", "profile")
         }
 
     def reset(self, mask):
@@ -370,6 +414,30 @@ class TensorCrawl:
         # Centered differences require two extra samples on either side.
         k = (self.index[:, None] + self.window).clamp(0, self.last)
         xyz = self.sample_geometry(body, p, k)
+        if self.forward is not None:
+            upper = p + (p % 5 < 4).long()
+            profile = self.profile[:, None]
+            xyz[..., 0] = (
+                torch.lerp(
+                    self.forward[profile, p, k],
+                    self.forward[profile, upper, k],
+                    self.stride_slot().frac()[:, None],
+                )
+                + self.translation[:, None]
+            )
+        if self.flow:
+            # Reserve the last 2 mm of each transfer for the measured recovery.
+            slot = self.shift + self.swing + self.land
+            phase = (k - 1).clamp_min(0) % self.period
+            progress = ((phase % slot + 1).to(xyz) / (slot - 1)).clamp_max(1)
+            lag = torch.where(
+                (phase < 4 * slot) & (k > 0) & (k <= 2 * self.period), smoothstep(progress), 0.0
+            )
+            recovery = self.table[-1][self.index]
+            lag = torch.where(
+                recovery[:, None], (1 - self.wait[:, None].to(xyz) / 20).clamp_min(0), lag
+            )
+            xyz[..., 0] -= lag * 0.002
         feet = self.sample_geometry(targets, p, k)
         # Blend touchdown correction out over the next swing.
         t = (

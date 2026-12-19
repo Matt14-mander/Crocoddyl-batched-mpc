@@ -1,6 +1,7 @@
 """L3-A continuous straight approach and stopping, no intermediate reset."""
 
 import argparse
+import json
 import traceback
 from pathlib import Path
 
@@ -12,7 +13,28 @@ def run(args):
     from go2_tracking_env import make_tracking_env
 
     args.out.mkdir(parents=True, exist_ok=True)
-    env = make_tracking_env(args.device, [0.5, 0.75, 1.0], record=True)
+    profiles = [v for v in args.profiles for _ in range(3)]
+    env = make_tracking_env(
+        args.device,
+        [0.5, 0.75, 1.0] * len(args.profiles),
+        record=True,
+        horizon=args.nodes,
+        profiles=profiles,
+        rapid=args.rapid,
+        flow=args.flow,
+    )
+    timings = []
+    solve = env._solve
+
+    def timed(*inputs):
+        begin, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+        begin.record()
+        result = solve(*inputs)
+        end.record()
+        timings.append((begin, end))
+        return result
+
+    env._solve = timed
     try:
         env.reset(seed=37)
         c = env.c
@@ -21,6 +43,7 @@ def run(args):
         orig = env._get_dones
         data = {}
         log = []
+        drift_log = []
 
         def snapshot():
             t, u = orig()
@@ -48,10 +71,11 @@ def run(args):
             return t, u
 
         env._get_dones = snapshot
-        for step in range(840):
+        for step in range(4 if args.first_second else 840):
             a[:, 2] = active
             _, _, term, trunc, _ = env.step(a)
             s = env.transition
+            drift_log.append(s["drift"].clone())
             log.append(
                 torch.stack(
                     (
@@ -67,7 +91,7 @@ def run(args):
             )
             if step == 0:
                 graph = env.m.graph
-            assert env.m.graph is graph
+            assert graph is not None and env.m.graph is graph
             end = active & (term | trunc)
             active &= ~end
             if step % 32 == 0 or end.any():
@@ -81,8 +105,36 @@ def run(args):
                 )
             if not active.any():
                 break
+        if args.first_second:
+            torch.cuda.synchronize()
+            ms = torch.tensor([a.elapsed_time(b) for a, b in timings][10:50])
+            prefix = torch.stack(log)
+            stats = dict(
+                nodes=args.nodes,
+                batch=env.num_envs,
+                samples=len(ms),
+                median_ms=float(ms.median()),
+                p95_ms=float(ms.quantile(0.95)),
+                drift_mm=(torch.stack(drift_log).amax(0) * 1000).tolist(),
+                vx_mae_mm_s=((prefix[..., 1] - prefix[..., 2]).abs().mean(0) * 1000).tolist(),
+                failed=term.tolist(),
+            )
+            (args.out / "prefix.json").write_text(
+                json.dumps(stats, indent=2, allow_nan=False) + "\n"
+            )
+            print(stats, flush=True)
+            return
         data.update(
             log=torch.stack(log), ticks=torch.stack(env.traces), target=env.target, active=active
+        )
+        torch.cuda.synchronize()
+        data.update(
+            stance_m=torch.stack(drift_log),
+            solve_ms=torch.tensor([a.elapsed_time(b) for a, b in timings]),
+            profiles=torch.tensor(profiles),
+            nodes=torch.tensor(args.nodes),
+            rapid=torch.tensor(args.rapid),
+            flow=torch.tensor(args.flow),
         )
         torch.save({k: v.cpu() for k, v in data.items()}, args.out / "straight.pt")
         print("saved", env.solve_count, flush=True)
@@ -93,8 +145,20 @@ def run(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--nodes", type=int, choices=[2, 5, 10], default=2)
+    p.add_argument("--profiles", type=int, nargs="+", choices=[0, 1, 2])
+    p.add_argument("--rapid", action="store_true")
+    p.add_argument(
+        "--flow",
+        action="store_true",
+        help="rapid timing with reduced lateral transfer and forward recovery",
+    )
+    p.add_argument("--first-second", action="store_true", help="diagnostic prefix only")
     AppLauncher.add_app_launcher_args(p)
     args = p.parse_args()
+    args.rapid |= args.flow
+    if args.profiles is None:
+        args.profiles = [2] if args.rapid else [0]
     app = AppLauncher(args)
     try:
         run(args)

@@ -3,10 +3,17 @@
 import torch
 from go2_sac_env import Go2AugMPCEnvCfg, Go2SACEnv
 
-from crocoddyl_batched_mpc.goal_tracking import MAX_SPEED, straight_stride, velocity_command
+from crocoddyl_batched_mpc.goal_tracking import (
+    MAX_SPEED,
+    RAPID_SPEED,
+    straight_stride,
+    velocity_command,
+)
 
 
-def make_tracking_env(device, distances, *, record=False):
+def make_tracking_env(
+    device, distances, *, record=False, horizon=2, profiles=None, rapid=False, flow=False
+):
     if not distances or not all(0.5 <= distance <= 1.0 for distance in distances):
         raise ValueError("L3-A straight goals must be in [0.5, 1.0] metres")
     cfg = Go2AugMPCEnvCfg()
@@ -16,12 +23,27 @@ def make_tracking_env(device, distances, *, record=False):
     cfg.observation_space = 58
     cfg.episode_length_s = 210.0
     cfg.seed = 37
-    return TrackingEnv(cfg, distances, record=record)
+    return TrackingEnv(
+        cfg, distances, record=record, horizon=horizon, profiles=profiles, rapid=rapid, flow=flow
+    )
 
 
 class TrackingEnv(Go2SACEnv):
-    def __init__(self, cfg, distances, *, record=False):
-        super().__init__(cfg, continuous=True, cycles=22, fast=True)
+    def __init__(
+        self, cfg, distances, *, record=False, horizon=2, profiles=None, rapid=False, flow=False
+    ):
+        super().__init__(
+            cfg,
+            continuous=True,
+            cycles=22,
+            fast=True,
+            horizon=horizon,
+            profiles=profiles,
+            rapid=rapid,
+            flow=flow,
+        )
+        self.rapid = rapid
+        self.vmax = RAPID_SPEED if rapid else MAX_SPEED
         self.target = self.c.base.new_zeros(self.num_envs, 2)
         self.target[:, 0] = self.target.new_tensor(distances)
         self.traces = [] if record else None
@@ -41,10 +63,22 @@ class TrackingEnv(Go2SACEnv):
         obs[:, 38] = self.c.index / self.c.last
         obs[:, 39] = self.c.requests / (self.c.cycles * 4)
         obs[:, 40] = self.c.completed / (self.c.cycles * 4)
-        return torch.cat((obs, velocity_command(obs[:, :2], self.target).float()), 1)
+        return torch.cat(
+            (
+                obs,
+                velocity_command(
+                    obs[:, :2], self.target, self.vmax, self.vmax * 0.55 / (self.c.maximum * 0.001)
+                ).float(),
+            ),
+            1,
+        )
 
     def _solve_mpc_control_step(self):
         c = self.c
+        if self.rapid:
+            # Fixed order: release the next leg only after a complete recovery.
+            due = (c.requests > 0) & (c.requests == c.completed) & (c.requests < 4 * c.limit)
+            c.requests.add_(due.long())
         first = c.index == 1
         edge = (
             first
@@ -52,7 +86,7 @@ class TrackingEnv(Go2SACEnv):
             | ((c.index == 2 * c.period + 1) & (c.cycle + 1 < c.limit))
         )
         xy = self._state()[:, :2]
-        mm, final = straight_stride(xy, self.target, self.previous_stride)
+        mm, final = straight_stride(xy, self.target, self.previous_stride, rapid=self.rapid)
         c.pending.copy_(torch.where(edge, mm, c.pending))
         c.stride_mm.copy_(torch.where(first, mm, c.stride_mm))
         c.plan.copy_(torch.where(first, c.stride_slot().long(), c.plan))
@@ -88,8 +122,8 @@ class TrackingEnv(Go2SACEnv):
         super()._get_rewards()
         v = (self.final[:, :2] - self.before[:, :2]) / self.step_dt
         cmd = self.before[:, -2:]
-        tracking = torch.exp(-(v - cmd).norm(dim=1) / MAX_SPEED)
-        stride = self.previous_stride / 80
+        tracking = torch.exp(-(v - cmd).norm(dim=1) / self.vmax)
+        stride = self.previous_stride / self.c.maximum
         smooth = (stride - self.last_action).abs()
         self.last_action.copy_(stride)
         power = (self.robot.data.applied_torque * self.robot.data.joint_vel).sum(1).relu()
