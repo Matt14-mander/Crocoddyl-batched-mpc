@@ -98,9 +98,19 @@ class Forward:
         self.pool = pool
         self.key = layout(s)
 
+    def _window(self, data):
+        from functools import partial
+
+        p = bind_window(self.s, *data).p
+        if p.batch_size > 12:
+            # Only the copied window is changed. Avoid synchronizing batched LU.
+            for node in p.stage_dynamics:
+                node.calc = partial(node.calc, solve_chunk=12)
+        return p
+
     def initial(self, x, u):
         def run(y, w, *data):
-            p = bind_window(self.s, *data).p
+            p = self._window(data)
             return initial_values(self.s.backend, p, y, w)
 
         return self.pool._run(("initial", self.key), run, *inputs(self.s, x, u))
@@ -109,7 +119,7 @@ class Forward:
         full = a == 1
 
         def run(feed, gain, defects, alpha, y, w, *data):
-            p = bind_window(self.s, *data).p
+            p = self._window(data)
             return forward_trial(self.s.backend, p, y, w, feed, gain, defects, alpha, full)
 
         return self.pool._run(

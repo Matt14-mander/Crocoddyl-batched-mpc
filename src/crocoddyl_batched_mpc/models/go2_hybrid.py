@@ -149,9 +149,13 @@ class Go2HybridDynamics(Go2TorchDynamics):
             _mv(J, a) + drift,
         )
 
-    def calc(self, x, u, *, contact_mask=None, contact_positions=None):
+    def calc(self, x, u, *, contact_mask=None, contact_positions=None, solve_chunk=None):
         a = self.contact_dynamics(
-            x, u, contact_mask=contact_mask, contact_positions=contact_positions
+            x,
+            u,
+            contact_mask=contact_mask,
+            contact_positions=contact_positions,
+            solve_chunk=solve_chunk,
         ).acceleration
         return self.integrate_acceleration(x, a)
 

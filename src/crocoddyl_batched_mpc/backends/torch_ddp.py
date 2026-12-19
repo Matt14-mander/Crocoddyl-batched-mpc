@@ -195,6 +195,9 @@ class TorchDDPBackend:
         *,
         native_terms=None,
         dynamics_derivatives=None,
+        running_costs=None,
+        value_trace=None,
+        mark=None,
     ) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor]:
         batch, horizon, nu, ndx = (
             problem.batch_size,
@@ -207,7 +210,11 @@ class TorchDDPBackend:
         offsets = torch.zeros(batch, horizon, nu, device=device, dtype=dtype)
         eye_nu = torch.eye(nu, device=device, dtype=dtype)
 
+        if mark:
+            mark("terminal")
         Vx, _, Vxx, _, _ = problem.cost_at(problem.horizon).calc_diff(xs[:, horizon], None)
+        if value_trace is not None:
+            value_trace.append((Vx, Vxx))
         self._check_derivative("terminal lx", Vx, (batch, ndx))
         self._check_derivative("terminal lxx", Vxx, (batch, ndx, ndx))
         derivatives_finite = torch.isfinite(Vx).all(-1) & torch.isfinite(Vxx).flatten(1).all(-1)
@@ -215,6 +222,8 @@ class TorchDDPBackend:
         expected = torch.zeros(batch, device=device, dtype=dtype)
 
         for t in reversed(range(horizon)):
+            if mark:
+                mark("regularization")
             if native_terms is not None:
                 # Crocoddyl regularizes terminal and running value Hessians.
                 Vxx = Vxx + torch.diag_embed(reg[:, None].expand(-1, ndx))
@@ -222,7 +231,15 @@ class TorchDDPBackend:
                 Fx, Fu = problem.dynamics_at(t).calc_diff(xs[:, t], us[:, t])
             else:
                 Fx, Fu = dynamics_derivatives[t][:2]
-            lx, lu, lxx, luu, lxu = problem.cost_at(t).calc_diff(xs[:, t], us[:, t])
+            if mark:
+                mark("running_cost")
+            lx, lu, lxx, luu, lxu = (
+                problem.cost_at(t).calc_diff(xs[:, t], us[:, t])
+                if running_costs is None
+                else running_costs[t]
+            )
+            if mark:
+                mark("validation")
             assert lu is not None and luu is not None and lxu is not None
             for name, value, shape in (
                 ("Fx", Fx, (batch, ndx, ndx)),
@@ -249,6 +266,8 @@ class TorchDDPBackend:
                 derivatives_finite &= stage_finite
                 Fx, Fu = transport @ Fx, transport @ Fu
 
+            if mark:
+                mark("q_blocks")
             FxT, FuT = Fx.transpose(-1, -2), Fu.transpose(-1, -2)
             Vx_gap = Vx + _mv(Vxx, gaps[:, t])
             Qx = lx + _mv(FxT, Vx_gap)
@@ -260,11 +279,15 @@ class TorchDDPBackend:
                 stage_finite &= torch.isfinite(value).flatten(1).all(-1)
             derivatives_finite &= stage_finite
 
+            if mark:
+                mark("cholesky")
             Quu_reg = Quu + reg[:, None, None] * eye_nu
             L, info = torch.linalg.cholesky_ex(Quu_reg, check_errors=False)
             good = stage_finite & (info == 0) & torch.isfinite(L).flatten(1).all(-1)
             factorization_ok &= good
             L_safe = torch.where(good[:, None, None], L, eye_nu)
+            if mark:
+                mark("gains")
             rhs = torch.cat((-Qux, -Qu.unsqueeze(-1)), dim=-1)
             intermediate = torch.linalg.solve_triangular(L_safe, rhs, upper=False)
             solution = torch.linalg.solve_triangular(
@@ -274,6 +297,8 @@ class TorchDDPBackend:
             k = torch.where(good[:, None], solution[..., ndx], 0.0)
             gains[:, t], offsets[:, t] = K, k
 
+            if mark:
+                mark("expected")
             linear = (k * Qu).sum(-1)
             quadratic = 0.5 * (k * _mv(Quu, k)).sum(-1)
             expected += torch.where(good, -(linear + quadratic), 0.0)
@@ -288,9 +313,13 @@ class TorchDDPBackend:
                         vg,
                     )
                 )
+                if mark:
+                    mark("value")
                 Vx = Qx + _mv(KT, Qu)
                 Vxx = Qxx + QuxT @ K
                 Vxx = 0.5 * (Vxx + Vxx.transpose(-1, -2))
+                if value_trace is not None:
+                    value_trace.append((Vx, Vxx))
                 continue
             Vx = Qx + _mv(KT, Qu) + _mv(QuxT, k) + _mv(KT, _mv(Quu, k))
             Vxx = Qxx + QuxT @ K + KT @ Qux + KT @ Quu @ K

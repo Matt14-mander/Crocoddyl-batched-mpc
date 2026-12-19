@@ -1,0 +1,397 @@
+{
+  "chunk": 10,
+  "grid": [
+    [
+      "walk",
+      0.6,
+      1.0,
+      1.5
+    ],
+    [
+      "trot",
+      0.6,
+      1.0,
+      1.5
+    ],
+    [
+      "walk",
+      0.6,
+      1.0,
+      0.0
+    ],
+    [
+      "trot",
+      0.6,
+      1.0,
+      0.0
+    ],
+    [
+      "walk",
+      0.6,
+      1.0,
+      3.0
+    ],
+    [
+      "trot",
+      0.6,
+      1.0,
+      3.0
+    ]
+  ],
+  "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "before": {
+    "free": 7308574720,
+    "allocated": 8658432,
+    "reserved": 23068672,
+    "peak": 8658432
+  },
+  "ms": 6945.13470000004,
+  "warm": {
+    "free": 5836374016,
+    "allocated": 117782016,
+    "reserved": 1038090240,
+    "peak": 402114048
+  },
+  "graphs": [
+    {
+      "kind": "initial",
+      "calls": 2,
+      "allocated_delta": 8691200,
+      "reserved_delta": 25165824
+    },
+    {
+      "kind": "flow",
+      "calls": 2,
+      "allocated_delta": 10305024,
+      "reserved_delta": 517996544
+    },
+    {
+      "kind": "reset",
+      "calls": 2,
+      "allocated_delta": 9067008,
+      "reserved_delta": 94371840
+    },
+    {
+      "kind": "riccati",
+      "calls": 1,
+      "allocated_delta": 9652736,
+      "reserved_delta": 25165824
+    },
+    {
+      "kind": "trial",
+      "calls": 2,
+      "allocated_delta": 8930304,
+      "reserved_delta": 23068672
+    },
+    {
+      "kind": "speed",
+      "calls": 1,
+      "allocated_delta": 8679936,
+      "reserved_delta": 134217728
+    },
+    {
+      "kind": "assembly",
+      "calls": 1,
+      "allocated_delta": 14280704,
+      "reserved_delta": 52428800
+    },
+    {
+      "kind": "qp",
+      "calls": 1,
+      "allocated_delta": 12927488,
+      "reserved_delta": 48234496
+    },
+    {
+      "kind": "trial",
+      "calls": 1,
+      "allocated_delta": 8930304,
+      "reserved_delta": 23068672
+    },
+    {
+      "kind": "single",
+      "calls": 1,
+      "allocated_delta": 8681984,
+      "reserved_delta": 23068672
+    },
+    {
+      "kind": "candidates",
+      "calls": 1,
+      "allocated_delta": 8836608,
+      "reserved_delta": 46137344
+    }
+  ],
+  "after": [
+    {
+      "kind": "initial",
+      "calls": 5,
+      "allocated_delta": 8691200,
+      "reserved_delta": 25165824
+    },
+    {
+      "kind": "flow",
+      "calls": 29,
+      "allocated_delta": 10305024,
+      "reserved_delta": 517996544
+    },
+    {
+      "kind": "reset",
+      "calls": 29,
+      "allocated_delta": 9067008,
+      "reserved_delta": 94371840
+    },
+    {
+      "kind": "riccati",
+      "calls": 4,
+      "allocated_delta": 9652736,
+      "reserved_delta": 25165824
+    },
+    {
+      "kind": "trial",
+      "calls": 5,
+      "allocated_delta": 8930304,
+      "reserved_delta": 23068672
+    },
+    {
+      "kind": "speed",
+      "calls": 25,
+      "allocated_delta": 8679936,
+      "reserved_delta": 134217728
+    },
+    {
+      "kind": "assembly",
+      "calls": 25,
+      "allocated_delta": 14280704,
+      "reserved_delta": 52428800
+    },
+    {
+      "kind": "qp",
+      "calls": 25,
+      "allocated_delta": 12927488,
+      "reserved_delta": 48234496
+    },
+    {
+      "kind": "trial",
+      "calls": 1,
+      "allocated_delta": 8930304,
+      "reserved_delta": 23068672
+    },
+    {
+      "kind": "single",
+      "calls": 4,
+      "allocated_delta": 8681984,
+      "reserved_delta": 23068672
+    },
+    {
+      "kind": "candidates",
+      "calls": 25,
+      "allocated_delta": 8836608,
+      "reserved_delta": 46137344
+    }
+  ],
+  "rows": [
+    {
+      "k": 0,
+      "budget": 8,
+      "phase": "swing",
+      "batch": 6,
+      "wall_ms": 1610.6569,
+      "process_cpu_ms": 937.5,
+      "peak_allocated_MiB": 118.18408203125,
+      "extra_allocated_MiB": 5.85791015625,
+      "accepted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "fresh": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "backup": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "restored": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "qp_failures": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cost": [
+        3.1562937552702834,
+        4.854816585589729,
+        3.053803655107272,
+        4.691312145140247,
+        3.2829420139033303,
+        5.032768939197179
+      ]
+    },
+    {
+      "k": 0,
+      "budget": 8,
+      "phase": "swing",
+      "batch": 6,
+      "wall_ms": 1650.6514,
+      "process_cpu_ms": 1156.25,
+      "peak_allocated_MiB": 118.18408203125,
+      "extra_allocated_MiB": 5.85791015625,
+      "accepted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "fresh": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "backup": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "restored": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "qp_failures": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cost": [
+        3.1562937552702834,
+        4.854816585589729,
+        3.053803655107272,
+        4.691312145140247,
+        3.2829420139033303,
+        5.032768939197179
+      ]
+    },
+    {
+      "k": 0,
+      "budget": 8,
+      "phase": "swing",
+      "batch": 6,
+      "wall_ms": 1641.9192,
+      "process_cpu_ms": 1125.0,
+      "peak_allocated_MiB": 118.18408203125,
+      "extra_allocated_MiB": 5.85791015625,
+      "accepted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "fresh": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "valid": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "backup": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "restored": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "qp_failures": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cost": [
+        3.1562937552702834,
+        4.854816585589729,
+        3.053803655107272,
+        4.691312145140247,
+        3.2829420139033303,
+        5.032768939197179
+      ]
+    }
+  ],
+  "final": {
+    "free": 5836374016,
+    "allocated": 117825024,
+    "reserved": 1038090240,
+    "peak": 123924992
+  }
+}

@@ -44,6 +44,7 @@ def native_step(
     regularization=None,
     linearize_trajectory=None,
     forward=None,
+    backward=None,
 ):
     """Start at the supplied multiple-shooting guess, with fixed initial state."""
     if p.x_init is None or p.u_init is None or not alphas or not all(0 < a <= 1 for a in alphas):
@@ -63,9 +64,10 @@ def native_step(
     exhausted = torch.zeros_like(feasible)
     # Only regularization changes on retries. Keep these local to this guess.
     derivatives = linearize_trajectory(p, x, u) if linearize_trajectory else None
+    sweep = backend._backward_pass if backward is None else backward
     while True:
         terms = []
-        K, k, _, ok, finite = backend._backward_pass(
+        K, k, _, ok, finite = sweep(
             p, x, u, reg, gaps, native_terms=terms, dynamics_derivatives=derivatives
         )
         retry = ~ok & finite & ~exhausted

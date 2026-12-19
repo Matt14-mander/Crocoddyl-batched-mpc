@@ -14,6 +14,9 @@ class TensorReplay:
 
     def __init__(self, fn, args):
         device = args[0].device
+        self.calls = 0
+        allocated = torch.cuda.memory_allocated(device)
+        reserved = torch.cuda.memory_reserved(device)
         self.stream = torch.cuda.current_stream(device)
         self.args = tuple(t.contiguous().clone() for t in args)
         with torch.cuda.device(device):
@@ -25,6 +28,8 @@ class TensorReplay:
             self.graph = torch.cuda.CUDAGraph()
             with torch.cuda.graph(self.graph, stream=side):
                 self.result = fn(*self.args)
+        self.allocated_delta = torch.cuda.memory_allocated(device) - allocated
+        self.reserved_delta = torch.cuda.memory_reserved(device) - reserved
 
     def __call__(self, *args):
         if torch.cuda.current_stream() != self.stream:
@@ -34,6 +39,7 @@ class TensorReplay:
                 raise ValueError("graph input layout changed")
             buf.copy_(val)
         self.graph.replay()
+        self.calls += 1
         return tuple(t.clone() for t in self.result)
 
 

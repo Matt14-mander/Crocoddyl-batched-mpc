@@ -1,0 +1,145 @@
+{
+  "stages": {
+    "propose": {
+      "calls": 1,
+      "stream_ms": 0.335859090089798,
+      "host_ms": 0.5867999999999256,
+      "total_stream_ms": 622.3431396484375
+    },
+    "propose/window": {
+      "calls": 1,
+      "stream_ms": 0.28569599986076355,
+      "host_ms": 0.2241,
+      "total_stream_ms": 0.28569599986076355
+    },
+    "propose/warm_start": {
+      "calls": 1,
+      "stream_ms": 0.9431040287017822,
+      "host_ms": 0.9016,
+      "total_stream_ms": 0.9431040287017822
+    },
+    "propose/fddp": {
+      "calls": 1,
+      "stream_ms": 5.041153430938721,
+      "host_ms": 57.923700000000004,
+      "total_stream_ms": 71.6226577758789
+    },
+    "propose/fddp/initial": {
+      "calls": 1,
+      "stream_ms": 11.479040145874023,
+      "host_ms": 4.1621,
+      "total_stream_ms": 11.479040145874023
+    },
+    "propose/fddp/flow": {
+      "calls": 1,
+      "stream_ms": 31.531007766723633,
+      "host_ms": 1.4713,
+      "total_stream_ms": 31.531007766723633
+    },
+    "propose/fddp/reset": {
+      "calls": 1,
+      "stream_ms": 6.7942399978637695,
+      "host_ms": 0.9821,
+      "total_stream_ms": 6.7942399978637695
+    },
+    "propose/fddp/riccati": {
+      "calls": 1,
+      "stream_ms": 4.567039966583252,
+      "host_ms": 1.3204,
+      "total_stream_ms": 4.567039966583252
+    },
+    "propose/fddp/feedback": {
+      "calls": 1,
+      "stream_ms": 12.210176467895508,
+      "host_ms": 5.7298,
+      "total_stream_ms": 12.210176467895508
+    },
+    "propose/sqp": {
+      "calls": 1,
+      "stream_ms": 12.891122817993164,
+      "host_ms": 284.4811000000001,
+      "total_stream_ms": 549.1558227539062
+    },
+    "propose/sqp/trial": {
+      "calls": 1,
+      "stream_ms": 0.004096031188964844,
+      "host_ms": 0.15280000000000005,
+      "total_stream_ms": 11.059200286865234
+    },
+    "propose/sqp/trial/horizon": {
+      "calls": 1,
+      "stream_ms": 11.05510425567627,
+      "host_ms": 3.0249,
+      "total_stream_ms": 11.05510425567627
+    },
+    "propose/sqp/direction": {
+      "calls": 4,
+      "stream_ms": 2.451383590698242,
+      "host_ms": 12.594299999999983,
+      "total_stream_ms": 461.42053985595703
+    },
+    "propose/sqp/direction/flow": {
+      "calls": 4,
+      "stream_ms": 127.26374435424805,
+      "host_ms": 4.406,
+      "total_stream_ms": 127.26374435424805
+    },
+    "propose/sqp/direction/reset": {
+      "calls": 4,
+      "stream_ms": 27.9552001953125,
+      "host_ms": 5.2118,
+      "total_stream_ms": 27.9552001953125
+    },
+    "propose/sqp/direction/speed": {
+      "calls": 4,
+      "stream_ms": 56.85862445831299,
+      "host_ms": 5.876099999999999,
+      "total_stream_ms": 56.85862445831299
+    },
+    "propose/sqp/direction/assembly": {
+      "calls": 4,
+      "stream_ms": 26.25331211090088,
+      "host_ms": 12.4122,
+      "total_stream_ms": 26.25331211090088
+    },
+    "propose/sqp/direction/qp": {
+      "calls": 4,
+      "stream_ms": 220.63827514648438,
+      "host_ms": 115.2312,
+      "total_stream_ms": 220.63827514648438
+    },
+    "propose/sqp/horizon": {
+      "calls": 4,
+      "stream_ms": 63.78495979309082,
+      "host_ms": 105.6683,
+      "total_stream_ms": 63.78495979309082
+    },
+    "apply": {
+      "calls": 1,
+      "stream_ms": 12.06681603193283,
+      "host_ms": 12.2456,
+      "total_stream_ms": 12.434432029724121
+    },
+    "apply/direct_solve": {
+      "calls": 1,
+      "stream_ms": 0.3676159977912903,
+      "host_ms": 0.1814,
+      "total_stream_ms": 0.3676159977912903
+    }
+  },
+  "check": {
+    "max_abs": {
+      "xs": 0.0,
+      "us": 0.0,
+      "forces": 0.0,
+      "cost": 0.0,
+      "violation": 0.0,
+      "last_step_norm": 0.0,
+      "accepted_alphas": 0.0,
+      "tracking": 0.0,
+      "normalized": 0.0,
+      "next": 0.0
+    },
+    "changed": []
+  }
+}

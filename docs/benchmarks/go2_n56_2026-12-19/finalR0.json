@@ -1,0 +1,212 @@
+[
+  {
+    "kind": "initial",
+    "calls": 13,
+    "allocated_delta": 8691200,
+    "reserved_delta": 25165824
+  },
+  {
+    "kind": "flow",
+    "calls": 238,
+    "allocated_delta": 10305024,
+    "reserved_delta": 517996544
+  },
+  {
+    "kind": "reset",
+    "calls": 238,
+    "allocated_delta": 9067008,
+    "reserved_delta": 94371840
+  },
+  {
+    "kind": "riccati",
+    "calls": 28,
+    "allocated_delta": 9652736,
+    "reserved_delta": 25165824
+  },
+  {
+    "kind": "trial",
+    "calls": 13,
+    "allocated_delta": 8930304,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "speed",
+    "calls": 189,
+    "allocated_delta": 8679936,
+    "reserved_delta": 134217728
+  },
+  {
+    "kind": "assembly",
+    "calls": 53,
+    "allocated_delta": 14280704,
+    "reserved_delta": 52428800
+  },
+  {
+    "kind": "qp",
+    "calls": 189,
+    "allocated_delta": 12927488,
+    "reserved_delta": 46137344
+  },
+  {
+    "kind": "trial",
+    "calls": 1,
+    "allocated_delta": 8930304,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "initial",
+    "calls": 10,
+    "allocated_delta": 8690176,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "trial",
+    "calls": 10,
+    "allocated_delta": 8930304,
+    "reserved_delta": 20971520
+  },
+  {
+    "kind": "assembly",
+    "calls": 33,
+    "allocated_delta": 14280704,
+    "reserved_delta": 52428800
+  },
+  {
+    "kind": "trial",
+    "calls": 1,
+    "allocated_delta": 8930304,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "initial",
+    "calls": 10,
+    "allocated_delta": 8690176,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "trial",
+    "calls": 10,
+    "allocated_delta": 8930304,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "assembly",
+    "calls": 33,
+    "allocated_delta": 14280704,
+    "reserved_delta": 52428800
+  },
+  {
+    "kind": "trial",
+    "calls": 1,
+    "allocated_delta": 8930304,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "initial",
+    "calls": 11,
+    "allocated_delta": 8690176,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "trial",
+    "calls": 11,
+    "allocated_delta": 8930304,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "assembly",
+    "calls": 37,
+    "allocated_delta": 14280704,
+    "reserved_delta": 52428800
+  },
+  {
+    "kind": "trial",
+    "calls": 1,
+    "allocated_delta": 8930304,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "initial",
+    "calls": 10,
+    "allocated_delta": 8690176,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "trial",
+    "calls": 10,
+    "allocated_delta": 8930304,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "assembly",
+    "calls": 33,
+    "allocated_delta": 14280704,
+    "reserved_delta": 54525952
+  },
+  {
+    "kind": "trial",
+    "calls": 1,
+    "allocated_delta": 410624,
+    "reserved_delta": 2097152
+  },
+  {
+    "kind": "single",
+    "calls": 12,
+    "allocated_delta": 8681984,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "candidates",
+    "calls": 53,
+    "allocated_delta": 8836608,
+    "reserved_delta": 44040192
+  },
+  {
+    "kind": "single",
+    "calls": 9,
+    "allocated_delta": 8681984,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "candidates",
+    "calls": 33,
+    "allocated_delta": 8836608,
+    "reserved_delta": 46137344
+  },
+  {
+    "kind": "single",
+    "calls": 9,
+    "allocated_delta": 8681984,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "candidates",
+    "calls": 33,
+    "allocated_delta": 8836608,
+    "reserved_delta": 44040192
+  },
+  {
+    "kind": "single",
+    "calls": 10,
+    "allocated_delta": 8681984,
+    "reserved_delta": 23068672
+  },
+  {
+    "kind": "candidates",
+    "calls": 37,
+    "allocated_delta": 8836608,
+    "reserved_delta": 44040192
+  },
+  {
+    "kind": "single",
+    "calls": 9,
+    "allocated_delta": 162304,
+    "reserved_delta": 2097152
+  },
+  {
+    "kind": "candidates",
+    "calls": 33,
+    "allocated_delta": 316928,
+    "reserved_delta": 25165824
+  }
+]

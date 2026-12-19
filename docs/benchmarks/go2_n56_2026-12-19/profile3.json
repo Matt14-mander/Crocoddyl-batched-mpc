@@ -1,0 +1,163 @@
+{
+  "stages": {
+    "propose": {
+      "calls": 1,
+      "stream_ms": 0.5959667563438416,
+      "host_ms": 1.005800000000022,
+      "total_stream_ms": 686.6237182617188
+    },
+    "propose/window": {
+      "calls": 1,
+      "stream_ms": 0.8038399815559387,
+      "host_ms": 0.6318,
+      "total_stream_ms": 0.8038399815559387
+    },
+    "propose/warm_start": {
+      "calls": 1,
+      "stream_ms": 2.6408960819244385,
+      "host_ms": 2.0744,
+      "total_stream_ms": 2.6408960819244385
+    },
+    "propose/fddp": {
+      "calls": 1,
+      "stream_ms": 8.175643920898438,
+      "host_ms": 73.2818,
+      "total_stream_ms": 84.52198028564453
+    },
+    "propose/fddp/initial": {
+      "calls": 1,
+      "stream_ms": 15.021056175231934,
+      "host_ms": 4.158,
+      "total_stream_ms": 15.021056175231934
+    },
+    "propose/fddp/flow": {
+      "calls": 1,
+      "stream_ms": 34.116607666015625,
+      "host_ms": 0.9875,
+      "total_stream_ms": 34.116607666015625
+    },
+    "propose/fddp/reset": {
+      "calls": 1,
+      "stream_ms": 8.161248207092285,
+      "host_ms": 1.0009,
+      "total_stream_ms": 8.161248207092285
+    },
+    "propose/fddp/riccati": {
+      "calls": 1,
+      "stream_ms": 5.437439918518066,
+      "host_ms": 1.3191,
+      "total_stream_ms": 5.437439918518066
+    },
+    "propose/fddp/feedback": {
+      "calls": 1,
+      "stream_ms": 13.609984397888184,
+      "host_ms": 3.9908,
+      "total_stream_ms": 13.609984397888184
+    },
+    "propose/sqp": {
+      "calls": 1,
+      "stream_ms": 11.881450653076172,
+      "host_ms": 317.5146000000001,
+      "total_stream_ms": 598.06103515625
+    },
+    "propose/sqp/trial": {
+      "calls": 1,
+      "stream_ms": 0.0030717849731445312,
+      "host_ms": 0.12749999999999995,
+      "total_stream_ms": 11.96339225769043
+    },
+    "propose/sqp/trial/horizon": {
+      "calls": 1,
+      "stream_ms": 11.960320472717285,
+      "host_ms": 3.5244,
+      "total_stream_ms": 11.960320472717285
+    },
+    "propose/sqp/direction": {
+      "calls": 4,
+      "stream_ms": 3.2387852668762207,
+      "host_ms": 10.144100000000002,
+      "total_stream_ms": 501.27257537841797
+    },
+    "propose/sqp/direction/flow": {
+      "calls": 4,
+      "stream_ms": 138.22771072387695,
+      "host_ms": 4.294700000000001,
+      "total_stream_ms": 138.22771072387695
+    },
+    "propose/sqp/direction/reset": {
+      "calls": 4,
+      "stream_ms": 30.321792125701904,
+      "host_ms": 4.1259999999999994,
+      "total_stream_ms": 30.321792125701904
+    },
+    "propose/sqp/direction/speed": {
+      "calls": 4,
+      "stream_ms": 63.34361553192139,
+      "host_ms": 4.8513,
+      "total_stream_ms": 63.34361553192139
+    },
+    "propose/sqp/direction/assembly": {
+      "calls": 4,
+      "stream_ms": 30.10764789581299,
+      "host_ms": 8.7144,
+      "total_stream_ms": 30.10764789581299
+    },
+    "propose/sqp/direction/qp": {
+      "calls": 4,
+      "stream_ms": 236.03302383422852,
+      "host_ms": 152.6076,
+      "total_stream_ms": 236.03302383422852
+    },
+    "propose/sqp/horizon": {
+      "calls": 4,
+      "stream_ms": 72.94361686706543,
+      "host_ms": 92.20309999999999,
+      "total_stream_ms": 72.94361686706543
+    },
+    "apply": {
+      "calls": 1,
+      "stream_ms": 11.86918357014656,
+      "host_ms": 11.8284,
+      "total_stream_ms": 18.63270378112793
+    },
+    "apply/direct_solve": {
+      "calls": 1,
+      "stream_ms": 0.12902399897575378,
+      "host_ms": 0.1497,
+      "total_stream_ms": 0.12902399897575378
+    },
+    "apply/reset": {
+      "calls": 1,
+      "stream_ms": 6.354944206774235,
+      "host_ms": 6.4232,
+      "total_stream_ms": 6.634496212005615
+    },
+    "apply/reset/lu_factor": {
+      "calls": 1,
+      "stream_ms": 0.06143999844789505,
+      "host_ms": 0.0643,
+      "total_stream_ms": 0.06143999844789505
+    },
+    "apply/reset/lu_solve": {
+      "calls": 1,
+      "stream_ms": 0.2181120067834854,
+      "host_ms": 0.0864,
+      "total_stream_ms": 0.2181120067834854
+    }
+  },
+  "check": {
+    "max_abs": {
+      "xs": 0.0,
+      "us": 0.0,
+      "forces": 0.0,
+      "cost": 0.0,
+      "violation": 0.0,
+      "last_step_norm": 0.0,
+      "accepted_alphas": 0.0,
+      "tracking": 0.0,
+      "normalized": 0.0,
+      "next": 0.0
+    },
+    "changed": []
+  }
+}

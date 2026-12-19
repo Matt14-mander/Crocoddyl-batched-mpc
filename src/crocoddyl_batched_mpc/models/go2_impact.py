@@ -71,9 +71,13 @@ class ImpactStage:
     def __getattr__(self, name):
         return getattr(self.flow, name)
 
-    def calc(self, x, u):
-        pre = self.flow.calc(x, u)
-        post, _ = plastic_impact(self.target, pre)
+    def calc(self, x, u, *, solve_chunk=None):
+        pre = (
+            self.flow.calc(x, u)
+            if solve_chunk is None
+            else self.flow.calc(x, u, solve_chunk=solve_chunk)
+        )
+        post, _ = plastic_impact(self.target, pre, solve_chunk=solve_chunk)
         return torch.where(self.landing[:, None], post, pre)
 
     def linearize(self, x, u):
