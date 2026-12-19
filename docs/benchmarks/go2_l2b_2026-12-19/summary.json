@@ -1,0 +1,75 @@
+{
+  "transitions": 16384,
+  "steps": 128,
+  "envs": 128,
+  "successes": 88,
+  "failures": 0,
+  "truncations": 0,
+  "normal_max_drift_mm": 9.792681076621115,
+  "stopped": 128,
+  "requests": [
+    307,
+    332,
+    307,
+    333
+  ],
+  "max_drift_mm": 9.792681076621115,
+  "stride_counts": [
+    2208,
+    4145,
+    3135,
+    4282,
+    2614
+  ],
+  "updates": 50,
+  "sampled": 12800,
+  "terminal_samples": 55,
+  "policy_start_decisions": 252,
+  "policy_launches": 128,
+  "policy_launch_stride_counts": [
+    25,
+    29,
+    32,
+    24,
+    18
+  ],
+  "rejected": 0,
+  "fallback_ticks": 0,
+  "unique_sampled": 8382,
+  "sampled_after_reset": 377,
+  "policy_transitions": 6272,
+  "first": {
+    "critic_loss": 3.2722525596618652,
+    "actor_loss": -0.40030157566070557,
+    "alpha_loss": -7.953516483306885,
+    "alpha": 0.19993998110294342,
+    "target_mean": 0.23507866263389587,
+    "entropy": 1.9417972564697266
+  },
+  "last": {
+    "critic_loss": 2.3304383754730225,
+    "actor_loss": -0.8077148199081421,
+    "alpha_loss": -8.130247116088867,
+    "alpha": 0.19702193140983582,
+    "target_mean": 0.522545576095581,
+    "entropy": 2.005875587463379
+  },
+  "max_parameter_change": {
+    "actor": 0.008757449686527252,
+    "q.0": 0.017648078501224518,
+    "q.1": 0.017720140516757965,
+    "target.0": 0.0019288808107376099,
+    "target.1": 0.001945294439792633,
+    "log_alpha": 0.015002250671386719
+  },
+  "continuation_gradient_norm": {
+    "actor": 0.10861708223819733,
+    "q1": 1.2816412448883057,
+    "q2": 1.2620466947555542
+  },
+  "exact_reconstruction": true,
+  "exact_next_update": true,
+  "mpc_ticks": 1600,
+  "elapsed_s": 253.80686149999383,
+  "transitions_per_s": 64.55302233820971
+}

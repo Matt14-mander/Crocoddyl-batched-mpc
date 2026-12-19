@@ -3,7 +3,7 @@
 import torch
 
 
-def audit(d):
+def audit(d, *, injected=True):
     obs, nxt = d["obs"], d["next_obs"]
     T, B, F = obs.shape
     if B != 128 or F != 56 or T * B < 10000:
@@ -45,16 +45,19 @@ def audit(d):
         rtol=0,
         atol=1e-6,
     )
-    if (
-        term[8].nonzero().flatten().tolist() != [0]
-        or not d["rejected"][8, 0]
-        or not d["fallback"][8, 0]
-    ):
-        raise ValueError("fault containment")
-    if trunc[16].nonzero().flatten().tolist() != [1] or term[16].any():
-        raise ValueError("timeout isolation")
-    if not (d["failed"][8].sum() == 1 and d["failed"].sum() == 1 and trunc.sum() == 1):
-        raise ValueError("unexpected failure")
+    if injected:
+        if (
+            term[8].nonzero().flatten().tolist() != [0]
+            or not d["rejected"][8, 0]
+            or not d["fallback"][8, 0]
+        ):
+            raise ValueError("fault containment")
+        if trunc[16].nonzero().flatten().tolist() != [1] or term[16].any():
+            raise ValueError("timeout isolation")
+        if not (d["failed"][8].sum() == 1 and d["failed"].sum() == 1 and trunc.sum() == 1):
+            raise ValueError("unexpected failure")
+    elif d["failed"].any() or d["rejected"].any() or d["fallback"].any():
+        raise ValueError("unexpected solver or physical failure")
     requests = d["command"][..., 6:] < 0
     slots = (d["command"][..., 0] * 576).round()
     count = (obs[..., 39] * 8).long()
@@ -72,7 +75,7 @@ def audit(d):
     eq(nxt[..., 43], d["rejected"].float())
     if set(slots.unique().tolist()) != set(range(18, 23)) or not requests.any((0, 1)).all():
         raise ValueError("exploration coverage")
-    if d["drift"].max() > 0.010 or not 0.15 < nxt[8, 0, 2] < 0.6:
+    if d["drift"].max() > 0.010 or (injected and not 0.15 < nxt[8, 0, 2] < 0.6):
         raise ValueError("physical fallback")
     return dict(
         transitions=T * B,
@@ -81,11 +84,17 @@ def audit(d):
         successes=int(success.sum()),
         failures=int(d["failed"].sum()),
         truncations=int(trunc.sum()),
-        fault_status=int(d["rejected"][8, 0]),
-        fallback_ticks=int(d["fallback"][8, 0]),
-        fallback_nm=float(d["fallback_nm"][8, 0]),
-        fault_height_m=float(nxt[8, 0, 2]),
-        fault_drift_mm=float(d["drift"][8, 0] * 1000),
+        **(
+            dict(
+                fault_status=int(d["rejected"][8, 0]),
+                fallback_ticks=int(d["fallback"][8, 0]),
+                fallback_nm=float(d["fallback_nm"][8, 0]),
+                fault_height_m=float(nxt[8, 0, 2]),
+                fault_drift_mm=float(d["drift"][8, 0] * 1000),
+            )
+            if injected
+            else {}
+        ),
         normal_max_drift_mm=float(d["drift"][~d["failed"]].max() * 1000),
         stopped=int(nxt[..., 55].sum()),
         requests=requests.sum((0, 1)).tolist(),
