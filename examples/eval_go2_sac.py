@@ -1,4 +1,4 @@
-"""L2-C deterministic first-episode comparison on the ordinary L2-A environment."""
+"""Go2 deterministic first-episode comparison on the ordinary L2-A environment."""
 
 import argparse
 import traceback
@@ -24,15 +24,17 @@ def run(args):
         models[name] = net.eval()
         return 0 if initial else ck["agent"]["updates"]
 
+    updates = None
     if args.pair:
         for mark in (25000, 50000, 75000, 100000):
             for method in ("uniform", "stratified"):
                 name = f"{method}_{mark}"
                 updates = register(name, args.pair / f"{name}.pt")
-    else:
+    elif not args.matrix:
         register("initial", args.source / "trial.pt", True)
         updates = register("trained", args.source / "sac.pt")
-    count = len(models) + 2
+    labels = [f"stride{s}" for s in range(18, 23)] if args.matrix else ["fixed20", "rule", *models]
+    count = len(labels)
     env = make_env(args.device, count=count * 30)
     try:
         env.reset(seed=37)
@@ -57,6 +59,8 @@ def run(args):
                 action[:, 2] = 1
                 launch = x[:, 39] == 0
                 action[:, 0] = torch.where((mode == 1) & launch, (goal - 40) / 4, 0.0)
+                if args.matrix:
+                    action[:, 0] = (mode - 2) * 0.5 if i == 0 else 0.0
                 for j, agent in enumerate(models.values(), 2):
                     action = torch.where(
                         (mode == j)[:, None], agent.policy(x, deterministic=True)[0], action
@@ -78,7 +82,7 @@ def run(args):
                 mode=mode.cpu(),
                 goal=goal.cpu(),
                 updates=updates,
-                labels=["fixed20", "rule", *models],
+                labels=labels,
                 ticks=env.solve_count,
             ),
             args.out / "episodes.pt",
@@ -91,7 +95,9 @@ def run(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--source", type=Path, default=Path("artifacts/l2b"))
-    p.add_argument("--pair", type=Path, help="Evaluate all eight frozen L2-D snapshots")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--matrix", action="store_true", help="Fixed goal x stride factorial trial")
+    group.add_argument("--pair", type=Path, help="Evaluate all eight frozen L2-D snapshots")
     p.add_argument("--out", type=Path, required=True)
     AppLauncher.add_app_launcher_args(p)
     args = p.parse_args()
