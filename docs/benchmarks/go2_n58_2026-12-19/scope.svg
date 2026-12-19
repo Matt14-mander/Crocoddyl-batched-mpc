@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 334" font-family="Segoe UI, Microsoft YaHei, sans-serif" fill="#173653">
+<rect width="960" height="334" fill="#f6f9fb"/>
+<text x="24" y="38" font-size="22">32 环境 MPC 耗时构成</text>
+<text x="24" y="68" font-size="15">同一状态轮换执行三组策略，取 6 个在线窗口均值。色块内为该模块耗时，单位 ms。</text>
+<rect x="24" y="94" width="16" height="16" fill="#94bbde"/>
+<text x="48" y="108" font-size="15">动力学导数</text>
+<rect x="206" y="94" width="16" height="16" fill="#8bd3bf"/>
+<text x="230" y="108" font-size="15">候选轨迹</text>
+<rect x="388" y="94" width="16" height="16" fill="#fac271"/>
+<text x="412" y="108" font-size="15">QP</text>
+<rect x="570" y="94" width="16" height="16" fill="#c3c9ea"/>
+<text x="594" y="108" font-size="15">正反向递推</text>
+<rect x="752" y="94" width="16" height="16" fill="#d9e0e6"/>
+<text x="776" y="108" font-size="15">其余含装配</text>
+<text x="24" y="162" font-size="15">base</text>
+<rect x="112" y="137" width="480.9727406606779" height="40" fill="#94bbde"/>
+<text x="340.48637033033896" y="162" font-size="14">1164</text>
+<rect x="592.9727406606779" y="137" width="74.52650393892209" height="40" fill="#8bd3bf"/>
+<text x="618.235992630139" y="162" font-size="14">180</text>
+<rect x="667.4992445996" y="137" width="113.68889753253485" height="40" fill="#fac271"/>
+<text x="712.3436933658675" y="162" font-size="14">275</text>
+<rect x="781.1881421321349" y="137" width="15.446382644059202" height="40" fill="#c3c9ea"/>
+<rect x="796.6345247761941" y="137" width="40.36547522380594" height="40" fill="#d9e0e6"/>
+<text x="804.8172623880971" y="162" font-size="14">98</text>
+<text x="847.0" y="162" font-size="15">1754 ms</text>
+<text x="24" y="223" font-size="15">both</text>
+<rect x="112" y="198" width="480.236076460945" height="40" fill="#94bbde"/>
+<text x="340.1180382304725" y="223" font-size="14">1162</text>
+<rect x="592.236076460945" y="198" width="74.42354487378172" height="40" fill="#8bd3bf"/>
+<text x="617.4478488978359" y="223" font-size="14">180</text>
+<rect x="666.6596213347267" y="198" width="90.15545669786067" height="40" fill="#fac271"/>
+<text x="699.737349683657" y="223" font-size="14">218</text>
+<rect x="756.8150780325874" y="198" width="15.400084890737654" height="40" fill="#c3c9ea"/>
+<rect x="772.215162923325" y="198" width="40.57977337067921" height="40" fill="#d9e0e6"/>
+<text x="780.5050496086646" y="223" font-size="14">98</text>
+<text x="822.7949362940042" y="223" font-size="15">1695 ms</text>
+<text x="24" y="284" font-size="15">compact</text>
+<rect x="112" y="259" width="480.56435775890355" height="40" fill="#94bbde"/>
+<text x="340.28217887945175" y="284" font-size="14">1163</text>
+<rect x="592.5643577589035" y="259" width="74.43246498848777" height="40" fill="#8bd3bf"/>
+<text x="617.7805902531474" y="284" font-size="14">180</text>
+<rect x="666.9968227473912" y="259" width="85.77351376608968" height="40" fill="#fac271"/>
+<text x="697.8835796304361" y="284" font-size="14">208</text>
+<rect x="752.7703365134809" y="259" width="15.435262772261842" height="40" fill="#c3c9ea"/>
+<rect x="768.2055992857427" y="259" width="40.07659811345023" height="40" fill="#d9e0e6"/>
+<text x="776.2438983424678" y="284" font-size="14">97</text>
+<text x="818.2821973991929" y="284" font-size="15">1684 ms</text>
+</svg>

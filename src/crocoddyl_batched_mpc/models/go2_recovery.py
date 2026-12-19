@@ -270,7 +270,12 @@ class RecoverySQP(ScheduledSQP):
     def solve(self, x0, guess, iterations=8):
         from .go2_qp import WindowQP
 
-        self.window_qp = WindowQP(self.qp_options, self.qp_graphs) if self.qp_options else None
+        # _assemble appends four clearance rows per interior node and
+        # two sets of twelve approach-speed rows per enabled event after ±I.
+        tail = 4 * len(self.interior) + (24 * len(self.events) if self.speed else 0)
+        self.window_qp = (
+            WindowQP(self.qp_options, self.qp_graphs, box_tail=tail) if self.qp_options else None
+        )
         self.p.validate_state(x0)
         if guess.shape != (self.p.batch_size, self.p.horizon, self.p.nu) or iterations < 1:
             raise ValueError("invalid SQP input")
