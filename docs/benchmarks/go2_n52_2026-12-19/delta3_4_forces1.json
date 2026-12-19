@@ -1,0 +1,16 @@
+{
+  "max_abs": {
+    "xs": 0.0,
+    "us": 0.0,
+    "forces": 0.0,
+    "cost": 0.0,
+    "violation": 0.0,
+    "last_step_norm": 0.0,
+    "accepted_alphas": 0.0,
+    "tracking": 0.0,
+    "normalized": 0.0,
+    "next": 0.0,
+    "first_u": 0.0
+  },
+  "changed": []
+}

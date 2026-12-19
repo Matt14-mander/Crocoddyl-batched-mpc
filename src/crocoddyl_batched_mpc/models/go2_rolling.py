@@ -34,7 +34,7 @@ def window(plan, k, H):
     )
 
 
-def rolling_solver(plan, k, p, limits, *, node_chunk=1):
+def rolling_solver(plan, k, p, limits, *, node_chunk=1, trial_mode="original", alpha_chunk=1):
     o = RecoverySQP(
         p,
         mode="adaptive",
@@ -42,6 +42,8 @@ def rolling_solver(plan, k, p, limits, *, node_chunk=1):
         constrain_impulses=True,
         constrain_anchors=True,
         node_chunk=node_chunk,
+        trial_mode=trial_mode,
+        alpha_chunk=alpha_chunk,
     )
     H = p.horizon
     after = plan.dynamics_at(k + H).contact_mask
@@ -73,10 +75,22 @@ class RollingMPC:
     Set node_chunk > 1 to batch fixed-trajectory flow Jacobians in both passes.
     """
 
-    def __init__(self, plan, limits, methods, horizon=10, *, node_chunk=1):
+    def __init__(
+        self,
+        plan,
+        limits,
+        methods,
+        horizon=10,
+        *,
+        node_chunk=1,
+        trial_mode="original",
+        alpha_chunk=1,
+    ):
         if type(node_chunk) is not int or node_chunk < 1:
             raise ValueError("node_chunk must be a positive integer")
         self.node_chunk = node_chunk
+        self.trial_mode = trial_mode
+        self.alpha_chunk = alpha_chunk
         if len(methods) != plan.batch_size or not all(m in METHODS for m in methods):
             raise ValueError("one valid start method per sample required")
         self.plan, self.limits, self.H = plan, limits, horizon
@@ -102,7 +116,15 @@ class RollingMPC:
 
     def propose(self, x, budget):
         p = window(self.plan, self.k, self.H)
-        solver = rolling_solver(self.plan, self.k, p, self.limits, node_chunk=self.node_chunk)
+        solver = rolling_solver(
+            self.plan,
+            self.k,
+            p,
+            self.limits,
+            node_chunk=self.node_chunk,
+            trial_mode=self.trial_mode,
+            alpha_chunk=self.alpha_chunk,
+        )
         guess = self.guesses(p, x)
         batch = partial(linearize_nodes, chunk=self.node_chunk) if self.node_chunk > 1 else None
         step = native_step(guess, linearize_trajectory=batch)

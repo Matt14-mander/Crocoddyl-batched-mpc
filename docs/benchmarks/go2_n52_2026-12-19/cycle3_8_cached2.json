@@ -1,0 +1,180 @@
+{
+  "k": 3,
+  "budget": 8,
+  "phase": "landing",
+  "batch": 6,
+  "wall_ms": 43179.2284,
+  "process_cpu_ms": 42250.0,
+  "peak_allocated_MiB": 367.59912109375,
+  "extra_allocated_MiB": 359.2294921875,
+  "accepted": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "fresh": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "valid": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "backup": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "restored": [
+    1,
+    0,
+    2,
+    0,
+    1,
+    0
+  ],
+  "qp_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "cost": [
+    3.2501680261437422,
+    4.812091474437166,
+    3.332125326884329,
+    4.657719734336376,
+    3.3853612182510857,
+    4.980872359919969
+  ],
+  "search": [
+    {
+      "inspected": 1,
+      "blocks": 1,
+      "evaluated": 2
+    },
+    {
+      "inspected": 2,
+      "blocks": 1,
+      "evaluated": 2
+    },
+    {
+      "inspected": 1,
+      "blocks": 1,
+      "evaluated": 2
+    },
+    {
+      "inspected": 2,
+      "blocks": 1,
+      "evaluated": 2
+    },
+    {
+      "inspected": 6,
+      "blocks": 3,
+      "evaluated": 6
+    },
+    {
+      "inspected": 6,
+      "blocks": 3,
+      "evaluated": 6
+    },
+    {
+      "inspected": 6,
+      "blocks": 3,
+      "evaluated": 6
+    },
+    {
+      "inspected": 6,
+      "blocks": 3,
+      "evaluated": 6
+    }
+  ],
+  "mode": "cached",
+  "width": 2,
+  "alphas": [
+    [
+      1.0,
+      0.5,
+      1.0,
+      0.5,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.03125,
+      0.03125
+    ],
+    [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      1.0,
+      0.5,
+      1.0,
+      0.5,
+      1.0,
+      0.5,
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "qp_iterations": [
+    14,
+    9,
+    12,
+    10,
+    13,
+    10
+  ]
+}

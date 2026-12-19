@@ -142,6 +142,10 @@ class Go2HybridDynamics(Go2TorchDynamics):
         a = self.contact_dynamics(
             x, u, contact_mask=contact_mask, contact_positions=contact_positions
         ).acceleration
+        return self.integrate_acceleration(x, a)
+
+    def integrate_acceleration(self, x, a):
+        """Semi-implicit Euler with an already evaluated contact acceleration."""
         velocity = x[..., 19:] + self.dt * a
         return self.manifold.integrate(x, torch.cat((self.dt * velocity, self.dt * a), -1))
 

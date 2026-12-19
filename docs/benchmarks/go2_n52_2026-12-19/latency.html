@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N5.2 · Go2 候选轨迹评估</title>
+<style>
+body{background:#f1f5f8;color:#172f45;font:16px/1.6 system-ui,sans-serif;
+max-width:960px;margin:4vw auto;padding:0 14px}
+section{background:white;padding:2%;margin:20px 0;border-radius:12px;overflow:auto}
+h2{margin:0;font-size:1.2em}h1{margin:.2em 0}small{color:#50677c}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{text-align:right;border-bottom:1px solid #edf0f5;padding:8px}
+td:first-child,th:first-child{text-align:left}
+td:nth-child(2){width:30%}i{display:block;height:7px;background:#087e75;border-radius:3px}
+tr:nth-child(2) i{background:#8494a4}input{accent-color:#087e75}label{padding-right:12px}
+.serial,#serial:checked~section .base{display:none}
+#serial:checked~section .serial{display:inline}
+</style>
+<small>Go2　/　N5.2　/　6 个环境　/　10 节点　/　FP64</small>
+<h1>线搜索的端到端耗时</h1>
+<p>每个窗口用同一状态和缓存配对求解。横条表示整批耗时，所有窗口共用刻度。切换加速比的参照组。</p>
+<input type="radio" name="ref" id="base" checked><label for="base">原始串行</label>
+<input type="radio" name="ref" id="serial"><label for="serial">完整复用后的串行</label><section><h2>窗口 1 · 摆动 · 4 次 QP</h2><table><tr><th>线搜索</th><th>整批耗时</th><th>加速比</th>
+<th>块数</th><th>计算 / 检查</th><th>新解可行</th><th>步长变化</th></tr><tr><td>原始串行</td>
+<td>28.75 s<i style="width:41.82%"></i></td>
+<td><span class="base">1.00×</span>
+<span class="serial">0.80×</span></td>
+<td>8</td><td>8 / 8</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 串行</td>
+<td>22.92 s<i style="width:33.35%"></i></td>
+<td><span class="base">1.25×</span>
+<span class="serial">1.00×</span></td>
+<td>8</td><td>8 / 8</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 每块 2 个</td>
+<td>21.28 s<i style="width:30.95%"></i></td>
+<td><span class="base">1.35×</span>
+<span class="serial">1.08×</span></td>
+<td>5</td><td>10 / 8</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 每块 6 个</td>
+<td>20.71 s<i style="width:30.12%"></i></td>
+<td><span class="base">1.39×</span>
+<span class="serial">1.11×</span></td>
+<td>4</td><td>24 / 8</td>
+<td>6/6</td><td>0</td></tr></table></section><section><h2>窗口 3 · 触地 · 4 次 QP</h2><table><tr><th>线搜索</th><th>整批耗时</th><th>加速比</th>
+<th>块数</th><th>计算 / 检查</th><th>新解可行</th><th>步长变化</th></tr><tr><td>原始串行</td>
+<td>24.56 s<i style="width:35.72%"></i></td>
+<td><span class="base">1.00×</span>
+<span class="serial">0.83×</span></td>
+<td>8</td><td>8 / 8</td>
+<td>6/6</td><td>0</td></tr><tr><td>复用接触力</td>
+<td>22.50 s<i style="width:32.73%"></i></td>
+<td><span class="base">1.09×</span>
+<span class="serial">0.91×</span></td>
+<td>8</td><td>8 / 8</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 串行</td>
+<td>20.46 s<i style="width:29.77%"></i></td>
+<td><span class="base">1.20×</span>
+<span class="serial">1.00×</span></td>
+<td>8</td><td>8 / 8</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 每块 2 个</td>
+<td>20.02 s<i style="width:29.12%"></i></td>
+<td><span class="base">1.23×</span>
+<span class="serial">1.02×</span></td>
+<td>6</td><td>12 / 8</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 每块 6 个</td>
+<td>18.89 s<i style="width:27.48%"></i></td>
+<td><span class="base">1.30×</span>
+<span class="serial">1.08×</span></td>
+<td>4</td><td>24 / 8</td>
+<td>6/6</td><td>0</td></tr></table></section><section><h2>窗口 4 · 离地 · 4 次 QP</h2><table><tr><th>线搜索</th><th>整批耗时</th><th>加速比</th>
+<th>块数</th><th>计算 / 检查</th><th>新解可行</th><th>步长变化</th></tr><tr><td>原始串行</td>
+<td>29.32 s<i style="width:42.65%"></i></td>
+<td><span class="base">1.00×</span>
+<span class="serial">0.79×</span></td>
+<td>9</td><td>9 / 9</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 串行</td>
+<td>23.16 s<i style="width:33.70%"></i></td>
+<td><span class="base">1.27×</span>
+<span class="serial">1.00×</span></td>
+<td>9</td><td>9 / 9</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 每块 2 个</td>
+<td>22.77 s<i style="width:33.12%"></i></td>
+<td><span class="base">1.29×</span>
+<span class="serial">1.02×</span></td>
+<td>6</td><td>12 / 9</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 每块 6 个</td>
+<td>21.26 s<i style="width:30.92%"></i></td>
+<td><span class="base">1.38×</span>
+<span class="serial">1.09×</span></td>
+<td>4</td><td>24 / 9</td>
+<td>6/6</td><td>0</td></tr></table></section><section><h2>窗口 3 · 触地 · 8 次 QP</h2><table><tr><th>线搜索</th><th>整批耗时</th><th>加速比</th>
+<th>块数</th><th>计算 / 检查</th><th>新解可行</th><th>步长变化</th></tr><tr><td>原始串行</td>
+<td>68.74 s<i style="width:100.00%"></i></td>
+<td><span class="base">1.00×</span>
+<span class="serial">0.70×</span></td>
+<td>30</td><td>30 / 30</td>
+<td>6/6</td><td>0</td></tr><tr><td>复用接触力</td>
+<td>57.57 s<i style="width:83.75%"></i></td>
+<td><span class="base">1.19×</span>
+<span class="serial">0.83×</span></td>
+<td>30</td><td>30 / 30</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 串行</td>
+<td>47.85 s<i style="width:69.61%"></i></td>
+<td><span class="base">1.44×</span>
+<span class="serial">1.00×</span></td>
+<td>30</td><td>30 / 30</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 每块 2 个</td>
+<td>43.18 s<i style="width:62.82%"></i></td>
+<td><span class="base">1.59×</span>
+<span class="serial">1.11×</span></td>
+<td>16</td><td>32 / 30</td>
+<td>6/6</td><td>0</td></tr><tr><td>完整复用 · 每块 6 个</td>
+<td>36.20 s<i style="width:52.67%"></i></td>
+<td><span class="base">1.90×</span>
+<span class="serial">1.32×</span></td>
+<td>8</td><td>48 / 30</td>
+<td>6/6</td><td>0</td></tr></table></section><small>候选数量按整批步长计算，排除初始轨迹。步长变化按环境和外层迭代统计，
+始终以原始串行为基准。每种组合仅一次计时，绝对值受系统负载影响。</small></html>

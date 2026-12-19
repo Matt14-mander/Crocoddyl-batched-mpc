@@ -1,0 +1,136 @@
+{
+  "k": 3,
+  "budget": 4,
+  "phase": "landing",
+  "batch": 6,
+  "wall_ms": 20017.1062,
+  "process_cpu_ms": 19484.375,
+  "peak_allocated_MiB": 367.67919921875,
+  "extra_allocated_MiB": 359.2275390625,
+  "accepted": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "fresh": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "valid": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "backup": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "restored": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "qp_failures": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "cost": [
+    4.591067605157091,
+    5.292707715206312,
+    4.482725297586743,
+    5.397018920528868,
+    4.68689044291574,
+    5.323266837487364
+  ],
+  "search": [
+    {
+      "inspected": 1,
+      "blocks": 1,
+      "evaluated": 2
+    },
+    {
+      "inspected": 1,
+      "blocks": 1,
+      "evaluated": 2
+    },
+    {
+      "inspected": 1,
+      "blocks": 1,
+      "evaluated": 2
+    },
+    {
+      "inspected": 5,
+      "blocks": 3,
+      "evaluated": 6
+    }
+  ],
+  "mode": "cached",
+  "width": 2,
+  "alphas": [
+    [
+      1.0,
+      1.0,
+      1.0,
+      0.0625
+    ],
+    [
+      1.0,
+      1.0,
+      1.0,
+      0.125
+    ],
+    [
+      1.0,
+      1.0,
+      1.0,
+      0.0625
+    ],
+    [
+      1.0,
+      1.0,
+      1.0,
+      0.0625
+    ],
+    [
+      1.0,
+      1.0,
+      1.0,
+      0.0625
+    ],
+    [
+      1.0,
+      1.0,
+      1.0,
+      0.125
+    ]
+  ],
+  "qp_iterations": [
+    14,
+    9,
+    13,
+    10,
+    17,
+    11
+  ]
+}

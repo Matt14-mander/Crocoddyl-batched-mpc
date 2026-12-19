@@ -20,7 +20,15 @@ class RecoverySQP(ScheduledSQP):
     feasibility restoration where needed. Track the last cost step separately.
     """
 
-    def __init__(self, p, *, mode, **kw):
+    def __init__(self, p, *, mode, trial_mode="original", alpha_chunk=1, **kw):
+        if trial_mode not in ("original", "forces", "cached"):
+            raise ValueError("unknown trial_mode")
+        if type(alpha_chunk) is not int or alpha_chunk < 1:
+            raise ValueError("expected a positive alpha_chunk")
+        if alpha_chunk > 1 and trial_mode == "original":
+            raise ValueError("parallel candidates require a reusable rollout")
+        self.trial_mode = trial_mode
+        self.alpha_chunk = alpha_chunk
         super().__init__(p, **kw)
         if mode not in (
             "restore",
@@ -68,7 +76,7 @@ class RecoverySQP(ScheduledSQP):
         self.upper = speed_limit
         self.lower = self.bound.new_tensor([-0.08, -0.08, -0.24] * 4)
 
-    def _metrics(self, x, u, f):
+    def _metrics(self, x, u, f, events=None):
         # Use separate physical scales for the line search. The acceptance
         # certificate always checks raw residuals using the inherited tolerance.
         parts = []
@@ -78,29 +86,62 @@ class RecoverySQP(ScheduledSQP):
 
         add(f.flatten(2) @ self.faces.mT - self.bound, 40.0)
         add(u.abs() - self.c.torque_limits, 20.0)
+        feet = self.p.dynamics.foot_positions(x[..., :19]) if events is not None else None
         for t, (faces, active) in self.events.items():
             stage = self.p.dynamics_at(t)
-            pre = stage.flow.calc(x[:, t], u[:, t])
-            _, imp = plastic_impact(stage.target, pre)
+            if events is None:
+                pre = stage.flow.calc(x[:, t], u[:, t])
+                _, imp = plastic_impact(stage.target, pre)
+                if self.speed:
+                    v = (stage.target._contact_system(pre)[2] @ pre[:, 19:, None]).squeeze(-1)
+                pos = stage.target.foot_positions(x[:, t + 1, :19])
+            else:
+                imp, v = events[t]
+                pos = feet[:, t + 1]
             add((faces @ imp.reshape(-1, 12, 1)).squeeze(-1).masked_fill(~active, 0.0), 1.0)
             support = stage.target.contact_mask & stage.landing[:, None]
-            err = stage.target.foot_positions(x[:, t + 1, :19]) - stage.target.contact_positions
+            err = pos - stage.target.contact_positions
             add((1000 * err.abs() - 1.1).masked_fill(~support[:, :, None], 0.0), 1.1)
             if self.speed:
                 selected = (stage.target.contact_mask & ~stage.flow.contact_mask).repeat_interleave(
                     3, 1
                 )
-                v = (stage.target._contact_system(pre)[2] @ pre[:, 19:, None]).squeeze(-1)
                 add(torch.maximum(v - self.upper, self.lower - v).masked_fill(~selected, 0.0), 0.1)
         if self.interior:
-            z = 1000 * self.p.dynamics.foot_positions(x[:, :, :19])[..., 2]
+            if feet is None:
+                feet = self.p.dynamics.foot_positions(x[..., :19])
+            z = 1000 * feet[..., 2]
             for t, (active, required) in self.interior.items():
                 add((required - z[:, t]).masked_fill(~active, 0.0), 5.0)
         raw = torch.stack([v for v, _ in parts], 1).amax(1)
         norm = torch.stack([v / scale for v, scale in parts], 1).amax(1)
         return raw, norm if self.scaled else raw
 
+    def _forward_trial(self, x0, u):
+        """Reuse only within this candidate. Preserve the time recursion and resets."""
+        p = self.p
+        states, forces, events = [x0], [], {}
+        cost = x0.new_zeros(p.batch_size)
+        for t in range(p.horizon):
+            stage = p.dynamics_at(t)
+            x, control = states[-1], u[:, t]
+            cost = cost + p.cost_at(t).calc(x, control)
+            contact = stage.contact_dynamics(x, control)
+            forces.append(contact.forces_world)
+            pre = stage.integrate_acceleration(x, contact.acceleration)
+            if t in self.events:
+                post, imp, speed = plastic_impact(stage.target, pre, return_speed=True)
+                events[t] = imp, speed
+                pre = torch.where(stage.landing[:, None], post, pre)
+            states.append(pre)
+        cost = cost + p.cost_at(p.horizon).calc(states[-1], None)
+        return torch.stack(states, 1), torch.stack(forces, 1), cost, events
+
     def _trial(self, x0, u):
+        if self.trial_mode != "original":
+            x, f, cost, events = self._forward_trial(x0, u)
+            cached = events if self.trial_mode == "cached" else None
+            return x, f, cost, *self._metrics(x, u, f, cached)
         p = self.p
         x = self.backend._rollout(p, x0, u)
         f = torch.stack(
@@ -163,6 +204,20 @@ class RecoverySQP(ScheduledSQP):
         g = torch.where(restore[:, None], 0.0, g)
         return solve_inequality_qp(H, g, G, b, iterations=32, tolerance=1e-8)
 
+    def _candidates(self, x0, start, direction, alphas):
+        # Each block uses the same nominal controls. Yield in descending
+        # order so early exit and first-acceptable semantics stay unchanged.
+        for j in range(0, len(alphas), self.alpha_chunk):
+            block = alphas[j : j + self.alpha_chunk]
+            if len(block) == 1:
+                un = start + block[0] * direction
+                yield block[0], un, self._trial(x0, un)
+            else:
+                controls = torch.stack([start + a * direction for a in block])
+                results = torch.vmap(self._trial, in_dims=(None, 0))(x0, controls)
+                for k, a in enumerate(block):
+                    yield a, controls[k], tuple(value[k] for value in results)
+
     def solve(self, x0, guess, iterations=8):
         self.p.validate_state(x0)
         if guess.shape != (self.p.batch_size, self.p.horizon, self.p.nu) or iterations < 1:
@@ -176,6 +231,7 @@ class RecoverySQP(ScheduledSQP):
         tracking_ok = torch.zeros_like(v, dtype=torch.bool)
         failures = count.clone()
         tracking = torch.zeros_like(v)
+        accepted_alphas = []
         alphas = (
             (1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125) if self.scaled else (1.0, 0.5, 0.25, 0.125)
         )
@@ -193,9 +249,9 @@ class RecoverySQP(ScheduledSQP):
             failures += (~qp.converged).long()
             chosen = torch.zeros_like(restore)
             start = u
-            for a in alphas:
-                un = start + a * qp.x.reshape_as(u)
-                xn, fn, cn, vn, mn = self._trial(x0, un)
+            step = torch.zeros_like(v)
+            for a, un, trial in self._candidates(x0, start, qp.x.reshape_as(u), alphas):
+                xn, fn, cn, vn, mn = trial
                 better = torch.where(v > tol, (vn <= tol) | (mn < m), (vn <= tol) & (cn < c))
                 take = ~chosen & qp.converged & better & torch.isfinite(cn)
                 x = torch.where(take[:, None, None], xn, x)
@@ -203,12 +259,15 @@ class RecoverySQP(ScheduledSQP):
                 u = torch.where(take[:, None, None], un, u)
                 c, v, m = (torch.where(take, new, old) for new, old in ((cn, c), (vn, v), (mn, m)))
                 count += take.long()
+                step = torch.where(take, a, step)
                 restored += (take & restore).long()
                 chosen |= take
                 if (chosen | ~qp.converged | (norm < 1e-8)).all():
                     break
+            accepted_alphas.append(step)
         feasible = (v <= tol) & torch.isfinite(c) & self.p.manifold.is_valid(x).all(1)
         self.stats = dict(
+            accepted_alphas=torch.stack(accepted_alphas, 1),
             restored=restored,
             qp_failures=failures,
             tracking=tracking,

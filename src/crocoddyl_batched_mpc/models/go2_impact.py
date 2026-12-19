@@ -13,12 +13,14 @@ def _system(node, x):
     return K, torch.cat((torch.zeros_like(v), -_mv(J, v)), 1)
 
 
-def plastic_impact(node, x, *, derivatives=False):
+def plastic_impact(node, x, *, derivatives=False, return_speed=False):
     """Map pre-impact to post-impact state. World impulses in four fixed slots.
 
     Jacobians are [B,36,36] and [B,12,36] in local state coordinates.
     No clipping or mode selection. Singular KKT systems return nonfinite outputs.
     """
+    if derivatives and return_speed:
+        raise ValueError("speed output is only supported on forward impact evaluations")
     K, b = _system(node, x)
     lu, piv, info = torch.linalg.lu_factor_ex(K, check_errors=False)
 
@@ -29,6 +31,9 @@ def plastic_impact(node, x, *, derivatives=False):
     y = solve(b.unsqueeze(-1)).squeeze(-1)
     post = torch.cat((x[:, :19], x[:, 19:] + y[:, :18]), 1)
     impulse = y[:, 18:].reshape(-1, 4, 3)
+    if return_speed:
+        # The impact RHS already contains -J(q) v_minus on the new support.
+        return post, impulse, -b[:, 18:]
     if not derivatives:
         return post, impulse
 
