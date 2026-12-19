@@ -124,6 +124,8 @@ class RollingMPC:
     cache_schedule precomputes constraints for an immutable plan. Build the
     plan outside inference_mode. graph_candidates uses forward-only CUDA
     graphs on one stream for multi-alpha blocks with trial_mode="cached".
+    True replays individual stages. "horizon" captures the whole candidate
+    block including its costs and constraint metrics, once per event layout.
     """
 
     def __init__(
@@ -184,13 +186,17 @@ class RollingMPC:
         ):
             self._schedule = _Schedule(self.plan, self.limits, opts)
         bank = self._schedule
-        if self.graph_candidates and bank.template.candidate_graphs is None:
+        if self.graph_candidates:
             from .go2_graph import CandidateGraphs
+            from .go2_horizon import HorizonGraphs
             from .go2_nodes import pack_flows
 
-            # The graph keeps fixed kinematics. Reject mixed model parameters.
-            pack_flows([getattr(s, "flow", s) for s in self.plan.stage_dynamics])
-            bank.template.candidate_graphs = CandidateGraphs()
+            if self.graph_candidates not in (True, "horizon"):
+                raise ValueError("graph_candidates must be False, True or 'horizon'")
+            factory = HorizonGraphs if self.graph_candidates == "horizon" else CandidateGraphs
+            if not isinstance(bank.template.candidate_graphs, factory):
+                pack_flows([getattr(s, "flow", s) for s in self.plan.stage_dynamics])
+                bank.template.candidate_graphs = factory()
         solver = bank.at(self.k, p)
         if not self.graph_candidates:
             solver.candidate_graphs = None

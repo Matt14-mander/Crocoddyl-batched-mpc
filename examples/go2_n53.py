@@ -13,7 +13,7 @@ from examples.go2_n50 import measure
 from examples.go2_n51 import compare
 
 
-def run(folder, steps=20):
+def run(folder, steps=20, *, compare_horizon=False):
     folder.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(1)
     grid = [(g, 0.6, 1.0, w) for w in (1.5, 0.0, 3.0) for g in ("walk", "trot")]
@@ -33,6 +33,8 @@ def run(folder, steps=20):
         ),
     )
     branches = {}
+    if compare_horizon:
+        save("comparison", dict(reference="N5.3 with cached schedule", candidate="horizon"))
     for batched in (False, True):
         c = RollingMPC(
             plan,
@@ -41,7 +43,9 @@ def run(folder, steps=20):
             node_chunk=10,
             trial_mode="cached",
             alpha_chunk=6,
-            batch_events=batched,
+            batch_events=True if compare_horizon else batched,
+            cache_schedule=compare_horizon,
+            graph_candidates="horizon" if compare_horizon and batched else False,
         )
         branches[batched] = (c, p.x_init[:, 0].clone())
     for k in range(steps + 1):
@@ -51,6 +55,8 @@ def run(folder, steps=20):
             if k in (3, 10):
                 torch.save((x, c.age, c.xs, c.us), folder / f"state{k}_{int(flag)}.pt")
             row, nxt, y, out = measure(c, x, 8 if k == 0 else 4)
+            if compare_horizon and flag:
+                row["graph_count"] = len(nxt._schedule.template.candidate_graphs.graphs)
             row.update(
                 alphas=out[1]["accepted_alphas"].tolist(),
                 state=y.tolist(),
@@ -76,4 +82,4 @@ def run(folder, steps=20):
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]))
+    run(Path(sys.argv[1]), compare_horizon="--horizon" in sys.argv)

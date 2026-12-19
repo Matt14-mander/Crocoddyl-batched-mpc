@@ -66,6 +66,10 @@ margin:18px 0}text{font-size:14px;fill:#50657b}small{font-weight:400}h2{margin:0
 </style><small>Go2　/　N5.3　/　RTX 4070 Laptop　/　FP64</small>
 <h1>跨节点合批后，两条闭环轨迹相差多少？</h1>
 <p>横轴为独立滚动的在线周期。金色虚线标记触地，悬停数据点查看数值。启动单独计时。</p>"""
+    labels = ("逐事件", "合批")
+    if (folder / "comparison.json").exists():
+        labels = ("普通候选", "整段 Graph")
+        page = page.replace("N5.3", "N5.4.4").replace("跨节点合批后", "候选轨迹整段捕获后")
     for field, title, unit, scale in (
         ("ms", "6 个环境的整批耗时", "秒", 0.001),
         ("tracking_mm", "基座位置跟踪误差均值", "mm", 1.0),
@@ -75,7 +79,7 @@ margin:18px 0}text{font-size:14px;fill:#50657b}small{font-weight:400}h2{margin:0
             unit,
             [
                 (name, [scale * float(c[tag + "_" + field]) for c in cycles])
-                for tag, name in (("serial", "逐事件"), ("batch", "合批"))
+                for tag, name in zip(("serial", "batch"), labels, strict=True)
             ],
         )
     for field, title, unit in (

@@ -13,7 +13,7 @@ from .go2_torch import _mv
 class Go2ShootingDynamics(Go2HybridDynamics):
     """One scheduled stage. Geometry is shared, masks and anchors belong to the stage."""
 
-    def linearize(self, x, u):
+    def linearize(self, x, u, *, solve_chunk=None):
         """Implicit KKT derivatives in the local state chart, then Euler transport."""
 
         def system(state, control):
@@ -21,7 +21,16 @@ class Go2ShootingDynamics(Go2HybridDynamics):
             return kkt, torch.cat((_mv(self.actuation, control) - h, -drift), -1)
 
         kkt, rhs = system(x, u)
-        lu, pivots, info = torch.linalg.lu_factor_ex(kkt, check_errors=False)
+        if solve_chunk is None:
+            lu, pivots, info = torch.linalg.lu_factor_ex(kkt, check_errors=False)
+        else:
+            if solve_chunk < 1:
+                raise ValueError("expected positive solve_chunk")
+            factors = [
+                torch.linalg.lu_factor_ex(block, check_errors=False)
+                for block in kkt.split(solve_chunk)
+            ]
+            lu, pivots, info = (torch.cat(col) for col in zip(*factors, strict=True))
 
         def solve(b):
             y = torch.linalg.lu_solve(lu, pivots, b)
