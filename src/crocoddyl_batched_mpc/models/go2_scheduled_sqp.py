@@ -117,7 +117,7 @@ class ScheduledSQP:
         cost = self.backend._compute_cost(p, x, u)
         return x, f, cost, violation
 
-    def _subproblem(self, x, u, f, *, sensitivities=None):
+    def _subproblem(self, x, u, f, *, sensitivities=None, derivatives=None, packed=None, mark=None):
         p = self.p
         b, T, n = u.shape
         eye = torch.eye(T * n, dtype=u.dtype, device=u.device)
@@ -127,15 +127,22 @@ class ScheduledSQP:
         g = x.new_zeros(b, T * n)
         rows = []
         rhs = []
-        derivatives = None
-        if self.node_chunk != 1 or self.batch_events:
+        if derivatives is None and (self.node_chunk != 1 or self.batch_events):
             derivatives = linearize_nodes(
                 p, x, u, self.node_chunk, self.batch_events, self.derivative_graphs
             )
         for t in range(T + 1):
             if sensitivities is not None:
                 sensitivities.append(X)
-            lx, lu, lxx, luu, lxu = p.cost_at(t).calc_diff(x[:, t], u[:, t] if t < T else None)
+            if mark:
+                mark("cost_diff")
+            lx, lu, lxx, luu, lxu = (
+                packed.costs[t]
+                if packed is not None and t < T
+                else p.cost_at(t).calc_diff(x[:, t], u[:, t] if t < T else None)
+            )
+            if mark:
+                mark("hessian_gradient")
             H = H + X.mT @ lxx @ X
             g = g + _mv(X.mT, lx)
             if t == T:
@@ -146,6 +153,8 @@ class ScheduledSQP:
             g = g + lu @ D
             stage = p.dynamics_at(t)
             if t in self.events:
+                if mark:
+                    mark("impulse")
                 fx, fu, dfx, dfu, imp, px, pu = (
                     derivatives[t]
                     if derivatives is not None
@@ -160,23 +169,35 @@ class ScheduledSQP:
                     if derivatives is not None
                     else stage.linearize(x[:, t], u[:, t])
                 )
+            if mark:
+                mark("force")
             A = self.faces
             active = self.mask[:, t].repeat_interleave(6, -1)
             # Omit structurally zero swing rows from the barrier using unit slack.
             rows.append(A @ (dfx @ X + dfu @ D))
             margin = self.bound[:, t] - _mv(A, f[:, t].flatten(1))
             rhs.append(torch.where(active, margin - 1e-5, 1.0))
+            if mark:
+                mark("sensitivity")
             X = fx @ X + fu @ D
             if t in self.events and self.constrain_anchors:
+                if mark:
+                    mark("anchor")
                 target = stage.target
                 state = x[:, t + 1]
-                err = target.foot_positions(state[:, :19]) - target.contact_positions
+                if packed is None:
+                    pos_world = target.foot_positions(state[:, :19])
+                    J = target._contact_system(state)[2]
+                else:
+                    pos_world, J = packed.feet[t + 1]
+                err = pos_world - target.contact_positions
                 support = (target.contact_mask & stage.landing[:, None]).repeat_interleave(3, 1)
-                J = target._contact_system(state)[2]
                 Gpos = (1000 * J @ X[:, :18]).masked_fill(~support[:, :, None], 0.0)
                 pos = (1000 * err.flatten(1)).masked_fill(~support, 0.0)
                 rows.extend([Gpos, -Gpos])
                 rhs.extend([1.099 - pos, 1.099 + pos])
+        if mark:
+            mark("torque_concat")
         box = eye.expand(b, -1, -1)
         limit = self.c.torque_limits
         G = torch.cat([*rows, box, -box], 1)

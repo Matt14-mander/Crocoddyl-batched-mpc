@@ -1,0 +1,363 @@
+{
+  "k": 8,
+  "rows": [
+    {
+      "mode": 0,
+      "iteration": 0,
+      "ms": 870.1078000012785,
+      "restoring": 0,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 0.0,
+        "b": 0.0
+      },
+      "qp": {
+        "x": 0.0,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 0.0,
+        "dual": 0.0,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 1,
+      "iteration": 0,
+      "ms": 226.4698000071803,
+      "restoring": 0,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 7.105427357601002e-14,
+        "b": 3.3306690738754696e-16
+      },
+      "qp": {
+        "x": 1.8153073488846871e-09,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 4.283679660987971e-11,
+        "dual": 1.292066453828511e-09,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 2,
+      "iteration": 0,
+      "ms": 36.76710001309402,
+      "restoring": 0,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 7.771561172376096e-16,
+        "b": 3.552713678800501e-15
+      },
+      "qp": {
+        "x": 2.0261068309213037e-09,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 3.805310233584436e-12,
+        "dual": 1.2275409577711116e-09,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 3,
+      "iteration": 0,
+      "ms": 21.040899999206886,
+      "restoring": 0,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 7.105427357601002e-14,
+        "b": 3.552713678800501e-15
+      },
+      "qp": {
+        "x": 4.131868902579328e-09,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 6.204051161695645e-12,
+        "dual": 9.836798042783812e-10,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 0,
+      "iteration": 1,
+      "ms": 796.8346999987261,
+      "restoring": 6,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 0.0,
+        "b": 0.0
+      },
+      "qp": {
+        "x": 0.0,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 0.0,
+        "dual": 0.0,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 1,
+      "iteration": 1,
+      "ms": 180.8817999990424,
+      "restoring": 6,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 7.105427357601002e-14,
+        "b": 3.3306690738754696e-16
+      },
+      "qp": {
+        "x": 7.975002602744752e-12,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 1.9324277421295388e-14,
+        "dual": 7.057785467168287e-10,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 2,
+      "iteration": 1,
+      "ms": 22.296199997072108,
+      "restoring": 6,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 5.551115123125783e-16,
+        "b": 3.552713678800501e-15
+      },
+      "qp": {
+        "x": 4.110281559555062e-12,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 4.411184958974523e-15,
+        "dual": 5.110010192765913e-10,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 3,
+      "iteration": 1,
+      "ms": 10.543600001255982,
+      "restoring": 6,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 7.105427357601002e-14,
+        "b": 3.552713678800501e-15
+      },
+      "qp": {
+        "x": 8.491620601125405e-12,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 3.0427158188850445e-14,
+        "dual": 8.871410273059155e-10,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 0,
+      "iteration": 2,
+      "ms": 770.0808000081452,
+      "restoring": 3,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 0.0,
+        "b": 0.0
+      },
+      "qp": {
+        "x": 0.0,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 0.0,
+        "dual": 0.0,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 1,
+      "iteration": 2,
+      "ms": 185.25110000337008,
+      "restoring": 3,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 7.105427357601002e-14,
+        "b": 1.942890293094024e-16
+      },
+      "qp": {
+        "x": 1.2252326236916744e-10,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 1.1519648082658485e-18,
+        "dual_residual": 2.2742085992177863e-12,
+        "dual": 3.7011709252965375e-09,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 2,
+      "iteration": 2,
+      "ms": 20.067199991899543,
+      "restoring": 3,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 6.661338147750939e-16,
+        "b": 7.105427357601002e-15
+      },
+      "qp": {
+        "x": 1.2377908420457828e-10,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 1.3010426069826053e-18,
+        "dual_residual": 3.677017024195095e-12,
+        "dual": 2.649778174657058e-09,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 3,
+      "iteration": 2,
+      "ms": 14.179999998304993,
+      "restoring": 3,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 7.105427357601002e-14,
+        "b": 7.105427357601002e-15
+      },
+      "qp": {
+        "x": 6.449653658369137e-11,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 1.3010426069826053e-18,
+        "dual_residual": 5.677958103689207e-13,
+        "dual": 8.75286332302494e-09,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 0,
+      "iteration": 3,
+      "ms": 890.9684000100242,
+      "restoring": 3,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 0.0,
+        "b": 0.0
+      },
+      "qp": {
+        "x": 0.0,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 0.0,
+        "dual": 0.0,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 1,
+      "iteration": 3,
+      "ms": 238.2206999900518,
+      "restoring": 3,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 3.552713678800501e-14,
+        "b": 1.942890293094024e-16
+      },
+      "qp": {
+        "x": 3.202001587054165e-11,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 2.066799509314876e-11,
+        "dual": 3.5570923984096225e-10,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 2,
+      "iteration": 3,
+      "ms": 22.22990000154823,
+      "restoring": 3,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 5.551115123125783e-16,
+        "b": 3.552713678800501e-15
+      },
+      "qp": {
+        "x": 4.171243947850064e-11,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 1.1046594194930037e-11,
+        "dual": 4.2431680391530335e-10,
+        "iterations": 0
+      }
+    },
+    {
+      "mode": 3,
+      "iteration": 3,
+      "ms": 14.588500009267591,
+      "restoring": 3,
+      "converged": 6,
+      "matrices": {
+        "H": 0.0,
+        "g": 0.0,
+        "G": 3.552713678800501e-14,
+        "b": 3.552713678800501e-15
+      },
+      "qp": {
+        "x": 6.09312189462155e-11,
+        "feasible": 0,
+        "converged": 0,
+        "primal_violation": 0.0,
+        "dual_residual": 2.7617907960575394e-12,
+        "dual": 1.3337784210420978e-09,
+        "iterations": 0
+      }
+    }
+  ],
+  "first_ms": [
+    810.2999000111595,
+    178.89930000819732,
+    27.906300005270168,
+    19.85959999728948
+  ]
+}

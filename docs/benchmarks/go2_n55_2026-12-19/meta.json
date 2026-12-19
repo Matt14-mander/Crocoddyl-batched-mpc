@@ -1,0 +1,56 @@
+{
+  "steps": 20,
+  "grid": [
+    [
+      "walk",
+      0.6,
+      1.0,
+      1.5
+    ],
+    [
+      "trot",
+      0.6,
+      1.0,
+      1.5
+    ],
+    [
+      "walk",
+      0.6,
+      1.0,
+      0.0
+    ],
+    [
+      "trot",
+      0.6,
+      1.0,
+      0.0
+    ],
+    [
+      "walk",
+      0.6,
+      1.0,
+      3.0
+    ],
+    [
+      "trot",
+      0.6,
+      1.0,
+      3.0
+    ]
+  ],
+  "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "torch": "2.7.0+cu128",
+  "modes": {
+    "E": {},
+    "C": {
+      "batch_assembly": true,
+      "graph_assembly": true
+    },
+    "F": {
+      "batch_assembly": true,
+      "graph_assembly": true,
+      "graph_forward": true,
+      "graph_single": true
+    }
+  }
+}

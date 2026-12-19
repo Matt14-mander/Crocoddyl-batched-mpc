@@ -22,18 +22,37 @@ class NativeStep:
     converged: Tensor
 
 
+def initial_values(backend, p, x, u):
+    return backend._compute_gaps(p, x, u), backend._compute_cost(p, x, u)
+
+
+def forward_trial(backend, p, x, u, k, K, gaps, a, full):
+    trial = x.clone()
+    controls = torch.empty_like(u)
+    for t in range(p.horizon):
+        dx = p.manifold.diff(trial[:, t], x[:, t])
+        controls[:, t] = u[:, t] + a * k[:, t] + _mv(K[:, t], dx)
+        nxt = p.dynamics_at(t).calc(trial[:, t], controls[:, t])
+        trial[:, t + 1] = nxt if full else p.manifold.integrate(nxt, (a - 1) * gaps[:, t])
+    return trial, controls, backend._compute_cost(p, trial, controls)
+
+
 def native_step(
-    p, *, alphas=tuple(2.0**-i for i in range(10)), regularization=None, linearize_trajectory=None
+    p,
+    *,
+    alphas=tuple(2.0**-i for i in range(10)),
+    regularization=None,
+    linearize_trajectory=None,
+    forward=None,
 ):
     """Start at the supplied multiple-shooting guess, with fixed initial state."""
     if p.x_init is None or p.u_init is None or not alphas or not all(0 < a <= 1 for a in alphas):
         raise ValueError("provide both guesses and positive steps up to one")
     backend = TorchFDDPBackend()
     x, u = p.x_init, p.u_init
-    gaps = backend._compute_gaps(p, x, u)
+    gaps, cost = initial_values(backend, p, x, u) if forward is None else forward.initial(x, u)
     feasible = gaps.abs().flatten(1).amax(1) <= p.gap_tolerance
     gaps = torch.where(feasible[:, None, None], 0.0, gaps)
-    cost = backend._compute_cost(p, x, u)
     reg = (
         torch.full_like(cost, p.regularization_init)
         if regularization is None
@@ -61,14 +80,10 @@ def native_step(
     step = torch.full_like(cost, alphas[-1])
     expected = stop = actual = torch.zeros_like(cost)
     for a in alphas:
-        trial = x.clone()
-        controls = torch.empty_like(u)
-        for t in range(p.horizon):
-            dx = p.manifold.diff(trial[:, t], x[:, t])
-            controls[:, t] = u[:, t] + a * k[:, t] + _mv(K[:, t], dx)
-            nxt = p.dynamics_at(t).calc(trial[:, t], controls[:, t])
-            trial[:, t + 1] = nxt if a == 1 else p.manifold.integrate(nxt, (a - 1) * gaps[:, t])
-        value = backend._compute_cost(p, trial, controls)
+        if forward is None:
+            trial, controls, value = forward_trial(backend, p, x, u, k, K, gaps, a, a == 1)
+        else:
+            trial, controls, value = forward.trial(x, u, k, K, gaps, a)
         dv = -(vg * p.manifold.diff(x[:, 1:], trial[:, 1:])).sum((1, 2))
         pred = a * (dg + dv + 0.5 * a * (dq - 2 * dv))
         gain = cost - value

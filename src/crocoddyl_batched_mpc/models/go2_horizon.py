@@ -64,7 +64,7 @@ def inputs(s, x, u):
         yield from pair
 
 
-def rollout(source, x0, controls, bound, faces, limits, lower, upper, inertia, *values):
+def bind_window(source, bound, faces, limits, lower, upper, inertia, *values):
     # Structural metadata is Python-only. Tensor inputs come from replay buffers.
     s = copy(source)
     s.bound, s.faces, s.lower, s.upper = bound, faces, lower, upper
@@ -72,7 +72,6 @@ def rollout(source, x0, controls, bound, faces, limits, lower, upper, inertia, *
     s.c.torque_limits = limits
     s.events = {}
     data = iter(values)
-    a, b = controls.shape[:2]
     p = s.p
     nodes = []
     costs = []
@@ -95,8 +94,23 @@ def rollout(source, x0, controls, bound, faces, limits, lower, upper, inertia, *
     terminal = copy(p.cost_at(p.horizon))
     terminal.reference = next(data)
     s.interior = {t: (next(data), next(data)) for t in source.interior}
-    # Only geometry and support models are used by _metrics.
-    s.p = replace(p, dynamics=nodes[0], stage_dynamics=tuple(nodes), x_init=None, u_init=None)
+    s.p = replace(
+        p,
+        dynamics=nodes[0],
+        stage_dynamics=tuple(nodes),
+        cost=costs[0],
+        stage_costs=(*costs, terminal),
+        x_init=None,
+        u_init=None,
+    )
+    return s
+
+
+def rollout(source, x0, controls, *args):
+    s = bind_window(source, *args)
+    nodes = s.p.stage_dynamics
+    *costs, terminal = s.p.stage_costs
+    a, b = controls.shape[:2]
     x = x0.repeat_interleave(a, 0)
 
     def unpack(v):
@@ -130,6 +144,14 @@ def rollout(source, x0, controls, bound, faces, limits, lower, upper, inertia, *
     return xs, fs, *torch.vmap(score)(xs, controls, fs, events)
 
 
+def layout(solver):
+    return (
+        tuple(solver.events),
+        tuple(solver.interior),
+        tuple((id(c.Q), id(c.R), id(c.Q_terminal)) for c in solver.p.stage_costs),
+    )
+
+
 class HorizonGraphs:
     """Scoped to one immutable schedule and its fixed geometry and cost weights."""
 
@@ -138,12 +160,7 @@ class HorizonGraphs:
 
     @torch.no_grad()
     def evaluate(self, solver, x0, controls):
-        key = (
-            controls.shape,
-            tuple(solver.events),
-            tuple(solver.interior),
-            tuple((id(c.Q), id(c.R), id(c.Q_terminal)) for c in solver.p.stage_costs),
-        )
+        key = (controls.shape, layout(solver))
         args = tuple(inputs(solver, x0, controls))
         if key not in self.graphs:
             self.graphs[key] = TensorReplay(lambda *v: rollout(solver, *v), args)

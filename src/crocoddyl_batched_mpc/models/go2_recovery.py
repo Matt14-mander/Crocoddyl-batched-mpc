@@ -37,6 +37,8 @@ class RecoverySQP(ScheduledSQP):
             raise ValueError("parallel candidates require a reusable rollout")
         self.trial_mode = trial_mode
         self.candidate_graphs = None
+        self.single_graph = False
+        self.assembly = None
         self.alpha_chunk = alpha_chunk
         super().__init__(p, **kw)
         if mode not in (
@@ -147,6 +149,8 @@ class RecoverySQP(ScheduledSQP):
         return torch.stack(states, 1), torch.stack(forces, 1), cost, events
 
     def _trial(self, x0, u):
+        if self.single_graph:
+            return tuple(t[0] for t in self.candidate_graphs.evaluate(self, x0, u.unsqueeze(0)))
         if self.trial_mode != "original":
             x, f, cost, events = self._forward_trial(x0, u)
             cached = events if self.trial_mode == "cached" else None
@@ -166,26 +170,43 @@ class RecoverySQP(ScheduledSQP):
         return self._trial(x0, u)[:4]
 
     def _direction(self, x, u, f, restore):
+        if self.assembly is None:
+            matrices = self._assemble(x, u, f, restore)
+        else:
+            matrices = self.assembly.matrices(self, x, u, f, restore)
+        solve = solve_inequality_qp if self.qp_graphs is None else self.qp_graphs.qp
+        return solve(*matrices, iterations=32, tolerance=1e-8)
+
+    def _assemble(self, x, u, f, restore, derivatives=None, speeds=None, packed=None, mark=None):
         states = []
-        H, g, G, b = super()._subproblem(x, u, f, sensitivities=states)
+        H, g, G, b = super()._subproblem(
+            x, u, f, sensitivities=states, derivatives=derivatives, packed=packed, mark=mark
+        )
         p = self.p
         eye = torch.eye(g.shape[1], device=g.device, dtype=g.dtype)
         rows = [G]
         bounds = [b]
+        if mark:
+            mark("clearance")
         for t, (active, height) in self.interior.items():
             # Full foot Jacobian, including rows suppressed in the stance KKT.
             # A rolling window can end inside a swing. Geometry is independent
             # of the support mask and has no distinct terminal dynamics.
             node = p.dynamics_at(min(t, p.horizon - 1))
-            _, _, J, _ = node.quantities(x[:, t, :19], x[:, t, 19:])
-            z = node.foot_positions(x[:, t, :19])[:, :, 2]
+            if packed is None:
+                _, _, J, _ = node.quantities(x[:, t, :19], x[:, t, 19:])
+                feet = node.foot_positions(x[:, t, :19])
+            else:
+                feet, J = packed.feet[t]
+            z = feet[:, :, 2]
             rows.append(
                 (-1000 * J[:, 2::3] @ states[t][:, :18]).masked_fill(~active[:, :, None], 0.0)
             )
             bounds.append(torch.where(active, 1000 * z - height - 0.001, 1.0))
         if self.speed:
-            speeds = None
-            if self.batch_events:
+            if mark:
+                mark("approach")
+            if speeds is None and self.batch_events:
                 times = list(self.events)
                 speed_fn = (
                     speed_linearization
@@ -215,14 +236,15 @@ class RecoverySQP(ScheduledSQP):
                         torch.where(active, vt - self.lower - 1e-5, 1.0),
                     )
                 )
+        if mark:
+            mark("scaling_restore")
         G, b = torch.cat(rows, 1), torch.cat(bounds, 1)
         if self.scaled:
             scale = G.norm(dim=2).clamp(0.1, 100.0)
             G, b = G / scale[:, :, None], b / scale
         H = torch.where(restore[:, None, None], eye, H)
         g = torch.where(restore[:, None], 0.0, g)
-        solve = solve_inequality_qp if self.qp_graphs is None else self.qp_graphs.qp
-        return solve(H, g, G, b, iterations=32, tolerance=1e-8)
+        return H, g, G, b
 
     def _candidates(self, x0, start, direction, alphas):
         # Each block uses the same nominal controls. Yield in descending
