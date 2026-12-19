@@ -1,0 +1,67 @@
+{
+  "span_ms": 185.59570000000002,
+  "kernels": 629,
+  "kernel_union_ms": 8.351818359375,
+  "kernel_median_us": 4.96,
+  "kernels_under_10us": 515,
+  "runtime_calls": 645,
+  "launch_calls": 629,
+  "launch_ms": 37.4183974609375,
+  "sync_calls": 5,
+  "sync_ms": 0.7282998046875,
+  "sync_by_api": {
+    "cudaDeviceSynchronize": 3,
+    "cudaStreamSynchronize": 2
+  },
+  "cpu_ops": 3327,
+  "scalar_reads": 0,
+  "copies": 3,
+  "top_kernels": [
+    {
+      "name": "_ZN7cutlass7Kernel2I49cutlass_80_tensorop_d884gemm_32x32_16x5_nt_align1EEvNT_6ParamsE",
+      "count": 8,
+      "total_us": 2469.4249999999997
+    },
+    {
+      "name": "_ZN2at6native12cross_kernelId16OffsetCalculatorILi3EjLb0EEiEEviPT_PKS4_S7_T0_T1_S9_S9_",
+      "count": 27,
+      "total_us": 1364.3129999999994
+    },
+    {
+      "name": "_ZN2at6native24index_elementwise_kernelILi128ELi4EZNS0_16gpu_index_kernelIZNS0_17index_kernel_implINS0_10OpaqueTypeILi8EEEEEvRNS_18TensorIteratorBaseEN3c108ArrayRefIxEESA_EUlPcPKcx",
+      "count": 54,
+      "total_us": 468.097
+    },
+    {
+      "name": "_ZN2at6native29vectorized_elementwise_kernelILi2ENS0_15CUDAFunctor_addIdEESt5arrayIPcLy3EEEEviT0_T1_",
+      "count": 65,
+      "total_us": 295.393
+    },
+    {
+      "name": "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastINS0_13BinaryFunctorIdddNS0_15binary_internal10DivFunctorIdEEEEEEvRNS_18TensorIteratorBaseERKT_EUliE_EEviT1",
+      "count": 4,
+      "total_us": 293.46999999999997
+    },
+    {
+      "name": "_Z22batch_trsm_left_kernelIdLi64ELi4ELi3ELb0ELb1ELb1EEv22cublasTrsmBatchParams2IT_ES1_PKS1_i",
+      "count": 1,
+      "total_us": 265.278
+    },
+    {
+      "name": "_Z36dgetrf_batched_smallsq_noshfl_kernelILi30ELi32EEvPPdiPPiS2_i",
+      "count": 2,
+      "total_us": 243.101
+    },
+    {
+      "name": "_Z16gemmSN_NN_kernelIdLi256ELi4ELi2ELi8ELi3ELi4ELb0E30cublasGemvTensorStridedBatchedIKdES2_S0_IdEEv22cublasGemmSmallNParamsIT7_T8_T9_T_E",
+      "count": 26,
+      "total_us": 229.11999999999995
+    }
+  ],
+  "wall_ms": [
+    55.58509999536909,
+    74.74619999993593,
+    70.48390001000371
+  ],
+  "median_wall_ms": 70.48390001000371
+}

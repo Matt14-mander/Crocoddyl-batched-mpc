@@ -1,0 +1,67 @@
+{
+  "span_ms": 112.58930000000001,
+  "kernels": 359,
+  "kernel_union_ms": 1.44832421875,
+  "kernel_median_us": 3.52,
+  "kernels_under_10us": 359,
+  "runtime_calls": 522,
+  "launch_calls": 359,
+  "launch_ms": 23.5204013671875,
+  "sync_calls": 77,
+  "sync_ms": 5.7604033203125,
+  "sync_by_api": {
+    "cudaStreamSynchronize": 76,
+    "cudaDeviceSynchronize": 1
+  },
+  "cpu_ops": 1666,
+  "scalar_reads": 54,
+  "copies": 86,
+  "top_kernels": [
+    {
+      "name": "_ZN2at6native13reduce_kernelILi512ELi1ENS0_8ReduceOpIbNS0_14func_wrapper_tIbZZZNS0_14or_kernel_cudaERNS_14TensorIteratorEENKUlvE_clEvENKUlvE10_clEvEUlbbE_EEjbLi4ELi4EEEEEvT1_",
+      "count": 43,
+      "total_us": 258.59200000000004
+    },
+    {
+      "name": "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorIteratorBaseEENKUlvE1_clEvENKUlvE4_clEvEUldE_EEvS4_RKT_EUliE_",
+      "count": 60,
+      "total_us": 213.12099999999998
+    },
+    {
+      "name": "_ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_23bitwise_not_kernel_cudaERNS_18TensorIteratorBaseEEUlbE_St5arrayIPcLy2EEEEviT0_T1_",
+      "count": 32,
+      "total_us": 94.942
+    },
+    {
+      "name": "_ZN2at6native13reduce_kernelILi512ELi1ENS0_8ReduceOpIbNS0_14func_wrapper_tIbZZZNS0_15and_kernel_cudaERNS_14TensorIteratorEENKUlvE_clEvENKUlvE10_clEvEUlbbE_EEjbLi4ELi4EEEEEvT1_",
+      "count": 11,
+      "total_us": 84.191
+    },
+    {
+      "name": "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_15gpu_kernel_implINS0_13BinaryFunctorIdddNS0_15binary_internal10MulFunctorIdEEEEEEvRNS_18TensorIteratorBaseERKT_EUliE_EEviT1_",
+      "count": 11,
+      "total_us": 80.128
+    },
+    {
+      "name": "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13BinaryFunctorIbbbNS0_17BitwiseAndFunctorIbEEEESt5arrayIPcLy3EEEEviT0_T1_",
+      "count": 21,
+      "total_us": 62.945
+    },
+    {
+      "name": "_ZN2at6native18elementwise_kernelILi128ELi4EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorIteratorBaseEENKUlvE1_clEvENKUlvE9_clEvEUlbE_EEvS4_RKT_EUliE_",
+      "count": 12,
+      "total_us": 56.032000000000004
+    },
+    {
+      "name": "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_11FillFunctorIfEESt5arrayIPcLy1EEEEviT0_T1_",
+      "count": 22,
+      "total_us": 52.60599999999999
+    }
+  ],
+  "wall_ms": [
+    44.61589999846183,
+    42.82319999765605,
+    47.71309999341611
+  ],
+  "median_wall_ms": 44.61589999846183
+}

@@ -110,7 +110,9 @@ class Go2HybridDynamics(Go2TorchDynamics):
         values = torch.where((info == 0)[..., None, None], values, float("nan"))
         return values[..., :18, 0], values[..., :18, 1:], values[..., 18:, 0], values[..., 18:, 1:]
 
-    def contact_dynamics(self, x, u, *, contact_mask=None, contact_positions=None):
+    def contact_dynamics(
+        self, x, u, *, contact_mask=None, contact_positions=None, solve_chunk=None
+    ):
         if (
             x.shape[-1] != 37
             or u.shape != (*x.shape[:-1], 12)
@@ -124,7 +126,16 @@ class Go2HybridDynamics(Go2TorchDynamics):
             raise ValueError("state batch must match hybrid parameters")
         mass, h, J, drift, kkt = self._contact_system(x, contact_mask, contact_positions)
         rhs = torch.cat((_mv(self.actuation, u) - h, -drift), -1)
-        solution, info = torch.linalg.solve_ex(kkt, rhs[..., None], check_errors=False)
+        if solve_chunk is None:
+            solution, info = torch.linalg.solve_ex(kkt, rhs[..., None], check_errors=False)
+        else:
+            if kkt.ndim != 3 or solve_chunk < 1:
+                raise ValueError("chunked KKT requires one batch axis and a positive chunk")
+            pieces = [
+                torch.linalg.solve_ex(a, b[..., None], check_errors=False)
+                for a, b in zip(kkt.split(solve_chunk), rhs.split(solve_chunk), strict=True)
+            ]
+            solution, info = (torch.cat(col) for col in zip(*pieces, strict=True))
         solution = torch.where((info == 0)[..., None], solution.squeeze(-1), float("nan"))
         a, f = solution[..., :18], solution[..., 18:]
         return ContactDynamicsResult(

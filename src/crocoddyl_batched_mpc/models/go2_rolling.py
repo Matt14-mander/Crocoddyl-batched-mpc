@@ -70,12 +70,60 @@ def rolling_solver(
     return o
 
 
+class _Schedule:
+    """Read-only constraints in global time. Each solve owns its mutable stats."""
+
+    def __init__(self, plan, limits, options):
+        self.plan = plan
+        self.options = options
+        self.template = RecoverySQP(
+            plan,
+            mode="adaptive",
+            scenario_limits=limits,
+            constrain_impulses=True,
+            constrain_anchors=True,
+            **options,
+        )
+        self.key = self.signature(limits)
+
+    def signature(self, limits):
+        def version(t):
+            if t.is_inference():
+                raise ValueError("build the cached plan outside inference_mode for version checks")
+            return (id(t), t._version)
+
+        key = [version(limits) if isinstance(limits, torch.Tensor) else repr(limits)]
+        for stage in self.plan.stage_dynamics:
+            key.extend((version(stage.contact_mask), version(stage.torque_limits), stage.dt))
+            if hasattr(stage, "target"):
+                key.extend((version(stage.landing), version(stage.target.contact_mask)))
+        return key
+
+    def at(self, k, p):
+        end = k + p.horizon
+        solver = copy(self.template)
+        solver.p = p
+        solver.stats = {}
+        solver.mask = solver.mask[:, k:end]
+        solver.bound = solver.bound[:, k:end]
+        solver.bounds = solver.bounds[k:end]
+        solver.c = solver.bounds[0]
+        solver.events = {t - k: v for t, v in solver.events.items() if k <= t < end}
+        if not solver.events:
+            raise ValueError("impulse constraints require impact stages")
+        solver.interior = {t - k: v for t, v in solver.interior.items() if k < t <= end}
+        return solver
+
+
 class RollingMPC:
     """Track the preview, caching only feasible solutions. One batch row per controller.
 
     For an unchanged reference, reference transport on the overlap reduces to
     copying it. The uncovered tail uses the new state and torque references.
     Set node_chunk > 1 to batch fixed-trajectory flow Jacobians in both passes.
+    cache_schedule precomputes constraints for an immutable plan. Build the
+    plan outside inference_mode. graph_candidates uses forward-only CUDA
+    graphs on one stream for multi-alpha blocks with trial_mode="cached".
     """
 
     def __init__(
@@ -89,6 +137,8 @@ class RollingMPC:
         batch_events=False,
         trial_mode="original",
         alpha_chunk=1,
+        cache_schedule=False,
+        graph_candidates=False,
     ):
         if type(node_chunk) is not int or node_chunk < 1:
             raise ValueError("node_chunk must be a positive integer")
@@ -103,6 +153,48 @@ class RollingMPC:
         self.age = torch.full_like(self.method, horizon)
         self.xs = self.us = None
         self.k = 0
+        self.cache_schedule = cache_schedule
+        self._schedule = None
+        self.graph_candidates = graph_candidates
+
+    def _solver(self, p):
+        if self.graph_candidates and (
+            not self.cache_schedule
+            or self.trial_mode != "cached"
+            or self.alpha_chunk < 2
+            or not p.x_init.is_cuda
+        ):
+            raise ValueError(
+                "candidate graphs require CUDA, cache_schedule, cached multi-alpha trials"
+            )
+        opts = dict(
+            node_chunk=self.node_chunk,
+            batch_events=self.batch_events,
+            trial_mode=self.trial_mode,
+            alpha_chunk=self.alpha_chunk,
+        )
+        if not self.cache_schedule:
+            return rolling_solver(self.plan, self.k, p, self.limits, **opts)
+        bank = self._schedule
+        if (
+            bank is None
+            or self.plan is not bank.plan
+            or bank.options != opts
+            or bank.key != bank.signature(self.limits)
+        ):
+            self._schedule = _Schedule(self.plan, self.limits, opts)
+        bank = self._schedule
+        if self.graph_candidates and bank.template.candidate_graphs is None:
+            from .go2_graph import CandidateGraphs
+            from .go2_nodes import pack_flows
+
+            # The graph keeps fixed kinematics. Reject mixed model parameters.
+            pack_flows([getattr(s, "flow", s) for s in self.plan.stage_dynamics])
+            bank.template.candidate_graphs = CandidateGraphs()
+        solver = bank.at(self.k, p)
+        if not self.graph_candidates:
+            solver.candidate_graphs = None
+        return solver
 
     def guesses(self, p, x):
         xs, us = p.x_init.clone(), p.u_init.clone()
@@ -121,16 +213,7 @@ class RollingMPC:
 
     def propose(self, x, budget):
         p = window(self.plan, self.k, self.H)
-        solver = rolling_solver(
-            self.plan,
-            self.k,
-            p,
-            self.limits,
-            node_chunk=self.node_chunk,
-            batch_events=self.batch_events,
-            trial_mode=self.trial_mode,
-            alpha_chunk=self.alpha_chunk,
-        )
+        solver = self._solver(p)
         guess = self.guesses(p, x)
         batch = (
             partial(linearize_nodes, chunk=self.node_chunk, batch_events=self.batch_events)

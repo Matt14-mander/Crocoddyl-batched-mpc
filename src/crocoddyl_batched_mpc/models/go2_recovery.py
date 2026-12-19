@@ -36,6 +36,7 @@ class RecoverySQP(ScheduledSQP):
         if alpha_chunk > 1 and trial_mode == "original":
             raise ValueError("parallel candidates require a reusable rollout")
         self.trial_mode = trial_mode
+        self.candidate_graphs = None
         self.alpha_chunk = alpha_chunk
         super().__init__(p, **kw)
         if mode not in (
@@ -227,7 +228,10 @@ class RecoverySQP(ScheduledSQP):
                 yield block[0], un, self._trial(x0, un)
             else:
                 controls = torch.stack([start + a * direction for a in block])
-                results = torch.vmap(self._trial, in_dims=(None, 0))(x0, controls)
+                if self.candidate_graphs is None:
+                    results = torch.vmap(self._trial, in_dims=(None, 0))(x0, controls)
+                else:
+                    results = self.candidate_graphs.evaluate(self, x0, controls)
                 for k, a in enumerate(block):
                     yield a, controls[k], tuple(value[k] for value in results)
 

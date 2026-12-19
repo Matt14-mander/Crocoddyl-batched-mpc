@@ -36,7 +36,7 @@ def union_us(events):
     return duration
 
 
-def analyze(events):
+def analyze(events, *, allow_host_only=False):
     scope = next(e for e in events if e.get("name") == "n54_sample" and e.get("ph") == "X")
     lo, span = scope["ts"], scope["dur"]
     groups = defaultdict(list)
@@ -44,7 +44,7 @@ def analyze(events):
         if e.get("ph") == "X" and lo <= e["ts"] <= lo + span:
             groups[e.get("cat")].append(e)
     kernels = groups["kernel"]
-    if not kernels:
+    if not kernels and not allow_host_only:
         raise RuntimeError("CUDA kernel activity unavailable")
     runtime = groups["cuda_runtime"] + groups["cuda_driver"]
     launches = [e for e in runtime if "LaunchKernel" in e["name"]]
@@ -58,7 +58,7 @@ def analyze(events):
         span_ms=span / 1000,
         kernels=len(kernels),
         kernel_union_ms=union_us(kernels) / 1000,
-        kernel_median_us=median(e["dur"] for e in kernels),
+        kernel_median_us=median(e["dur"] for e in kernels) if kernels else None,
         kernels_under_10us=sum(e["dur"] < 10 for e in kernels),
         runtime_calls=len(runtime),
         launch_calls=len(launches),
@@ -76,7 +76,7 @@ def analyze(events):
     )
 
 
-def sample(folder, name, fn):
+def sample(folder, name, fn, *, allow_host_only=False):
     # Bound trace memory by collecting one representative call at a time.
     fn()
     times = [timed(fn)[0] for _ in range(3)]
@@ -89,7 +89,10 @@ def sample(folder, name, fn):
     prof.export_chrome_trace(str(trace))
     del prof
     gc.collect()
-    data = analyze(json.loads(trace.read_text(encoding="utf-8"))["traceEvents"])
+    data = analyze(
+        json.loads(trace.read_text(encoding="utf-8"))["traceEvents"],
+        allow_host_only=allow_host_only,
+    )
     data.update(wall_ms=times, median_wall_ms=median(times))
     save(folder, name, data)
     gc.collect()

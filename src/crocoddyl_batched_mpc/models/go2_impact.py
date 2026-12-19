@@ -13,7 +13,7 @@ def _system(node, x):
     return K, torch.cat((torch.zeros_like(v), -_mv(J, v)), 1)
 
 
-def plastic_impact(node, x, *, derivatives=False, return_speed=False):
+def plastic_impact(node, x, *, derivatives=False, return_speed=False, solve_chunk=None):
     """Map pre-impact to post-impact state. World impulses in four fixed slots.
 
     Jacobians are [B,36,36] and [B,12,36] in local state coordinates.
@@ -22,7 +22,13 @@ def plastic_impact(node, x, *, derivatives=False, return_speed=False):
     if derivatives and return_speed:
         raise ValueError("speed output is only supported on forward impact evaluations")
     K, b = _system(node, x)
-    lu, piv, info = torch.linalg.lu_factor_ex(K, check_errors=False)
+    if solve_chunk is None:
+        lu, piv, info = torch.linalg.lu_factor_ex(K, check_errors=False)
+    else:
+        if solve_chunk < 1:
+            raise ValueError("expected positive solve_chunk")
+        factors = [torch.linalg.lu_factor_ex(a, check_errors=False) for a in K.split(solve_chunk)]
+        lu, piv, info = (torch.cat(col) for col in zip(*factors, strict=True))
 
     def solve(rhs):
         y = torch.linalg.lu_solve(lu, piv, rhs)
