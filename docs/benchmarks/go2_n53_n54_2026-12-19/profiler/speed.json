@@ -1,0 +1,66 @@
+{
+  "span_ms": 1631.6763999999998,
+  "kernels": 2525,
+  "kernel_union_ms": 15.7335234375,
+  "kernel_median_us": 1.888,
+  "kernels_under_10us": 2421,
+  "runtime_calls": 2653,
+  "launch_calls": 2525,
+  "launch_ms": 218.2273115234375,
+  "sync_calls": 1,
+  "sync_ms": 0.8097998046875,
+  "sync_by_api": {
+    "cudaDeviceSynchronize": 1
+  },
+  "cpu_ops": 37625,
+  "scalar_reads": 0,
+  "copies": 95,
+  "top_kernels": [
+    {
+      "name": "_ZN7cutlass7Kernel2I49cutlass_80_tensorop_d884gemm_32x32_16x5_nt_align1EEvNT_6ParamsE",
+      "count": 30,
+      "total_us": 5257.441
+    },
+    {
+      "name": "_ZN7cutlass7Kernel2I49cutlass_80_tensorop_d884gemm_32x32_16x5_nn_align1EEvNT_6ParamsE",
+      "count": 2,
+      "total_us": 2107.9880000000003
+    },
+    {
+      "name": "_Z16gemmSN_NN_kernelIdLi128ELi2ELi4ELi8ELi3ELi4ELb0E30cublasGemvTensorStridedBatchedIKdES2_S0_IdEEv22cublasGemmSmallNParamsIT7_T8_T9_T_E",
+      "count": 52,
+      "total_us": 1747.5399999999997
+    },
+    {
+      "name": "_ZN2at6native29vectorized_elementwise_kernelILi2ENS0_15CUDAFunctor_addIdEESt5arrayIPcLy3EEEEviT0_T1_",
+      "count": 301,
+      "total_us": 960.5099999999996
+    },
+    {
+      "name": "_ZN8internal5gemvx6kernelIiiddddLb0ELb1ELb1ELb0ELi5ELb0E18cublasGemvParamsExIi30cublasGemvTensorStridedBatchedIKdES5_S3_IdEdEEENSt9enable_ifIXntT5_EvE4typeET11_",
+      "count": 130,
+      "total_us": 801.372
+    },
+    {
+      "name": "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorIteratorBaseEENKUlvE1_clEvENKUlvE4_clEvEUldE_EEvS4_RKT_EUliE_",
+      "count": 288,
+      "total_us": 690.3609999999996
+    },
+    {
+      "name": "_ZN2at6native24index_elementwise_kernelILi128ELi4EZNS0_16gpu_index_kernelIZNS0_17index_kernel_implINS0_10OpaqueTypeILi8EEEEEvRNS_18TensorIteratorBaseEN3c108ArrayRefIxEESA_EUlPcPKcx",
+      "count": 132,
+      "total_us": 394.4540000000002
+    },
+    {
+      "name": "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastINS0_13BinaryFunctorIdddNS0_15binary_internal10MulFunctorIdEEEEEEvRNS_18TensorIteratorBaseERKT_EUliE_EEviT1",
+      "count": 172,
+      "total_us": 335.833
+    }
+  ],
+  "wall_ms": [
+    560.901399992872,
+    570.01810001384,
+    541.0138000006555
+  ],
+  "median_wall_ms": 560.901399992872
+}

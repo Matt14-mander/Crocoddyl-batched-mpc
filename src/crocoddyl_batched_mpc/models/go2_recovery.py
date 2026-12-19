@@ -4,6 +4,7 @@ import torch
 
 from ..qp import solve_inequality_qp
 from .go2_impact import plastic_impact
+from .go2_nodes import event_blocks, unpack_events
 from .go2_scheduled_sqp import ScheduledResult, ScheduledSQP
 
 
@@ -11,6 +12,13 @@ def approach_velocity(stage, x, u):
     pre = stage.flow.calc(x, u)
     J = stage.target._contact_system(pre)[2]
     return (J @ pre[:, 19:, None]).squeeze(-1)
+
+
+def speed_linearization(stage, x, u):
+    def speed(y, w):
+        return approach_velocity(stage, y, w)
+
+    return speed(x, u), *stage.flow._local_jacobians(speed, x, u)
 
 
 class RecoverySQP(ScheduledSQP):
@@ -175,17 +183,22 @@ class RecoverySQP(ScheduledSQP):
             )
             bounds.append(torch.where(active, 1000 * z - height - 0.001, 1.0))
         if self.speed:
+            speeds = None
+            if self.batch_events:
+                times = list(self.events)
+                values = speed_linearization(*event_blocks(p, x, u, times))
+                speeds = unpack_events(times, p.batch_size, values)
             for t in self.events:
                 stage = p.dynamics_at(t)
                 active = (stage.target.contact_mask & ~stage.flow.contact_mask).repeat_interleave(
                     3, 1
                 )
 
-                def speed(y, w, stage=stage):
-                    return approach_velocity(stage, y, w)
-
-                vt = speed(x[:, t], u[:, t])
-                vx, vu = stage.flow._local_jacobians(speed, x[:, t], u[:, t])
+                vt, vx, vu = (
+                    speeds[t]
+                    if speeds is not None
+                    else speed_linearization(stage, x[:, t], u[:, t])
+                )
                 jac = (vx @ states[t] + vu @ eye[t * p.nu : (t + 1) * p.nu]).masked_fill(
                     ~active[:, :, None], 0.0
                 )

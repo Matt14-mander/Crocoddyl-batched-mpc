@@ -1,0 +1,11 @@
+module,api,parent,calls,elapsed_ms
+candidates,cudaDeviceSynchronize,aten::linalg_lu_factor_ex,12,2.2491999999999996
+candidates,cudaStreamSynchronize,aten::linalg_lu_factor_ex,12,7.528
+candidates,cudaDeviceSynchronize,outside_op,1,0.277
+integration,cudaDeviceSynchronize,outside_op,1,0.7513
+qp,cudaDeviceSynchronize,outside_op,1,0.0263
+reset,cudaDeviceSynchronize,outside_op,1,0.0136
+setup,cudaStreamSynchronize,aten::_local_scalar_dense,54,4.0239
+setup,cudaStreamSynchronize,aten::copy_,22,1.0413999999999999
+setup,cudaDeviceSynchronize,outside_op,1,0.0156
+speed,cudaDeviceSynchronize,outside_op,1,0.8098

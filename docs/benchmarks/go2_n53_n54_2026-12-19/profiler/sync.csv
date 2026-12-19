@@ -1,0 +1,12 @@
+site,calls,elapsed_ms
+native_step.py:native_step:42,1,11.324799997964874
+go2_constraints.py:__init__:40,20,2.8520999767351896
+go2_recovery.py:solve:278,8,2.2493999858852476
+go2_scheduled_sqp.py:__init__:66,3,1.5358000091509894
+go2_rolling.py:rolling_solver:61,10,1.3039000041317195
+go2_recovery.py:__init__:76,9,1.0770999797387049
+go2_constraints.py:__init__:42,10,0.8917999803088605
+native_step.py:native_step:97,1,0.22280000848695636
+native_step.py:native_step:53,1,0.1770999951986596
+go2_recovery.py:__init__:69,1,0.1444000081392005
+go2_scheduled_sqp.py:__init__:63,1,0.13840000610798597

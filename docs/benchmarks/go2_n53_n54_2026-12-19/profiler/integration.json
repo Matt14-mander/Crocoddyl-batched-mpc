@@ -1,0 +1,66 @@
+{
+  "span_ms": 73.23830000000001,
+  "kernels": 365,
+  "kernel_union_ms": 3.0251787109375,
+  "kernel_median_us": 5.728,
+  "kernels_under_10us": 326,
+  "runtime_calls": 372,
+  "launch_calls": 365,
+  "launch_ms": 19.92569140625,
+  "sync_calls": 1,
+  "sync_ms": 0.7512998046875,
+  "sync_by_api": {
+    "cudaDeviceSynchronize": 1
+  },
+  "cpu_ops": 1839,
+  "scalar_reads": 0,
+  "copies": 2,
+  "top_kernels": [
+    {
+      "name": "_Z16getrf_kernelWarpIddLb1EEv14cublasLuParamsPKPT_",
+      "count": 1,
+      "total_us": 271.742
+    },
+    {
+      "name": "_ZN2at6native24index_elementwise_kernelILi128ELi4EZNS0_16gpu_index_kernelIZNS0_17index_kernel_implINS0_10OpaqueTypeILi8EEEEEvRNS_18TensorIteratorBaseEN3c108ArrayRefIxEESA_EUlPcPKcx",
+      "count": 27,
+      "total_us": 239.07100000000003
+    },
+    {
+      "name": "_Z22batch_trsm_left_kernelIdLi64ELi4ELi3ELb0ELb1ELb1EEv22cublasTrsmBatchParams2IT_ES1_PKS1_i",
+      "count": 1,
+      "total_us": 223.839
+    },
+    {
+      "name": "_ZN2at6native29vectorized_elementwise_kernelILi2ENS0_15CUDAFunctor_addIdEESt5arrayIPcLy3EEEEviT0_T1_",
+      "count": 40,
+      "total_us": 190.402
+    },
+    {
+      "name": "_ZN7cutlass7Kernel2I49cutlass_80_tensorop_d884gemm_32x32_16x5_nt_align1EEvNT_6ParamsE",
+      "count": 4,
+      "total_us": 182.399
+    },
+    {
+      "name": "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_15neg_kernel_cudaERNS_18TensorIteratorBaseEENKUlvE0_clEvENKUlvE4_clEvEUldE_EEvS4_RKT_EUliE_EEviT1_",
+      "count": 30,
+      "total_us": 153.05799999999996
+    },
+    {
+      "name": "_Z16gemmSN_NN_kernelIdLi256ELi4ELi2ELi8ELi3ELi4ELb0E30cublasGemvTensorStridedBatchedIKdES2_S0_IdEEv22cublasGemmSmallNParamsIT7_T8_T9_T_E",
+      "count": 17,
+      "total_us": 151.008
+    },
+    {
+      "name": "_ZN8internal5gemvx6kernelIiiddddLb0ELb1ELb1ELb0ELi5ELb0E18cublasGemvParamsExIi30cublasGemvTensorStridedBatchedIKdES5_S3_IdEdEEENSt9enable_ifIXntT5_EvE4typeET11_",
+      "count": 17,
+      "total_us": 124.0
+    }
+  ],
+  "wall_ms": [
+    46.36969999410212,
+    39.31779999402352,
+    45.93649999878835
+  ],
+  "median_wall_ms": 45.93649999878835
+}

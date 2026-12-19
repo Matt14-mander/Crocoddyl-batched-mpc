@@ -34,7 +34,9 @@ def window(plan, k, H):
     )
 
 
-def rolling_solver(plan, k, p, limits, *, node_chunk=1, trial_mode="original", alpha_chunk=1):
+def rolling_solver(
+    plan, k, p, limits, *, node_chunk=1, trial_mode="original", alpha_chunk=1, batch_events=False
+):
     o = RecoverySQP(
         p,
         mode="adaptive",
@@ -42,6 +44,7 @@ def rolling_solver(plan, k, p, limits, *, node_chunk=1, trial_mode="original", a
         constrain_impulses=True,
         constrain_anchors=True,
         node_chunk=node_chunk,
+        batch_events=batch_events,
         trial_mode=trial_mode,
         alpha_chunk=alpha_chunk,
     )
@@ -83,12 +86,14 @@ class RollingMPC:
         horizon=10,
         *,
         node_chunk=1,
+        batch_events=False,
         trial_mode="original",
         alpha_chunk=1,
     ):
         if type(node_chunk) is not int or node_chunk < 1:
             raise ValueError("node_chunk must be a positive integer")
         self.node_chunk = node_chunk
+        self.batch_events = batch_events
         self.trial_mode = trial_mode
         self.alpha_chunk = alpha_chunk
         if len(methods) != plan.batch_size or not all(m in METHODS for m in methods):
@@ -122,11 +127,16 @@ class RollingMPC:
             p,
             self.limits,
             node_chunk=self.node_chunk,
+            batch_events=self.batch_events,
             trial_mode=self.trial_mode,
             alpha_chunk=self.alpha_chunk,
         )
         guess = self.guesses(p, x)
-        batch = partial(linearize_nodes, chunk=self.node_chunk) if self.node_chunk > 1 else None
+        batch = (
+            partial(linearize_nodes, chunk=self.node_chunk, batch_events=self.batch_events)
+            if self.node_chunk > 1 or self.batch_events
+            else None
+        )
         step = native_step(guess, linearize_trajectory=batch)
         result = solver.solve(x, step.us, iterations=budget)
         return result, solver.stats, step.accepted

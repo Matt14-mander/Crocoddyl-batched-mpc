@@ -1,0 +1,66 @@
+{
+  "span_ms": 397.176,
+  "kernels": 1203,
+  "kernel_union_ms": 26.0459619140625,
+  "kernel_median_us": 6.208,
+  "kernels_under_10us": 986,
+  "runtime_calls": 1267,
+  "launch_calls": 1203,
+  "launch_ms": 70.2622080078125,
+  "sync_calls": 1,
+  "sync_ms": 0.013599609375,
+  "sync_by_api": {
+    "cudaDeviceSynchronize": 1
+  },
+  "cpu_ops": 18070,
+  "scalar_reads": 0,
+  "copies": 47,
+  "top_kernels": [
+    {
+      "name": "_ZN7cutlass7Kernel2I49cutlass_80_tensorop_d884gemm_32x32_16x5_nt_align1EEvNT_6ParamsE",
+      "count": 15,
+      "total_us": 7695.215
+    },
+    {
+      "name": "_ZN7cutlass7Kernel2I49cutlass_80_tensorop_d884gemm_32x32_16x5_nn_align1EEvNT_6ParamsE",
+      "count": 1,
+      "total_us": 3542.889
+    },
+    {
+      "name": "_Z16gemmSN_NN_kernelIdLi128ELi2ELi4ELi8ELi3ELi4ELb0E30cublasGemvTensorStridedBatchedIKdES2_S0_IdEEv22cublasGemmSmallNParamsIT7_T8_T9_T_E",
+      "count": 25,
+      "total_us": 2734.5400000000004
+    },
+    {
+      "name": "_ZN2at6native29vectorized_elementwise_kernelILi2ENS0_15CUDAFunctor_addIdEESt5arrayIPcLy3EEEEviT0_T1_",
+      "count": 134,
+      "total_us": 2417.679
+    },
+    {
+      "name": "_ZN8internal5gemvx6kernelIiiddddLb0ELb1ELb1ELb0ELi5ELb0E18cublasGemvParamsExIi30cublasGemvTensorStridedBatchedIKdES5_S3_IdEdEEENSt9enable_ifIXntT5_EvE4typeET11_",
+      "count": 61,
+      "total_us": 1295.3239999999998
+    },
+    {
+      "name": "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastIZZZNS0_23direct_copy_kernel_cudaERNS_18TensorIteratorBaseEENKUlvE1_clEvENKUlvE4_clEvEUldE_EEvS4_RKT_EUliE_",
+      "count": 147,
+      "total_us": 1221.1410000000005
+    },
+    {
+      "name": "_ZN2at6native24index_elementwise_kernelILi128ELi4EZNS0_16gpu_index_kernelIZNS0_17index_kernel_implINS0_10OpaqueTypeILi8EEEEEvRNS_18TensorIteratorBaseEN3c108ArrayRefIxEESA_EUlPcPKcx",
+      "count": 66,
+      "total_us": 747.387
+    },
+    {
+      "name": "_ZN2at6native18elementwise_kernelILi128ELi2EZNS0_22gpu_kernel_impl_nocastINS0_13BinaryFunctorIdddNS0_15binary_internal10MulFunctorIdEEEEEEvRNS_18TensorIteratorBaseERKT_EUliE_EEviT1",
+      "count": 78,
+      "total_us": 538.3960000000001
+    }
+  ],
+  "wall_ms": [
+    245.27640000451356,
+    242.35380000027362,
+    250.40589999116492
+  ],
+  "median_wall_ms": 245.27640000451356
+}

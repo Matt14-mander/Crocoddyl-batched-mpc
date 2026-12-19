@@ -1,0 +1,66 @@
+{
+  "span_ms": 732.8611,
+  "kernels": 6400,
+  "kernel_union_ms": 157.4505078125,
+  "kernel_median_us": 3.872,
+  "kernels_under_10us": 4601,
+  "runtime_calls": 6561,
+  "launch_calls": 6400,
+  "launch_ms": 253.76929296875,
+  "sync_calls": 1,
+  "sync_ms": 0.0262998046875,
+  "sync_by_api": {
+    "cudaDeviceSynchronize": 1
+  },
+  "cpu_ops": 12957,
+  "scalar_reads": 0,
+  "copies": 128,
+  "top_kernels": [
+    {
+      "name": "_ZN7cutlass7Kernel2I49cutlass_80_tensorop_d884gemm_64x32_16x4_nt_align1EEvNT_6ParamsE",
+      "count": 32,
+      "total_us": 72187.47200000001
+    },
+    {
+      "name": "_Z12trsv_lt_execIdLj32ELj32ELj4ELb0ELb0EEviPKT_xPS0_xPi",
+      "count": 384,
+      "total_us": 27448.571000000004
+    },
+    {
+      "name": "_Z12trsv_ln_execIdLj32ELj32ELj4ELb0EEviPKT_xPS0_xPi",
+      "count": 384,
+      "total_us": 15849.830999999976
+    },
+    {
+      "name": "_Z21potrf_cta_lower_batchIddLi16EEviiiPPT_yPi",
+      "count": 256,
+      "total_us": 6284.532000000006
+    },
+    {
+      "name": "_Z13gemv2N_kernelIiiddddLi128ELi8ELi4ELi4ELi1ELb0E18cublasGemvParamsExIi30cublasGemvTensorStridedBatchedIKdES3_S1_IdEdEEvT11_",
+      "count": 97,
+      "total_us": 4279.654999999999
+    },
+    {
+      "name": "_Z24potrf_syrk_T16_nc_kernelIdLi5ELi4ELi4ELi5ELi4EEviiiiiiiPPT_y",
+      "count": 192,
+      "total_us": 3042.628000000001
+    },
+    {
+      "name": "_ZN2at6native29vectorized_elementwise_kernelILi2ENS0_15CUDAFunctor_addIdEESt5arrayIPcLy3EEEEviT0_T1_",
+      "count": 612,
+      "total_us": 2846.3109999999965
+    },
+    {
+      "name": "_Z20potrf_syrk_nc_kernelIdLi5ELi6ELi3ELi3ELi4EEviiiiiiiPPT_y",
+      "count": 32,
+      "total_us": 2580.3729999999987
+    }
+  ],
+  "wall_ms": [
+    739.3527000094764,
+    938.8354000111576,
+    776.9466000027023
+  ],
+  "median_wall_ms": 776.9466000027023
+}

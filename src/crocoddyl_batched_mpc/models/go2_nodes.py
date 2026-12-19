@@ -8,7 +8,53 @@ from .go2_impact import ImpactStage
 from .go2_shooting import Go2ShootingDynamics
 
 
-def linearize_nodes(p, x, u, chunk):
+def pack_flows(flows):
+    model = copy(flows[0])
+    # go2_shooting_problem uses shallow copies. Fail closed if a stage
+    # overrides shared geometry, integration, stabilization or payload.
+    varying = {"contact_mask", "contact_positions"}
+    for f in flows:
+        if (
+            type(f) is not Go2ShootingDynamics
+            or vars(f).keys() != vars(model).keys()
+            or any(v is not getattr(model, k) for k, v in vars(f).items() if k not in varying)
+        ):
+            raise ValueError("expected Go2 stages with shared flow parameters")
+    width = len(flows)
+    for key in varying:
+        data = torch.stack([getattr(f, key) for f in flows], 1)
+        setattr(model, key, data.flatten(0, 1))
+    if model.reference_configuration.ndim == 2:
+        model.reference_configuration = model.reference_configuration.repeat_interleave(width, 0)
+    if model.parallel_inertias.ndim == 4:
+        model.parallel_inertias = model.parallel_inertias.repeat_interleave(width, 0)
+    return model
+
+
+def event_blocks(p, x, u, times, derivatives=None):
+    """Environment-major event pairs. The last reset may target outside the window."""
+    stages = [p.dynamics_at(t) for t in times]
+    stage = ImpactStage(
+        pack_flows([s.flow for s in stages]), pack_flows([s.target for s in stages])
+    )
+
+    def pack(data):
+        return torch.stack([data[t] for t in times], 1).flatten(0, 1)
+
+    xx = pack(x.unbind(1))
+    uu = pack(u.unbind(1))
+    if derivatives is None:
+        return stage, xx, uu
+    rows = tuple(pack(col) for col in zip(*derivatives, strict=True))
+    return stage.compose_event(xx, uu, rows)
+
+
+def unpack_events(times, batch, values):
+    shaped = [a.unflatten(0, (batch, len(times))) for a in values]
+    return {t: tuple(a[:, i] for a in shaped) for i, t in enumerate(times)}
+
+
+def linearize_nodes(p, x, u, chunk, batch_events=False):
     """Return stage tuples in time order, including event rows where applicable."""
     if type(chunk) is not int or chunk < 1:
         raise ValueError("chunk must be a positive integer")
@@ -17,27 +63,8 @@ def linearize_nodes(p, x, u, chunk):
         stop = min(start + chunk, p.horizon)
         stages = [p.dynamics_at(t) for t in range(start, stop)]
         flows = [s.flow if isinstance(s, ImpactStage) else s for s in stages]
-        model = copy(flows[0])
-        # go2_shooting_problem uses shallow copies. Fail closed if a stage
-        # overrides shared geometry, integration, stabilization or payload.
-        varying = {"contact_mask", "contact_positions"}
-        for f in flows:
-            if (
-                type(f) is not Go2ShootingDynamics
-                or vars(f).keys() != vars(model).keys()
-                or any(v is not getattr(model, k) for k, v in vars(f).items() if k not in varying)
-            ):
-                raise ValueError("expected Go2 stages with shared flow parameters")
+        model = pack_flows(flows)
         width = stop - start
-        for key in varying:
-            data = torch.stack([getattr(f, key) for f in flows], 1)
-            setattr(model, key, data.flatten(0, 1))
-        if model.reference_configuration.ndim == 2:
-            model.reference_configuration = model.reference_configuration.repeat_interleave(
-                width, 0
-            )
-        if model.parallel_inertias.ndim == 4:
-            model.parallel_inertias = model.parallel_inertias.repeat_interleave(width, 0)
         values = model.linearize(
             x[:, start:stop].flatten(0, 1).contiguous(),
             u[:, start:stop].flatten(0, 1).contiguous(),
@@ -46,7 +73,13 @@ def linearize_nodes(p, x, u, chunk):
         for i, stage in enumerate(stages):
             row = tuple(a[:, i] for a in shaped)
             t = start + i
-            if isinstance(stage, ImpactStage):
+            if not batch_events and isinstance(stage, ImpactStage):
                 row = stage.compose_event(x[:, t], u[:, t], row)
             result.append(row)
+    if batch_events:
+        times = [t for t in range(p.horizon) if isinstance(p.dynamics_at(t), ImpactStage)]
+        if times:
+            values = event_blocks(p, x, u, times, result)
+            for t, row in unpack_events(times, p.batch_size, values).items():
+                result[t] = row
     return result

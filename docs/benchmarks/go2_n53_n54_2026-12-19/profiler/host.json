@@ -1,0 +1,181 @@
+{
+  "wall_ms": 18470.321799992234,
+  "valid": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "fresh": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "cost": [
+    4.591067632146321,
+    5.292707700469504,
+    4.482725291684268,
+    5.397018922720337,
+    4.686890432292008,
+    5.323266896323029
+  ],
+  "truth_calls": 65,
+  "truth_ms": 21.917599951848388,
+  "truth_sites": {
+    "go2_constraints.py:__init__:40": [
+      20,
+      2.8520999767351896
+    ],
+    "go2_constraints.py:__init__:42": [
+      10,
+      0.8917999803088605
+    ],
+    "go2_scheduled_sqp.py:__init__:63": [
+      1,
+      0.13840000610798597
+    ],
+    "go2_scheduled_sqp.py:__init__:66": [
+      3,
+      1.5358000091509894
+    ],
+    "go2_recovery.py:__init__:69": [
+      1,
+      0.1444000081392005
+    ],
+    "go2_recovery.py:__init__:76": [
+      9,
+      1.0770999797387049
+    ],
+    "go2_rolling.py:rolling_solver:61": [
+      10,
+      1.3039000041317195
+    ],
+    "native_step.py:native_step:42": [
+      1,
+      11.324799997964874
+    ],
+    "native_step.py:native_step:53": [
+      1,
+      0.1770999951986596
+    ],
+    "native_step.py:native_step:97": [
+      1,
+      0.22280000848695636
+    ],
+    "go2_recovery.py:solve:278": [
+      8,
+      2.2493999858852476
+    ]
+  },
+  "python_self_ms": 12689.983200000006,
+  "native_self_ms": 5777.291000000004,
+  "python_calls": 348139,
+  "native_calls": 420677,
+  "top_self": [
+    {
+      "name": "go2_torch.py:_kinematics",
+      "calls": 159,
+      "ms": 2488.4375000000005
+    },
+    {
+      "name": "go2_torch.py:_mv",
+      "calls": 3480,
+      "ms": 1495.7878
+    },
+    {
+      "name": "<built-in method torch.cat>",
+      "calls": 5112,
+      "ms": 710.5758000000001
+    },
+    {
+      "name": "lie.py:skew",
+      "calls": 2186,
+      "ms": 603.4215
+    },
+    {
+      "name": "lie.py:se3_right_jacobian_inverse",
+      "calls": 55,
+      "ms": 548.8068000000001
+    },
+    {
+      "name": "lie.py:quaternion_matrix",
+      "calls": 524,
+      "ms": 538.1546000000001
+    },
+    {
+      "name": "qp.py:solve_inequality_qp",
+      "calls": 4,
+      "ms": 510.389
+    },
+    {
+      "name": "lie.py:so3_left_jacobian",
+      "calls": 113,
+      "ms": 438.97260000000006
+    },
+    {
+      "name": "<built-in method torch.stack>",
+      "calls": 2300,
+      "ms": 394.56250000000006
+    },
+    {
+      "name": "lie.py:so3_left_jacobian_inverse",
+      "calls": 215,
+      "ms": 369.2599
+    },
+    {
+      "name": "lie.py:quaternion_multiply",
+      "calls": 328,
+      "ms": 349.215
+    },
+    {
+      "name": "<built-in method torch._C._linalg.linalg_cross>",
+      "calls": 2395,
+      "ms": 348.8426
+    },
+    {
+      "name": "go2_torch.py:quantities",
+      "calls": 159,
+      "ms": 346.6688
+    },
+    {
+      "name": "<built-in method torch.where>",
+      "calls": 2392,
+      "ms": 334.17280000000005
+    },
+    {
+      "name": "<built-in method torch.zeros_like>",
+      "calls": 3084,
+      "ms": 322.35450000000003
+    },
+    {
+      "name": "<built-in method torch._C._linalg.linalg_solve_triangular>",
+      "calls": 532,
+      "ms": 310.7027
+    },
+    {
+      "name": "go2_torch.py:_spatial_transform",
+      "calls": 477,
+      "ms": 282.04990000000004
+    },
+    {
+      "name": "lie.py:quaternion_exp",
+      "calls": 113,
+      "ms": 279.6512
+    },
+    {
+      "name": "lie.py:quaternion_log",
+      "calls": 215,
+      "ms": 264.8802
+    },
+    {
+      "name": "qp.py:direction",
+      "calls": 256,
+      "ms": 238.8462
+    }
+  ]
+}
