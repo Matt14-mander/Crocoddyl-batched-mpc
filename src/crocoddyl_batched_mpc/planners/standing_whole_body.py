@@ -415,7 +415,13 @@ class StandingWholeBodyPlanner:
             if values.shape != (49,) or not np.isfinite(values).all():
                 raise ValueError("initial_state must be finite canonical (q25,v24)")
             initial = self._native_state(values)
-        return c.ShootingProblem(np.r_[initial, previous], running, terminal)
+        return self._shooting_problem(c, np.r_[initial, previous], running, terminal)
+
+    def _shooting_problem(self, c, initial, running, terminal):
+        return c.ShootingProblem(initial, running, terminal)
+
+    def _box_solver(self, c, problem):
+        return c.SolverBoxFDDP(problem)
 
     def _oracle_workspace(self):
         return self.robot.model.createData()
@@ -629,7 +635,7 @@ class StandingWholeBodyPlanner:
         )
         problem = self.build_problem(reference, previous_torque, initial_state=initial_state)
         constructed = time.perf_counter()
-        solver = c.SolverBoxFDDP(problem)
+        solver = self._box_solver(c, problem)
         solver.th_stop = self.settings.stopping_threshold
         solver_ready = time.perf_counter()
         seed_u = [self.static_control.copy() for _ in range(self.settings.nodes)]
