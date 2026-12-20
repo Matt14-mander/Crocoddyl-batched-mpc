@@ -1,0 +1,2406 @@
+{
+  "sha256": "6e5b8c9aab1fc37e5b9c963d61ee6d9396f1cce0191b31644e71ee82a196d758",
+  "pilot": {
+    "failures": 20,
+    "causes": {
+      "landing_dx": 19,
+      "drift": 1
+    },
+    "rejected_ticks": 0,
+    "changed_order": 2,
+    "rows": [
+      {
+        "tick": 880,
+        "row": 11,
+        "episode": 0,
+        "order": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "previous": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "phase": "land",
+        "leg": "RL",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 14,
+        "stride_mm": 100.0,
+        "landing_dx_mm": 89.17236328125,
+        "peak_mm": 20.05266398191452,
+        "wait": 8,
+        "stance_mm": [
+          6.175172594043231,
+          5.692334828357044,
+          5.995527795761934,
+          5.100406857398519
+        ],
+        "loads_N": [
+          61.115299224853516,
+          17.35222625732422,
+          1.577467679977417,
+          67.0790023803711
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.500366115570046,
+        "touchdown_offset_mm": -2.3272706031799544,
+        "support_dx_mm": 6.0776472091674805
+      },
+      {
+        "tick": 881,
+        "row": 23,
+        "episode": 0,
+        "order": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "previous": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "phase": "land",
+        "leg": "RL",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 14,
+        "stride_mm": 93.7428230453079,
+        "landing_dx_mm": 82.59356021881104,
+        "peak_mm": 19.939184188842773,
+        "wait": 8,
+        "stance_mm": [
+          9.377554016943394,
+          7.026751082113045,
+          8.360496790361347,
+          5.9666077278050516
+        ],
+        "loads_N": [
+          61.369834899902344,
+          16.707853317260742,
+          1.5604864358901978,
+          67.50831604003906
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.925810241699196,
+        "touchdown_offset_mm": -2.22345258479767,
+        "support_dx_mm": 5.9250593185424805
+      },
+      {
+        "tick": 882,
+        "row": 12,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 14,
+        "stride_mm": 92.68366641389242,
+        "landing_dx_mm": 82.37051963806152,
+        "peak_mm": 20.00202238559723,
+        "wait": 8,
+        "stance_mm": [
+          5.673589410325939,
+          6.741889943255832,
+          5.288233318319615,
+          5.809766086735501
+        ],
+        "loads_N": [
+          16.547853469848633,
+          61.42775344848633,
+          67.61637115478516,
+          1.581845998764038
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.194617176055885,
+        "touchdown_offset_mm": -2.118529599775016,
+        "support_dx_mm": 5.891084671020508
+      },
+      {
+        "tick": 883,
+        "row": 30,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 14,
+        "stride_mm": 94.2857329331677,
+        "landing_dx_mm": 83.96744728088379,
+        "peak_mm": 19.939497113227844,
+        "wait": 8,
+        "stance_mm": [
+          5.715913942873307,
+          6.7720829106328875,
+          5.298160073570655,
+          5.921308835049255
+        ],
+        "loads_N": [
+          16.763347625732422,
+          61.360435485839844,
+          67.4521484375,
+          1.5651271343231201
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.303619615972138,
+        "touchdown_offset_mm": -2.014666036311766,
+        "support_dx_mm": 5.942821502685547
+      },
+      {
+        "tick": 1118,
+        "row": 1,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 18,
+        "stride_mm": 100.0,
+        "landing_dx_mm": 88.29307556152344,
+        "peak_mm": 19.984915852546692,
+        "wait": 8,
+        "stance_mm": [
+          9.194449843139838,
+          9.708519213878867,
+          8.0664250477207,
+          8.926796271464267
+        ],
+        "loads_N": [
+          17.08659553527832,
+          61.4224739074707,
+          67.0498046875,
+          1.5800191164016724
+        ],
+        "route": 0,
+        "lift_offset_mm": 9.325672010096127,
+        "touchdown_offset_mm": -2.381252428380435,
+        "support_dx_mm": 6.165027618408203
+      },
+      {
+        "tick": 1119,
+        "row": 9,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 18,
+        "stride_mm": 93.91918667320924,
+        "landing_dx_mm": 83.00638198852539,
+        "peak_mm": 19.951164722442627,
+        "wait": 6,
+        "stance_mm": [
+          8.739854157810063,
+          9.950803705144743,
+          7.535057316828438,
+          9.010762228245072
+        ],
+        "loads_N": [
+          16.758411407470703,
+          61.786590576171875,
+          67.03950500488281,
+          1.1648997068405151
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.866688156127907,
+        "touchdown_offset_mm": -2.0461165285559417,
+        "support_dx_mm": 5.951166152954102
+      },
+      {
+        "tick": 1119,
+        "row": 27,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 18,
+        "stride_mm": 92.71375342008797,
+        "landing_dx_mm": 82.08990097045898,
+        "peak_mm": 19.90174502134323,
+        "wait": 8,
+        "stance_mm": [
+          8.87456268451859,
+          9.627788437897957,
+          7.695606728610849,
+          8.903257345123372
+        ],
+        "loads_N": [
+          16.646684646606445,
+          61.347084045410156,
+          67.58121490478516,
+          1.5555602312088013
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.705550019112763,
+        "touchdown_offset_mm": -1.9183024305162206,
+        "support_dx_mm": 5.807161331176758
+      },
+      {
+        "tick": 1121,
+        "row": 21,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 18,
+        "stride_mm": 92.97829919289174,
+        "landing_dx_mm": 82.38208293914795,
+        "peak_mm": 19.999675452709198,
+        "wait": 8,
+        "stance_mm": [
+          5.680668504243996,
+          6.752009263118475,
+          5.323774484249281,
+          6.042720682403031
+        ],
+        "loads_N": [
+          16.81922149658203,
+          61.42776107788086,
+          67.35002136230469,
+          1.5710854530334473
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.390686297416664,
+        "touchdown_offset_mm": -2.2055299563271262,
+        "support_dx_mm": 5.9424638748168945
+      },
+      {
+        "tick": 1156,
+        "row": 10,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "phase": "shift",
+        "leg": "FR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "drift"
+        ],
+        "completed": 19,
+        "stride_mm": 100.0,
+        "landing_dx_mm": 92.93389320373535,
+        "peak_mm": 20.231984555721283,
+        "wait": 27,
+        "stance_mm": [
+          6.737090109502171,
+          10.026896159676035,
+          6.076224023478478,
+          9.127368175620779
+        ],
+        "loads_N": [
+          41.63006591796875,
+          35.032318115234375,
+          43.134864807128906,
+          28.31507682800293
+        ],
+        "route": 0
+      },
+      {
+        "tick": 1594,
+        "row": 25,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 26,
+        "stride_mm": 100.0,
+        "landing_dx_mm": 89.29705619812012,
+        "peak_mm": 20.023487508296967,
+        "wait": 8,
+        "stance_mm": [
+          9.546652394684038,
+          9.834666841359994,
+          8.840684654612387,
+          8.900150924503377
+        ],
+        "loads_N": [
+          17.350418090820312,
+          60.999935150146484,
+          67.22359466552734,
+          1.5860189199447632
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.330397274922063,
+        "touchdown_offset_mm": -2.3725465269578194,
+        "support_dx_mm": 6.252765655517578
+      },
+      {
+        "tick": 1773,
+        "row": 11,
+        "episode": 1,
+        "order": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "previous": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "phase": "land",
+        "leg": "RL",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 14,
+        "stride_mm": 92.7623560127547,
+        "landing_dx_mm": 81.88772201538086,
+        "peak_mm": 19.985705614089966,
+        "wait": 8,
+        "stance_mm": [
+          9.363090748280213,
+          5.66776782271011,
+          8.258189005575325,
+          5.270277606790437
+        ],
+        "loads_N": [
+          61.34638214111328,
+          16.744287490844727,
+          1.5548757314682007,
+          67.48014831542969
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.779057288169838,
+        "touchdown_offset_mm": -2.0955767092039963,
+        "support_dx_mm": 5.836367607116699
+      },
+      {
+        "tick": 2006,
+        "row": 27,
+        "episode": 1,
+        "order": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RL",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 14,
+        "stride_mm": 100.0,
+        "landing_dx_mm": 89.97344970703125,
+        "peak_mm": 20.1239213347435,
+        "wait": 8,
+        "stance_mm": [
+          9.078707870940383,
+          6.8022691627197505,
+          9.136528986385393,
+          5.794164367969087
+        ],
+        "loads_N": [
+          61.3514404296875,
+          17.051420211791992,
+          1.5574867725372314,
+          67.1977310180664
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.44885387420652,
+        "touchdown_offset_mm": -1.5776964187622298,
+        "support_dx_mm": 9.214639663696289
+      },
+      {
+        "tick": 2011,
+        "row": 23,
+        "episode": 1,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 18,
+        "stride_mm": 100.0,
+        "landing_dx_mm": 89.28894996643066,
+        "peak_mm": 20.04479616880417,
+        "wait": 8,
+        "stance_mm": [
+          5.735109280405809,
+          8.1792486157002,
+          5.158065312118164,
+          7.191100595190441
+        ],
+        "loads_N": [
+          17.323410034179688,
+          61.281639099121094,
+          66.9819564819336,
+          1.5639398097991943
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.529375706139206,
+        "touchdown_offset_mm": -2.1816743274301302,
+        "support_dx_mm": 6.124258041381836
+      },
+      {
+        "tick": 2070,
+        "row": 20,
+        "episode": 0,
+        "order": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "previous": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "phase": "land",
+        "leg": "RL",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 34,
+        "stride_mm": 98.10929676434374,
+        "landing_dx_mm": 87.43894100189209,
+        "peak_mm": 19.99538391828537,
+        "wait": 8,
+        "stance_mm": [
+          6.85160665446304,
+          5.66122776711509,
+          5.998882617530517,
+          5.283990098640023
+        ],
+        "loads_N": [
+          60.88786315917969,
+          17.338289260864258,
+          1.5652399063110352,
+          67.34468841552734
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.500994938965391,
+        "touchdown_offset_mm": -2.169360823486258,
+        "support_dx_mm": 6.081223487854004
+      },
+      {
+        "tick": 2071,
+        "row": 8,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 34,
+        "stride_mm": 98.69250325188054,
+        "landing_dx_mm": 88.31143379211426,
+        "peak_mm": 20.0401172041893,
+        "wait": 8,
+        "stance_mm": [
+          9.96022805710032,
+          9.461542566401665,
+          9.029491471004896,
+          8.730101558531526
+        ],
+        "loads_N": [
+          16.985187530517578,
+          61.327796936035156,
+          67.27454376220703,
+          1.5639843940734863
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.166869552225421,
+        "touchdown_offset_mm": -2.214199907540859,
+        "support_dx_mm": 6.179332733154297
+      },
+      {
+        "tick": 2073,
+        "row": 2,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 34,
+        "stride_mm": 98.16713262596384,
+        "landing_dx_mm": 86.6403579711914,
+        "peak_mm": 20.045816898345947,
+        "wait": 8,
+        "stance_mm": [
+          9.916787408515486,
+          9.820364565655808,
+          9.050533884791669,
+          8.978910862011935
+        ],
+        "loads_N": [
+          17.26133918762207,
+          61.02322769165039,
+          67.2720718383789,
+          1.5780088901519775
+        ],
+        "route": 0,
+        "lift_offset_mm": 9.212264227343098,
+        "touchdown_offset_mm": -2.31451042742934,
+        "support_dx_mm": 6.120204925537109
+      },
+      {
+        "tick": 2245,
+        "row": 1,
+        "episode": 1,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 18,
+        "stride_mm": 100.0,
+        "landing_dx_mm": 88.64259719848633,
+        "peak_mm": 20.0238898396492,
+        "wait": 6,
+        "stance_mm": [
+          8.199083731362057,
+          9.290789199858413,
+          7.07734672842642,
+          8.572261348624918
+        ],
+        "loads_N": [
+          17.164751052856445,
+          61.63014221191406,
+          66.76356506347656,
+          1.1762423515319824
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.954376722112727,
+        "touchdown_offset_mm": -2.403026079400945,
+        "support_dx_mm": 6.10804557800293
+      },
+      {
+        "tick": 2246,
+        "row": 9,
+        "episode": 1,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 18,
+        "stride_mm": 100.0,
+        "landing_dx_mm": 88.42349052429199,
+        "peak_mm": 20.050078630447388,
+        "wait": 8,
+        "stance_mm": [
+          8.739334525901956,
+          9.752490495493142,
+          7.820694799224462,
+          8.815500009342651
+        ],
+        "loads_N": [
+          17.013202667236328,
+          61.31324005126953,
+          67.25194549560547,
+          1.5604918003082275
+        ],
+        "route": 0,
+        "lift_offset_mm": 9.386411478394962,
+        "touchdown_offset_mm": -2.190097997313046,
+        "support_dx_mm": 6.270170211791992
+      },
+      {
+        "tick": 2310,
+        "row": 29,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 38,
+        "stride_mm": 92.40390023884954,
+        "landing_dx_mm": 82.22126960754395,
+        "peak_mm": 19.876383244991302,
+        "wait": 8,
+        "stance_mm": [
+          9.854015973117628,
+          9.885284077978234,
+          9.030421183270246,
+          9.08095296326666
+        ],
+        "loads_N": [
+          16.876720428466797,
+          61.01338195800781,
+          67.69552612304688,
+          1.5559923648834229
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.337143080620308,
+        "touchdown_offset_mm": -1.8454875506852915,
+        "support_dx_mm": 5.833983421325684
+      },
+      {
+        "tick": 2956,
+        "row": 8,
+        "episode": 1,
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "previous": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "phase": "land",
+        "leg": "RR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 14,
+        "stride_mm": 92.46903109358219,
+        "landing_dx_mm": 81.88295364379883,
+        "peak_mm": 19.84364539384842,
+        "wait": 8,
+        "stance_mm": [
+          5.566302790091207,
+          9.031330048198443,
+          5.144470453767826,
+          7.993208553395581
+        ],
+        "loads_N": [
+          16.437992095947266,
+          61.44267272949219,
+          67.71590423583984,
+          1.5582016706466675
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.71303302704598,
+        "touchdown_offset_mm": -1.8730444227373795,
+        "support_dx_mm": 5.785703659057617
+      }
+    ],
+    "bitwise_replay_match": {
+      "obs": true,
+      "action": true,
+      "reward": true,
+      "next_obs": true,
+      "terminated": true,
+      "truncated": true,
+      "identity": true
+    }
+  },
+  "open": {
+    "failures": 4,
+    "causes": {
+      "rejected": 4
+    },
+    "rejected_ticks": 16,
+    "changed_order": 1,
+    "rows": [
+      {
+        "tick": 99,
+        "row": 4,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FR",
+          "RR",
+          "FL"
+        ],
+        "previous": null,
+        "phase": "swing",
+        "leg": "FR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 42.901084899902344,
+        "landing_dx_mm": 40.81320762634277,
+        "peak_mm": 18.953725695610046,
+        "wait": 0,
+        "stance_mm": [
+          2.332605402409596,
+          2.5892483338036554,
+          3.4557357928666983,
+          2.7201700500700796
+        ],
+        "loads_N": [
+          80.14633178710938,
+          0.0,
+          3.4075751304626465,
+          60.98577880859375
+        ],
+        "route": 4
+      },
+      {
+        "tick": 113,
+        "row": 2,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FR",
+          "FL",
+          "RR"
+        ],
+        "previous": null,
+        "phase": "land",
+        "leg": "FR",
+        "sqp_failed_checks": null,
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 41.04609966278076,
+        "landing_dx_mm": 38.708895444869995,
+        "peak_mm": 18.918685615062714,
+        "wait": 8,
+        "stance_mm": [
+          2.3314775848381317,
+          2.5417918108755972,
+          3.447994127297784,
+          3.727527353230798
+        ],
+        "loads_N": [
+          48.202945709228516,
+          0.9876246452331543,
+          3.480231285095215,
+          63.92186737060547
+        ],
+        "route": 4
+      },
+      {
+        "tick": 125,
+        "row": 2,
+        "episode": 1,
+        "order": null,
+        "previous": null,
+        "phase": "start",
+        "leg": null,
+        "sqp_failed_checks": null,
+        "causes": [
+          "rejected"
+        ],
+        "completed": 0,
+        "stride_mm": 0.0,
+        "landing_dx_mm": 0.0,
+        "peak_mm": 0.0,
+        "wait": 0,
+        "stance_mm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "loads_N": [
+          78.32474517822266,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "route": 4
+      },
+      {
+        "tick": 397,
+        "row": 6,
+        "episode": 0,
+        "order": [
+          "RL",
+          "RR",
+          "FL",
+          "FR"
+        ],
+        "previous": [
+          "FL",
+          "RL",
+          "FR",
+          "RR"
+        ],
+        "phase": "swing",
+        "leg": "FL",
+        "sqp_failed_checks": null,
+        "causes": [
+          "rejected"
+        ],
+        "completed": 6,
+        "stride_mm": 77.64273262023926,
+        "landing_dx_mm": 75.57594776153564,
+        "peak_mm": 18.925949931144714,
+        "wait": 0,
+        "stance_mm": [
+          5.817845749388003,
+          5.528970668666716,
+          3.4746905332288733,
+          3.802658340480457
+        ],
+        "loads_N": [
+          0.0,
+          58.92580032348633,
+          55.5187873840332,
+          3.5057148933410645
+        ],
+        "route": 4
+      }
+    ]
+  },
+  "orders": {
+    "failures": 12,
+    "causes": {
+      "rejected": 12
+    },
+    "rejected_ticks": 34,
+    "changed_order": 0,
+    "rows": [
+      {
+        "tick": 114,
+        "row": 18,
+        "episode": 0,
+        "order": [
+          "RR",
+          "FL",
+          "FR",
+          "RL"
+        ],
+        "previous": null,
+        "phase": "land",
+        "leg": "FL",
+        "sqp_failed_checks": [
+          "joints"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 40.0,
+        "landing_dx_mm": 37.824034690856934,
+        "peak_mm": 19.000545144081116,
+        "wait": 9,
+        "stance_mm": [
+          2.5519898078832495,
+          2.29895833201525,
+          3.5319162906567216,
+          3.4885673170135436
+        ],
+        "loads_N": [
+          0.6027345061302185,
+          102.61602783203125,
+          81.82681274414062,
+          3.312129497528076
+        ],
+        "route": 4
+      },
+      {
+        "tick": 115,
+        "row": 14,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FR",
+          "FL",
+          "RR"
+        ],
+        "previous": null,
+        "phase": "land",
+        "leg": "FR",
+        "sqp_failed_checks": [
+          "joints"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 40.0,
+        "landing_dx_mm": 37.82004117965698,
+        "peak_mm": 18.994972109794617,
+        "wait": 10,
+        "stance_mm": [
+          2.3112870486039143,
+          2.524781292761803,
+          3.467023313728987,
+          3.800165936884502
+        ],
+        "loads_N": [
+          43.79340744018555,
+          1.4976617097854614,
+          3.489041805267334,
+          64.16482543945312
+        ],
+        "route": 4
+      },
+      {
+        "tick": 115,
+        "row": 15,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FR",
+          "RR",
+          "FL"
+        ],
+        "previous": null,
+        "phase": "land",
+        "leg": "FR",
+        "sqp_failed_checks": [
+          "joints"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 40.0,
+        "landing_dx_mm": 37.81843185424805,
+        "peak_mm": 18.994733691215515,
+        "wait": 10,
+        "stance_mm": [
+          2.3111525856659,
+          2.5252832633747158,
+          3.4683940108624682,
+          3.7344088493907033
+        ],
+        "loads_N": [
+          45.72474670410156,
+          1.4532239437103271,
+          3.4816958904266357,
+          61.02387237548828
+        ],
+        "route": 4
+      },
+      {
+        "tick": 116,
+        "row": 19,
+        "episode": 0,
+        "order": [
+          "RR",
+          "FL",
+          "RL",
+          "FR"
+        ],
+        "previous": null,
+        "phase": "land",
+        "leg": "FL",
+        "sqp_failed_checks": [
+          "joints"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 40.0,
+        "landing_dx_mm": 37.93370723724365,
+        "peak_mm": 19.000500440597534,
+        "wait": 11,
+        "stance_mm": [
+          2.54749398041702,
+          2.3003959041580275,
+          3.446791902280682,
+          3.4852011425128526
+        ],
+        "loads_N": [
+          1.3130080699920654,
+          65.81529998779297,
+          72.56905364990234,
+          3.354492425918579
+        ],
+        "route": 4
+      },
+      {
+        "tick": 125,
+        "row": 14,
+        "episode": 1,
+        "order": null,
+        "previous": null,
+        "phase": "start",
+        "leg": null,
+        "sqp_failed_checks": [
+          "solver",
+          "ground"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 0,
+        "stride_mm": 0.0,
+        "landing_dx_mm": 0.0,
+        "peak_mm": 0.0,
+        "wait": 0,
+        "stance_mm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "loads_N": [
+          41.84949493408203,
+          0.0,
+          6.749579906463623,
+          2.9962334632873535
+        ],
+        "route": 4
+      },
+      {
+        "tick": 125,
+        "row": 18,
+        "episode": 1,
+        "order": null,
+        "previous": null,
+        "phase": "start",
+        "leg": null,
+        "sqp_failed_checks": [
+          "ground"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 0,
+        "stride_mm": 0.0,
+        "landing_dx_mm": 0.0,
+        "peak_mm": 0.0,
+        "wait": 0,
+        "stance_mm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "loads_N": [
+          30.172508239746094,
+          43.13185119628906,
+          33.37157440185547,
+          40.331153869628906
+        ],
+        "route": 4
+      },
+      {
+        "tick": 125,
+        "row": 19,
+        "episode": 1,
+        "order": null,
+        "previous": null,
+        "phase": "start",
+        "leg": null,
+        "sqp_failed_checks": [
+          "ground"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 0,
+        "stride_mm": 0.0,
+        "landing_dx_mm": 0.0,
+        "peak_mm": 0.0,
+        "wait": 0,
+        "stance_mm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "loads_N": [
+          22.736324310302734,
+          46.23198318481445,
+          35.963191986083984,
+          40.867218017578125
+        ],
+        "route": 4
+      },
+      {
+        "tick": 237,
+        "row": 14,
+        "episode": 2,
+        "order": [
+          "RL",
+          "FR",
+          "FL",
+          "RR"
+        ],
+        "previous": null,
+        "phase": "swing",
+        "leg": "FR",
+        "sqp_failed_checks": [
+          "ground"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 40.0,
+        "landing_dx_mm": 38.14488649368286,
+        "peak_mm": 18.953025341033936,
+        "wait": 0,
+        "stance_mm": [
+          2.314292323825444,
+          2.5465282021801894,
+          3.4755064236470266,
+          2.634138704507789
+        ],
+        "loads_N": [
+          80.2510986328125,
+          0.0,
+          3.408656358718872,
+          62.41471862792969
+        ],
+        "route": 4
+      },
+      {
+        "tick": 237,
+        "row": 19,
+        "episode": 2,
+        "order": [
+          "RR",
+          "FL",
+          "RL",
+          "FR"
+        ],
+        "previous": null,
+        "phase": "swing",
+        "leg": "FL",
+        "sqp_failed_checks": [
+          "ground"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 40.0,
+        "landing_dx_mm": 38.309335708618164,
+        "peak_mm": 18.95705610513687,
+        "wait": 0,
+        "stance_mm": [
+          2.5741413258505927,
+          2.3031648314618183,
+          2.6605071308696213,
+          3.499088925251535
+        ],
+        "loads_N": [
+          0.0,
+          80.238525390625,
+          62.43233108520508,
+          3.410128593444824
+        ],
+        "route": 4
+      },
+      {
+        "tick": 240,
+        "row": 15,
+        "episode": 1,
+        "order": [
+          "RL",
+          "FR",
+          "RR",
+          "FL"
+        ],
+        "previous": null,
+        "phase": "land",
+        "leg": "FR",
+        "sqp_failed_checks": [
+          "joints"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 40.0,
+        "landing_dx_mm": 37.818729877471924,
+        "peak_mm": 18.95999163389206,
+        "wait": 10,
+        "stance_mm": [
+          2.2994255544401643,
+          2.5420341096678007,
+          3.4762351111498844,
+          3.684105784161663
+        ],
+        "loads_N": [
+          59.7726936340332,
+          0.0,
+          3.3676695823669434,
+          69.53617095947266
+        ],
+        "route": 4
+      },
+      {
+        "tick": 250,
+        "row": 15,
+        "episode": 2,
+        "order": null,
+        "previous": null,
+        "phase": "start",
+        "leg": null,
+        "sqp_failed_checks": [
+          "ground"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 0,
+        "stride_mm": 0.0,
+        "landing_dx_mm": 0.0,
+        "peak_mm": 0.0,
+        "wait": 0,
+        "stance_mm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "loads_N": [
+          51.94807815551758,
+          0.0,
+          3.9047725200653076,
+          6.920903205871582
+        ],
+        "route": 4
+      },
+      {
+        "tick": 253,
+        "row": 18,
+        "episode": 2,
+        "order": [
+          "RR",
+          "FL",
+          "FR",
+          "RL"
+        ],
+        "previous": null,
+        "phase": "land",
+        "leg": "FL",
+        "sqp_failed_checks": [
+          "joints"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 40.0,
+        "landing_dx_mm": 36.754727363586426,
+        "peak_mm": 18.9591646194458,
+        "wait": 10,
+        "stance_mm": [
+          2.5674436749420826,
+          2.297401770944699,
+          3.607625862932232,
+          3.49826779284366
+        ],
+        "loads_N": [
+          0.613663375377655,
+          116.1363754272461,
+          82.95601654052734,
+          3.3653016090393066
+        ],
+        "route": 4
+      }
+    ],
+    "sqp_reject_checks": {
+      "joints": 23,
+      "ground": 17,
+      "solver": 3,
+      "force": 1
+    },
+    "first_episodes": [
+      {
+        "order": [
+          "FL",
+          "FR",
+          "RL",
+          "RR"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.865672583740463,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "FL",
+          "FR",
+          "RR",
+          "RL"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.837098928151104,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "FL",
+          "RL",
+          "FR",
+          "RR"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.673660823848966,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "FL",
+          "RL",
+          "RR",
+          "FR"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.679791835336819,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "FL",
+          "RR",
+          "FR",
+          "RL"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.821209264911814,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "FL",
+          "RR",
+          "RL",
+          "FR"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 4.2301960437154085,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "FR",
+          "FL",
+          "RL",
+          "RR"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.7981933262626497,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "FR",
+          "FL",
+          "RR",
+          "RL"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.9128612029031795,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "FR",
+          "RL",
+          "FL",
+          "RR"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.7851626358376325,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "FR",
+          "RL",
+          "RR",
+          "FL"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 4.224942643509732,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "FR",
+          "RR",
+          "FL",
+          "RL"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.698897113668409,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "FR",
+          "RR",
+          "RL",
+          "FL"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.698385803163058,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "RL",
+          "FL",
+          "FR",
+          "RR"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.676115197786577,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "RL",
+          "FL",
+          "RR",
+          "FR"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.6760854952010167,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "RL",
+          "FR",
+          "FL",
+          "RR"
+        ],
+        "completed": 1,
+        "failed": true,
+        "max_drift_mm": 10.527306884181112,
+        "rejects": 10
+      },
+      {
+        "order": [
+          "RL",
+          "FR",
+          "RR",
+          "FL"
+        ],
+        "completed": 1,
+        "failed": true,
+        "max_drift_mm": 3.7344088493907033,
+        "rejects": 2
+      },
+      {
+        "order": [
+          "RL",
+          "RR",
+          "FL",
+          "FR"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.897256826052537,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "RL",
+          "RR",
+          "FR",
+          "FL"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.840226330440113,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "RR",
+          "FL",
+          "FR",
+          "RL"
+        ],
+        "completed": 1,
+        "failed": true,
+        "max_drift_mm": 3.8672336967451253,
+        "rejects": 2
+      },
+      {
+        "order": [
+          "RR",
+          "FL",
+          "RL",
+          "FR"
+        ],
+        "completed": 1,
+        "failed": true,
+        "max_drift_mm": 4.227909388857496,
+        "rejects": 2
+      },
+      {
+        "order": [
+          "RR",
+          "FR",
+          "FL",
+          "RL"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.6893957924968284,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.689016209511298,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "RR",
+          "RL",
+          "FL",
+          "FR"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.7927463908706307,
+        "rejects": 0
+      },
+      {
+        "order": [
+          "RR",
+          "RL",
+          "FR",
+          "FL"
+        ],
+        "completed": 4,
+        "failed": false,
+        "max_drift_mm": 3.941836307658305,
+        "rejects": 0
+      }
+    ]
+  },
+  "speed": {
+    "failures": 0,
+    "causes": {},
+    "rejected_ticks": 0,
+    "changed_order": 0,
+    "rows": [],
+    "sqp_reject_checks": {},
+    "velocity_scores": [
+      {
+        "target_m": 0.5,
+        "command_mps": 0.012820512820512822,
+        "scores_slow_medium_fast": [
+          0.2685485780239105,
+          0.19591978192329407,
+          0.17155013978481293
+        ],
+        "rolling_scores": [
+          0.8257063627243042,
+          0.5994811058044434,
+          0.3419494330883026
+        ],
+        "cruise_rolling_scores": [
+          0.9987837672233582,
+          0.6730141043663025,
+          0.2195700854063034
+        ]
+      },
+      {
+        "target_m": 0.75,
+        "command_mps": 0.012820512820512822,
+        "scores_slow_medium_fast": [
+          0.2085612565279007,
+          0.13044436275959015,
+          0.09593921154737473
+        ],
+        "rolling_scores": [
+          0.9044151902198792,
+          0.6275652647018433,
+          0.2855180501937866
+        ],
+        "cruise_rolling_scores": [
+          0.9990116357803345,
+          0.6714729070663452,
+          0.21806709468364716
+        ]
+      },
+      {
+        "target_m": 1.0,
+        "command_mps": 0.012820512820512822,
+        "scores_slow_medium_fast": [
+          0.1991150826215744,
+          0.10241270810365677,
+          0.06330519169569016
+        ],
+        "rolling_scores": [
+          0.9230101704597473,
+          0.6031233668327332,
+          0.19209226965904236
+        ],
+        "cruise_rolling_scores": [
+          0.9990812540054321,
+          0.6703459024429321,
+          0.21698155999183655
+        ]
+      },
+      {
+        "target_m": 0.5,
+        "command_mps": 0.017094017094017096,
+        "scores_slow_medium_fast": [
+          0.3156884014606476,
+          0.26223593950271606,
+          0.23078653216362
+        ],
+        "rolling_scores": [
+          0.68914395570755,
+          0.7535251975059509,
+          0.5715595483779907
+        ],
+        "cruise_rolling_scores": [
+          0.7213074564933777,
+          0.9986144304275513,
+          0.6691215634346008
+        ]
+      },
+      {
+        "target_m": 0.75,
+        "command_mps": 0.017094017094017096,
+        "scores_slow_medium_fast": [
+          0.2755998969078064,
+          0.20688974857330322,
+          0.16258737444877625
+        ],
+        "rolling_scores": [
+          0.6959785223007202,
+          0.8176712989807129,
+          0.5911287069320679
+        ],
+        "cruise_rolling_scores": [
+          0.7243176102638245,
+          0.9985448718070984,
+          0.6649419665336609
+        ]
+      },
+      {
+        "target_m": 1.0,
+        "command_mps": 0.017094017094017096,
+        "scores_slow_medium_fast": [
+          0.18863661587238312,
+          0.12909506261348724,
+          0.10827963054180145
+        ],
+        "rolling_scores": [
+          0.7036341428756714,
+          0.881219208240509,
+          0.5939463973045349
+        ],
+        "cruise_rolling_scores": [
+          0.7251246571540833,
+          0.9982615113258362,
+          0.6633175015449524
+        ]
+      },
+      {
+        "target_m": 0.5,
+        "command_mps": 0.02136752136752137,
+        "scores_slow_medium_fast": [
+          0.23737123608589172,
+          0.1989591270685196,
+          0.19473566114902496
+        ],
+        "rolling_scores": [
+          0.48460930585861206,
+          0.6053310036659241,
+          0.6065135598182678
+        ],
+        "cruise_rolling_scores": [
+          0.25266069173812866,
+          0.7213662266731262,
+          0.9970008730888367
+        ]
+      },
+      {
+        "target_m": 0.75,
+        "command_mps": 0.02136752136752137,
+        "scores_slow_medium_fast": [
+          0.24325095117092133,
+          0.20448262989521027,
+          0.2049991488456726
+        ],
+        "rolling_scores": [
+          0.47803759574890137,
+          0.6818041801452637,
+          0.7420969009399414
+        ],
+        "cruise_rolling_scores": [
+          0.25763288140296936,
+          0.7292349338531494,
+          0.9970965385437012
+        ]
+      },
+      {
+        "target_m": 1.0,
+        "command_mps": 0.02136752136752137,
+        "scores_slow_medium_fast": [
+          0.22702255845069885,
+          0.18630154430866241,
+          0.1741131991147995
+        ],
+        "rolling_scores": [
+          0.3937484920024872,
+          0.6567720174789429,
+          0.7637757658958435
+        ],
+        "cruise_rolling_scores": [
+          0.2587704360485077,
+          0.7311817407608032,
+          0.9972649812698364
+        ]
+      }
+    ],
+    "own_command_wins": 9,
+    "own_cruise_trajectory_wins": 9
+  },
+  "window": {
+    "failures": 0,
+    "causes": {},
+    "rejected_ticks": 0,
+    "changed_order": 0,
+    "rows": [],
+    "sqp_reject_checks": {},
+    "velocity_scores": [
+      {
+        "target_m": 0.5,
+        "command_mps": 0.012820512820512822,
+        "scores_slow_medium_fast": [
+          0.2685485780239105,
+          0.19591978192329407,
+          0.17155013978481293
+        ],
+        "rolling_scores": [
+          0.8257063627243042,
+          0.5994811058044434,
+          0.3419494330883026
+        ],
+        "cruise_rolling_scores": [
+          0.9987837672233582,
+          0.6730141043663025,
+          0.2195700854063034
+        ]
+      },
+      {
+        "target_m": 0.75,
+        "command_mps": 0.012820512820512822,
+        "scores_slow_medium_fast": [
+          0.2085612565279007,
+          0.13044436275959015,
+          0.09593921154737473
+        ],
+        "rolling_scores": [
+          0.9044151902198792,
+          0.6275652647018433,
+          0.2855180501937866
+        ],
+        "cruise_rolling_scores": [
+          0.9990116357803345,
+          0.6714729070663452,
+          0.21806709468364716
+        ]
+      },
+      {
+        "target_m": 1.0,
+        "command_mps": 0.012820512820512822,
+        "scores_slow_medium_fast": [
+          0.1991150826215744,
+          0.10241270810365677,
+          0.06330519169569016
+        ],
+        "rolling_scores": [
+          0.9230101704597473,
+          0.6031233668327332,
+          0.19209226965904236
+        ],
+        "cruise_rolling_scores": [
+          0.9990812540054321,
+          0.6703459024429321,
+          0.21698155999183655
+        ]
+      },
+      {
+        "target_m": 0.5,
+        "command_mps": 0.017094017094017096,
+        "scores_slow_medium_fast": [
+          0.3156884014606476,
+          0.26223593950271606,
+          0.23078653216362
+        ],
+        "rolling_scores": [
+          0.68914395570755,
+          0.7535251975059509,
+          0.5715595483779907
+        ],
+        "cruise_rolling_scores": [
+          0.7213074564933777,
+          0.9986144304275513,
+          0.6691215634346008
+        ]
+      },
+      {
+        "target_m": 0.75,
+        "command_mps": 0.017094017094017096,
+        "scores_slow_medium_fast": [
+          0.2755998969078064,
+          0.20688974857330322,
+          0.16258737444877625
+        ],
+        "rolling_scores": [
+          0.6959785223007202,
+          0.8176712989807129,
+          0.5911287069320679
+        ],
+        "cruise_rolling_scores": [
+          0.7243176102638245,
+          0.9985448718070984,
+          0.6649419665336609
+        ]
+      },
+      {
+        "target_m": 1.0,
+        "command_mps": 0.017094017094017096,
+        "scores_slow_medium_fast": [
+          0.18863661587238312,
+          0.12909506261348724,
+          0.10827963054180145
+        ],
+        "rolling_scores": [
+          0.7036341428756714,
+          0.881219208240509,
+          0.5939463973045349
+        ],
+        "cruise_rolling_scores": [
+          0.7251246571540833,
+          0.9982615113258362,
+          0.6633175015449524
+        ]
+      },
+      {
+        "target_m": 0.5,
+        "command_mps": 0.02136752136752137,
+        "scores_slow_medium_fast": [
+          0.23737123608589172,
+          0.1989591270685196,
+          0.19473566114902496
+        ],
+        "rolling_scores": [
+          0.48460930585861206,
+          0.6053310036659241,
+          0.6065135598182678
+        ],
+        "cruise_rolling_scores": [
+          0.25266069173812866,
+          0.7213662266731262,
+          0.9970008730888367
+        ]
+      },
+      {
+        "target_m": 0.75,
+        "command_mps": 0.02136752136752137,
+        "scores_slow_medium_fast": [
+          0.24325095117092133,
+          0.20448262989521027,
+          0.2049991488456726
+        ],
+        "rolling_scores": [
+          0.47803759574890137,
+          0.6818041801452637,
+          0.7420969009399414
+        ],
+        "cruise_rolling_scores": [
+          0.25763288140296936,
+          0.7292349338531494,
+          0.9970965385437012
+        ]
+      },
+      {
+        "target_m": 1.0,
+        "command_mps": 0.02136752136752137,
+        "scores_slow_medium_fast": [
+          0.22702255845069885,
+          0.18630154430866241,
+          0.1741131991147995
+        ],
+        "rolling_scores": [
+          0.3937484920024872,
+          0.6567720174789429,
+          0.7637757658958435
+        ],
+        "cruise_rolling_scores": [
+          0.2587704360485077,
+          0.7311817407608032,
+          0.9972649812698364
+        ]
+      }
+    ],
+    "own_command_wins": 9,
+    "own_cruise_trajectory_wins": 9,
+    "same_motion": true,
+    "max_reward_delta_error": 1.341104507446289e-07
+  },
+  "random": {
+    "failures": 1,
+    "causes": {
+      "landing_dx": 1
+    },
+    "rejected_ticks": 0,
+    "changed_order": 0,
+    "rows": [
+      {
+        "tick": 1122,
+        "row": 2,
+        "episode": 0,
+        "order": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "previous": [
+          "RR",
+          "FR",
+          "RL",
+          "FL"
+        ],
+        "phase": "land",
+        "leg": "RL",
+        "sqp_failed_checks": null,
+        "causes": [
+          "landing_dx"
+        ],
+        "completed": 18,
+        "stride_mm": 100.0,
+        "landing_dx_mm": 89.31469917297363,
+        "peak_mm": 20.06075531244278,
+        "wait": 8,
+        "stance_mm": [
+          8.477245899813465,
+          5.704097205856735,
+          7.375122766108775,
+          5.165431960257517
+        ],
+        "loads_N": [
+          61.4146842956543,
+          17.124256134033203,
+          1.571059226989746,
+          67.05451202392578
+        ],
+        "route": 0,
+        "lift_offset_mm": 8.394539570668655,
+        "touchdown_offset_mm": -2.2907612563577118,
+        "support_dx_mm": 6.1348676681518555
+      }
+    ],
+    "sqp_reject_checks": {}
+  },
+  "trained": {
+    "failures": 0,
+    "causes": {},
+    "rejected_ticks": 0,
+    "changed_order": 0,
+    "rows": [],
+    "sqp_reject_checks": {}
+  },
+  "rule": {
+    "failures": 0,
+    "causes": {},
+    "rejected_ticks": 0,
+    "changed_order": 0,
+    "rows": [],
+    "sqp_reject_checks": {}
+  },
+  "audit": {
+    "failures": 4,
+    "causes": {
+      "rejected": 4
+    },
+    "rejected_ticks": 16,
+    "changed_order": 1,
+    "rows": [
+      {
+        "tick": 99,
+        "row": 4,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FR",
+          "RR",
+          "FL"
+        ],
+        "previous": null,
+        "phase": "swing",
+        "leg": "FR",
+        "sqp_failed_checks": [
+          "ground"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 42.901084899902344,
+        "landing_dx_mm": 40.81320762634277,
+        "peak_mm": 18.953725695610046,
+        "wait": 0,
+        "stance_mm": [
+          2.332605402409596,
+          2.5892483338036554,
+          3.4557357928666983,
+          2.7201700500700796
+        ],
+        "loads_N": [
+          80.14633178710938,
+          0.0,
+          3.4075751304626465,
+          60.98577880859375
+        ],
+        "route": 4
+      },
+      {
+        "tick": 113,
+        "row": 2,
+        "episode": 0,
+        "order": [
+          "RL",
+          "FR",
+          "FL",
+          "RR"
+        ],
+        "previous": null,
+        "phase": "land",
+        "leg": "FR",
+        "sqp_failed_checks": [
+          "joints"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 1,
+        "stride_mm": 41.04609966278076,
+        "landing_dx_mm": 38.708895444869995,
+        "peak_mm": 18.918685615062714,
+        "wait": 8,
+        "stance_mm": [
+          2.3314775848381317,
+          2.5417918108755972,
+          3.447994127297784,
+          3.727527353230798
+        ],
+        "loads_N": [
+          48.202945709228516,
+          0.9876246452331543,
+          3.480231285095215,
+          63.92186737060547
+        ],
+        "route": 4
+      },
+      {
+        "tick": 125,
+        "row": 2,
+        "episode": 1,
+        "order": null,
+        "previous": null,
+        "phase": "start",
+        "leg": null,
+        "sqp_failed_checks": [
+          "joints",
+          "ground"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 0,
+        "stride_mm": 0.0,
+        "landing_dx_mm": 0.0,
+        "peak_mm": 0.0,
+        "wait": 0,
+        "stance_mm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "loads_N": [
+          78.32474517822266,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "route": 4
+      },
+      {
+        "tick": 397,
+        "row": 6,
+        "episode": 0,
+        "order": [
+          "RL",
+          "RR",
+          "FL",
+          "FR"
+        ],
+        "previous": [
+          "FL",
+          "RL",
+          "FR",
+          "RR"
+        ],
+        "phase": "swing",
+        "leg": "FL",
+        "sqp_failed_checks": [
+          "ground"
+        ],
+        "causes": [
+          "rejected"
+        ],
+        "completed": 6,
+        "stride_mm": 77.64273262023926,
+        "landing_dx_mm": 75.57594776153564,
+        "peak_mm": 18.925949931144714,
+        "wait": 0,
+        "stance_mm": [
+          5.817845749388003,
+          5.528970668666716,
+          3.4746905332288733,
+          3.802658340480457
+        ],
+        "loads_N": [
+          0.0,
+          58.92580032348633,
+          55.5187873840332,
+          3.5057148933410645
+        ],
+        "route": 4
+      }
+    ],
+    "sqp_reject_checks": {
+      "ground": 9,
+      "joints": 12,
+      "solver": 3,
+      "force": 2
+    },
+    "same_trajectory": true
+  }
+}

@@ -8,7 +8,7 @@ from go2_n3_backend import FastHybrid
 from go2_sac_env import Go2AugMPCEnvCfg, Go2SACEnv
 from go2_tracking_env import TrackingEnv
 
-from crocoddyl_batched_mpc.horizontal import Horizontal, footholds
+from crocoddyl_batched_mpc.horizontal import CrawlSpeed, Horizontal, footholds, requested_velocity
 from crocoddyl_batched_mpc.result import MPCResult
 
 
@@ -25,6 +25,7 @@ class HorizontalHybrid(FastHybrid):
         yield 1, r, self.height.forces
         pending = (~(self.first.usable | r.usable)).nonzero().flatten()
         for ids in pending.split(8):
+            self.retry_ids = ids
             n = len(ids)
             index = torch.cat((ids, ids[:1].expand(8 - n)))
             subset = tuple(t.index_select(0, index) for t in args)
@@ -80,6 +81,20 @@ def make_env(device, n, record):
 
 class HorizontalEnv(TrackingEnv):
     guard = True
+    speed = None
+    speed_window = 19
+    speed_history = None
+
+    def _reset_idx(self, ids):
+        super()._reset_idx(ids)
+        if self.speed_history is not None:
+            self.speed_history.reset(ids)
+
+    def _obs(self):
+        obs = super()._obs()
+        if self.speed is not None:
+            obs[:, -2:] = requested_velocity(obs[:, :2], self.target, self.speed)
+        return obs
 
     def __init__(self, *args, **kw):
         super().__init__(*args, **kw)
@@ -110,7 +125,7 @@ class HorizontalEnv(TrackingEnv):
         )
         xy = self._state()[:, :2]
         mm, final, order = footholds(
-            xy, self.target, self.previous_stride, self.prev, guard=self.guard
+            xy, self.target, self.previous_stride, self.prev, guard=self.guard, speed=self.speed
         )
         choice = (order[:, None] == c.orders).all(2).long().argmax(1)
         c.choice.copy_(torch.where(edge, choice, c.choice))
@@ -143,6 +158,13 @@ class HorizontalEnv(TrackingEnv):
 
     def _get_rewards(self):
         reward = super()._get_rewards() - 3 * self.c.failed.float()
+        if self.speed is not None:
+            v, cmd = self.transition["velocity"], self.transition["desired"]
+            if self.speed_history is None:
+                self.speed_history = CrawlSpeed(v, self.speed_window)
+            score = self.speed_history.score(v, cmd)
+            reward = reward - torch.exp(-(v - cmd).norm(dim=1) / self.vmax) + score
+            self.transition["speed_score"] = score
         self.transition.update(
             reward=reward,
             selected=self.selected,

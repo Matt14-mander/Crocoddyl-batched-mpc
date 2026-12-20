@@ -22,15 +22,34 @@ def run(args):
     load_frozen(tmp.name)
     train = args.mode == "train"
     evaluate = args.mode in ("rule", "random", "trained")
-    n = 3 if evaluate else args.count
+    n = (9 if args.speeds else 3) if evaluate else args.count
     env = make_env(args.device, n, evaluate)
+    if args.speeds:
+        from crocoddyl_batched_mpc.goal_tracking import RAPID_PERIOD_S
+
+        env.speed_window = args.speed_window
+        env.speed = (
+            env.target.new_tensor([0.06, 0.08, 0.10]).repeat_interleave(3).repeat((n + 8) // 9)[:n]
+            / RAPID_PERIOD_S
+        )
     env.guard = not args.unrestricted
     try:
         env.reset(seed=37)
         env.episode.zero_()
+        if args.capture:
+            from go2_n5_capture import attach
+
+            save_capture = attach(env)
         torch.manual_seed(37)
         agent = SAC(args.device, obs=65, actions=10)
         if args.mode == "trained":
+            if args.checkpoint.name == "frozen.pt":
+                import hashlib
+
+                from report_go2_n5 import SHA256
+
+                if hashlib.sha256(args.checkpoint.read_bytes()).hexdigest() != SHA256:
+                    raise ValueError("N4 frozen checkpoint SHA-256 mismatch")
             agent.restore(torch.load(args.checkpoint, weights_only=True))
         rng = torch.Generator(device=args.device).manual_seed(37)
         rows = env.rows
@@ -44,7 +63,7 @@ def run(args):
         prev = None
         start = time.perf_counter()
         for k in range(steps):
-            if not evaluate and not train and k == 5:
+            if not evaluate and not train and not args.all_orders and k == 5:
                 state = [
                     env.episode,
                     env.prev,
@@ -62,7 +81,10 @@ def run(args):
                 warm = time.perf_counter()
             obs = env._obs()
             with torch.no_grad():
-                if args.mode == "rule":
+                if args.all_orders:
+                    a = torch.zeros_like(env.prev)
+                    a[:, 6:] = env.c.orders.argsort(1).float() / 1.5 - 1
+                elif args.mode == "rule":
                     a = torch.zeros_like(env.prev)
                     a[:, 6:] = a.new_tensor([-0.3, 0.9, -0.9, 0.3])
                 elif args.mode == "trained" or (train and k >= 8):
@@ -153,6 +175,8 @@ def run(args):
                 break
         torch.cuda.synchronize()
         wall = time.perf_counter() - start
+        if args.capture:
+            save_capture(args.out.with_suffix(".motion.pt"))
         stats = torch.stack(summaries).cpu()
         routes = torch.stack([r for r, _ in env.m.history]).cpu()
         ms = torch.tensor([t for _, t in env.m.history])
@@ -185,7 +209,40 @@ def run(args):
             )
             raw = {k: v.cpu() for k, v in data.items()}
             torch.save(raw, args.out.with_suffix(".trace.pt"))
-            result["runs"] = summarize(raw)["runs"]
+            if args.speeds:
+                result["runs"] = []
+                for offset in range(0, n, 3):
+                    group = {
+                        key: (
+                            value[:, offset : offset + 3]
+                            if key in ("ticks", "log")
+                            else value[offset : offset + 3]
+                            if value.ndim
+                            else value
+                        )
+                        for key, value in raw.items()
+                    }
+                    for j, row in enumerate(summarize(group)["runs"]):
+                        log = group["log"][:, j]
+                        log = log[log[:, 0].bool()]
+                        cruise = [
+                            v
+                            for mm, v in zip(row["stride_mm"], row["cycle_mps"], strict=True)
+                            if abs(mm - 1000 * RAPID_PERIOD_S * float(env.speed[offset + j])) < 1e-4
+                        ]
+                        row.update(
+                            command_mps=float(env.speed[offset + j]),
+                            command_cruise_mps=sum(cruise) / len(cruise) if cruise else None,
+                            cruise_cycles=len(cruise),
+                            timeout=bool(group["timeout"][j]),
+                            failed=bool(group["failed"][j]),
+                            fallback=int(group["fallback"][j]),
+                            vx_mae_mps=float((log[:, 1] - log[:, 2]).abs().mean()),
+                            mean_reward=float(log[:, 3].mean()),
+                        )
+                        result["runs"].append(row)
+            else:
+                result["runs"] = summarize(raw)["runs"]
             result["passed"] = all(r["rapid_passed"] for r in result["runs"])
         else:
             result["transitions_s"] = (steps - 6) * n / (start + wall - warm)
@@ -227,12 +284,18 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--mode", choices=["rule", "random", "trained", "probe", "train"], required=True)
     p.add_argument("--unrestricted", action="store_true")
+    p.add_argument("--capture", action="store_true")
+    p.add_argument("--speeds", action="store_true")
+    p.add_argument("--speed-window", type=int, choices=(1, 19), default=19)
+    p.add_argument("--all-orders", action="store_true")
     p.add_argument("--steps", type=int, default=32)
     p.add_argument("--count", type=int, default=8)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--checkpoint", type=Path)
     AppLauncher.add_app_launcher_args(p)
     args = p.parse_args()
+    if args.all_orders and not (args.mode == "probe" and args.count == 24 and args.unrestricted):
+        p.error("--all-orders requires --mode probe --count 24 --unrestricted")
     if args.mode == "trained" and args.checkpoint is None:
         p.error("trained evaluation requires --checkpoint")
     if (

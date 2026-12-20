@@ -5,11 +5,43 @@ from itertools import permutations
 import torch
 
 from .crawl_tensor import TensorCrawl, forward_profiles, templates
-from .goal_tracking import straight_stride
+from .goal_tracking import RAPID_PERIOD_S, straight_stride, velocity_command
 
 
-def footholds(xy, goal, previous, action, *, guard=True):
+def requested_velocity(xy, goal, speed):
+    """Per-row cruise command in m/s, with the same braking law as N4."""
+    return velocity_command(xy, goal, speed[:, None], 0.55 / RAPID_PERIOD_S)
+
+
+def speed_score(velocity, desired):
+    """Fixed 5 mm/s bandwidth so identical errors cost the same across commands."""
+    return torch.exp(-0.5 * ((velocity - desired) / 0.005).square().sum(1))
+
+
+class CrawlSpeed:
+    """Causal mean tracking error over one measured crawl cycle at 4 Hz."""
+
+    def __init__(self, like, window=19):
+        self.errors = like.new_zeros((len(like), window, 2))
+        self.count = torch.zeros(len(like), device=like.device, dtype=torch.long)
+        self.rows = torch.arange(len(like), device=like.device)
+
+    def reset(self, ids):
+        self.errors[ids] = 0
+        self.count[ids] = 0
+
+    def score(self, v, cmd):
+        window = self.errors.shape[1]
+        self.errors[self.rows, self.count % window] = v - cmd
+        self.count += 1
+        error = self.errors.sum(1) / self.count.clamp_max(window)[:, None]
+        return speed_score(error, 0.0)
+
+
+def footholds(xy, goal, previous, action, *, guard=True, speed=None):
     mm, finish = straight_stride(xy, goal, previous, rapid=True)
+    if speed is not None:
+        mm = torch.where(finish, mm, torch.minimum(mm, speed * (1000 * RAPID_PERIOD_S)))
     # Bounded longitudinal speed residual. The final cycle closes the measured distance.
     mm = torch.where(finish, mm, (mm + action[:, 0] * 8).clamp(20, 100))
     order = action[:, 6:].argsort(dim=1, stable=True)
