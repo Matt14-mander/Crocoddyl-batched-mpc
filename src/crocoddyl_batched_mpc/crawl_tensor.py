@@ -24,14 +24,23 @@ def level_ik(model, base, feet):
 
 
 def templates(
-    model, strides, mirrored, *, shift_ticks=50, swing_ticks=50, land_ticks=20, support=0.75
+    model,
+    strides,
+    mirrored,
+    *,
+    shift_ticks=50,
+    swing_ticks=50,
+    land_ticks=20,
+    support=0.75,
+    order=None,
 ):
     """Generate nominal two-cycle transfer, swing and center samples in parallel."""
     if model.dt != 0.02:
         raise ValueError("crawl requires 20 ms nodes")
     q = model.reference_configuration
     device = q.device
-    order = torch.tensor([2, 0, 3, 1], device=device) ^ mirrored[:, None].long()
+    if order is None:
+        order = torch.tensor([2, 0, 3, 1], device=device) ^ mirrored[:, None].long()
     seq = order.repeat(1, 2)
     foot = torch.arange(4, device=device)
     moving = seq[:, :, None] == foot

@@ -1,0 +1,25 @@
+{
+  "mode": "probe",
+  "n": 8,
+  "steps": 32,
+  "wall_s": 53.59231020000152,
+  "transitions": 256,
+  "routes": [
+    3099,
+    61,
+    0,
+    24,
+    16
+  ],
+  "median_ms": 16.822999954223633,
+  "p95_ms": 624.59814453125,
+  "peak_mib": 292.828125,
+  "failures": 4,
+  "drift_mm": 56.544523944157376,
+  "decisions": 19,
+  "landings": 43,
+  "mean_dx": 0.08285375311970711,
+  "updates": 0,
+  "transitions_s": 4.806886956358441,
+  "passed": false
+}
