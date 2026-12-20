@@ -41,14 +41,14 @@ class ContactPreviewGraph:
     The first call warms up and captures on a side stream.
     """
 
-    def __init__(self, tracker, horizon=5):
+    def __init__(self, tracker, horizon=5, *, correction=0):
         if tracker.device.type != "cuda":
             raise ValueError("CUDA tracker required")
         local = copy(tracker)
         solve = torch.ops.contact_preview.small_solve
         local._maps = partial(local.model.control_affine_dynamics, kkt_solver=solve)
         local._physics = partial(local._raw_physics, kkt_solver=solve)
-        self.solver = ContactPreviewMPC(local, horizon, batch_checks=True)
+        self.solver = ContactPreviewMPC(local, horizon, batch_checks=True, correction=correction)
         self.model = local.model
         self.constraints = local.constraints
         self.warm = self.solver.warm

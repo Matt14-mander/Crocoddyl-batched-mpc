@@ -1,0 +1,2302 @@
+[
+  {
+    "snapshot": "h5_t39",
+    "variant": 0,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      5,
+      5,
+      5
+    ],
+    "min_z_mm": [
+      0.6110261559564567,
+      0.6018130244292152,
+      0.6019430567449635
+    ],
+    "terminal_RL_mm": [
+      18.310034876692445,
+      18.30663603788943,
+      18.306523849470068
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 23.51206398010254
+  },
+  {
+    "snapshot": "h5_t39",
+    "variant": 0,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.6110261582644161,
+      0.6018130272745503,
+      0.6019430595905206
+    ],
+    "terminal_RL_mm": [
+      18.31003444824408,
+      18.306635591621657,
+      18.306523403290086
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 16.22327995300293
+  },
+  {
+    "snapshot": "h5_t50",
+    "variant": 0,
+    "start": "warm",
+    "accepted": [
+      false,
+      false,
+      false
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      3,
+      3,
+      3
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      -5.057037120105246,
+      -5.051353491444921,
+      -5.049735336948413
+    ],
+    "terminal_RL_mm": [
+      -5.057037120105246,
+      -5.051353491444921,
+      -5.049735336948413
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 16.012800216674805
+  },
+  {
+    "snapshot": "h5_t50",
+    "variant": 0,
+    "start": "cold",
+    "accepted": [
+      false,
+      false,
+      false
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      3,
+      3,
+      3
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      -5.057064977612158,
+      -5.051380896239522,
+      -5.0497629252505565
+    ],
+    "terminal_RL_mm": [
+      -5.057064977612158,
+      -5.051380896239522,
+      -5.0497629252505565
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 16.696816444396973
+  },
+  {
+    "snapshot": "h5_t39",
+    "variant": 1,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      5,
+      5,
+      5
+    ],
+    "min_z_mm": [
+      0.6110261560834385,
+      0.6018130245768194,
+      0.6019430568972584
+    ],
+    "terminal_RL_mm": [
+      18.310034854625236,
+      18.306636015068683,
+      18.306523826353782
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 24.242687225341797
+  },
+  {
+    "snapshot": "h5_t39",
+    "variant": 1,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.6110261583015808,
+      0.6018130273140743,
+      0.6019430596247433
+    ],
+    "terminal_RL_mm": [
+      18.310034443832667,
+      18.306635586936903,
+      18.30652339918659
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 16.498687744140625
+  },
+  {
+    "snapshot": "h5_t50",
+    "variant": 1,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      12,
+      11,
+      12
+    ],
+    "min_z_mm": [
+      -1.7954086860308693,
+      -1.7957143327859137,
+      -1.7957545577753642
+    ],
+    "terminal_RL_mm": [
+      -1.7954086860308693,
+      -1.7957143327859137,
+      -1.7957545577753642
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 16.452608108520508
+  },
+  {
+    "snapshot": "h5_t50",
+    "variant": 1,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      14,
+      13,
+      13
+    ],
+    "min_z_mm": [
+      -1.7954086858233131,
+      -1.7957143308315326,
+      -1.7957545567027222
+    ],
+    "terminal_RL_mm": [
+      -1.7954086858233131,
+      -1.7957143308315326,
+      -1.7957545567027222
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 16.630271911621094
+  },
+  {
+    "snapshot": "h5_t39",
+    "variant": 2,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      5,
+      5,
+      5
+    ],
+    "min_z_mm": [
+      0.6110261560855756,
+      0.6018130245811215,
+      0.6019430569018935
+    ],
+    "terminal_RL_mm": [
+      18.31003485435112,
+      18.306636014646106,
+      18.306523825809386
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 33.45817756652832
+  },
+  {
+    "snapshot": "h5_t39",
+    "variant": 2,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.6110261583058274,
+      0.6018130273166,
+      0.6019430596283792
+    ],
+    "terminal_RL_mm": [
+      18.310034443398905,
+      18.306635586595455,
+      18.30652339898464
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 16.85862445831299
+  },
+  {
+    "snapshot": "h5_t50",
+    "variant": 2,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      2,
+      0,
+      0
+    ],
+    "iterations": [
+      16,
+      16,
+      16
+    ],
+    "min_z_mm": [
+      -0.2272582289380709,
+      -0.22710948501508677,
+      -0.22703392366466013
+    ],
+    "terminal_RL_mm": [
+      3.0513505026114887,
+      3.050973732976414,
+      3.0509175386194687
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 17.173952102661133
+  },
+  {
+    "snapshot": "h5_t50",
+    "variant": 2,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      13,
+      12,
+      12
+    ],
+    "min_z_mm": [
+      -0.2272582288700975,
+      -0.2271094850231914,
+      -0.22703392338491168
+    ],
+    "terminal_RL_mm": [
+      3.0513504979368666,
+      3.050973732750734,
+      3.050917538359399
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 16.763343811035156
+  },
+  {
+    "snapshot": "h5_t39",
+    "variant": 3,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      6,
+      6,
+      6
+    ],
+    "min_z_mm": [
+      0.6116155625016384,
+      0.6024386190312259,
+      0.6025687723594519
+    ],
+    "terminal_RL_mm": [
+      19.441954051935884,
+      19.434659839709823,
+      19.434518623304115
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 35.938302993774414
+  },
+  {
+    "snapshot": "h5_t39",
+    "variant": 3,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      6,
+      6,
+      6
+    ],
+    "min_z_mm": [
+      0.6116155620718156,
+      0.6024386185818909,
+      0.6025687719111716
+    ],
+    "terminal_RL_mm": [
+      19.441954051599904,
+      19.434659837673646,
+      19.434518621222587
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 31.912960052490234
+  },
+  {
+    "snapshot": "h5_t50",
+    "variant": 3,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      8,
+      8,
+      8
+    ],
+    "min_z_mm": [
+      -1.9472409517037326,
+      -1.9472499927322418,
+      -1.947246444240075
+    ],
+    "terminal_RL_mm": [
+      -1.9472409517037326,
+      -1.9472499927322418,
+      -1.947246444240075
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 33.18732833862305
+  },
+  {
+    "snapshot": "h5_t50",
+    "variant": 3,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      8,
+      8,
+      8
+    ],
+    "min_z_mm": [
+      -1.9472345911456523,
+      -1.947243743394167,
+      -1.9472401576068887
+    ],
+    "terminal_RL_mm": [
+      -1.9472345911456523,
+      -1.947243743394167,
+      -1.9472401576068887
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 33.8918399810791
+  },
+  {
+    "snapshot": "h5_t39",
+    "variant": 4,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      5,
+      5,
+      5
+    ],
+    "min_z_mm": [
+      0.6110261559564567,
+      0.6018130244292152,
+      0.6019430567449635
+    ],
+    "terminal_RL_mm": [
+      18.310034876692445,
+      18.30663603788943,
+      18.306523849470068
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 32.5166072845459
+  },
+  {
+    "snapshot": "h5_t39",
+    "variant": 4,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.6110261582644161,
+      0.6018130272745503,
+      0.6019430595905206
+    ],
+    "terminal_RL_mm": [
+      18.31003444824408,
+      18.306635591621657,
+      18.306523403290086
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 32.52889633178711
+  },
+  {
+    "snapshot": "h5_t50",
+    "variant": 4,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      8,
+      8,
+      8
+    ],
+    "min_z_mm": [
+      -1.9472409517037326,
+      -1.9472499927322418,
+      -1.947246444240075
+    ],
+    "terminal_RL_mm": [
+      -1.9472409517037326,
+      -1.9472499927322418,
+      -1.947246444240075
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 32.26931190490723
+  },
+  {
+    "snapshot": "h5_t50",
+    "variant": 4,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      8,
+      8,
+      8
+    ],
+    "min_z_mm": [
+      -1.9472345911456523,
+      -1.947243743394167,
+      -1.9472401576068887
+    ],
+    "terminal_RL_mm": [
+      -1.9472345911456523,
+      -1.947243743394167,
+      -1.9472401576068887
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 32.24320030212402
+  },
+  {
+    "snapshot": "h10_t39",
+    "variant": 0,
+    "start": "warm",
+    "accepted": [
+      false,
+      false,
+      false
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      3,
+      3,
+      3
+    ],
+    "iterations": [
+      6,
+      6,
+      6
+    ],
+    "min_z_mm": [
+      -3.053576859268686,
+      -3.055719168335136,
+      -3.0555338087995265
+    ],
+    "terminal_RL_mm": [
+      -3.053576859268686,
+      -3.055719168335136,
+      -3.0555338087995265
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 30.49420738220215
+  },
+  {
+    "snapshot": "h10_t39",
+    "variant": 0,
+    "start": "cold",
+    "accepted": [
+      false,
+      false,
+      false
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      3,
+      3,
+      3
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      -3.0535785251028513,
+      -3.055720838401277,
+      -3.055535475618709
+    ],
+    "terminal_RL_mm": [
+      -3.0535785251028513,
+      -3.055720838401277,
+      -3.055535475618709
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 23.42912006378174
+  },
+  {
+    "snapshot": "h10_t39",
+    "variant": 1,
+    "start": "warm",
+    "accepted": [
+      false,
+      false,
+      false
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      3,
+      3,
+      3
+    ],
+    "iterations": [
+      6,
+      6,
+      6
+    ],
+    "min_z_mm": [
+      -3.0535770060677034,
+      -3.0557193175366204,
+      -3.0555339557936656
+    ],
+    "terminal_RL_mm": [
+      -3.0535770060677034,
+      -3.0557193175366204,
+      -3.0555339557936656
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 27.26860809326172
+  },
+  {
+    "snapshot": "h10_t39",
+    "variant": 1,
+    "start": "cold",
+    "accepted": [
+      false,
+      false,
+      false
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      3,
+      3,
+      3
+    ],
+    "iterations": [
+      10,
+      10,
+      10
+    ],
+    "min_z_mm": [
+      -3.0535780450038077,
+      -3.0557203429619486,
+      -3.055534991367459
+    ],
+    "terminal_RL_mm": [
+      -3.0535780450038077,
+      -3.0557203429619486,
+      -3.055534991367459
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 24.678911209106445
+  },
+  {
+    "snapshot": "h10_t39",
+    "variant": 2,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      -1.2779615456299798,
+      -1.2780745201498855,
+      -1.2778046245588426
+    ],
+    "terminal_RL_mm": [
+      -1.2779615456299798,
+      -1.2780745201498855,
+      -1.2778046245588426
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 25.52371120452881
+  },
+  {
+    "snapshot": "h10_t39",
+    "variant": 2,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      10,
+      10,
+      10
+    ],
+    "min_z_mm": [
+      -1.2779615362655816,
+      -1.2780745122658865,
+      -1.277804621280687
+    ],
+    "terminal_RL_mm": [
+      -1.2779615362655816,
+      -1.2780745122658865,
+      -1.277804621280687
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 24.095744132995605
+  },
+  {
+    "snapshot": "h10_t39",
+    "variant": 3,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      7,
+      7,
+      7
+    ],
+    "min_z_mm": [
+      0.28248123994903396,
+      0.28249559871926233,
+      0.2825736061571327
+    ],
+    "terminal_RL_mm": [
+      4.27023036087798,
+      4.267085414276534,
+      4.26579251478687
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 48.823808670043945
+  },
+  {
+    "snapshot": "h10_t39",
+    "variant": 3,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      7,
+      7,
+      7
+    ],
+    "min_z_mm": [
+      0.2824812478037231,
+      0.28249560657833683,
+      0.28257361399572356
+    ],
+    "terminal_RL_mm": [
+      4.270230334118677,
+      4.2670853851818205,
+      4.265792487481504
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 47.65286445617676
+  },
+  {
+    "snapshot": "h10_t39",
+    "variant": 4,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      7,
+      7,
+      7
+    ],
+    "min_z_mm": [
+      0.28248123994903396,
+      0.28249559871926233,
+      0.2825736061571327
+    ],
+    "terminal_RL_mm": [
+      4.27023036087798,
+      4.267085414276534,
+      4.26579251478687
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 48.668161392211914
+  },
+  {
+    "snapshot": "h10_t39",
+    "variant": 4,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      7,
+      7,
+      7
+    ],
+    "min_z_mm": [
+      0.2824812478037231,
+      0.28249560657833683,
+      0.28257361399572356
+    ],
+    "terminal_RL_mm": [
+      4.270230334118677,
+      4.2670853851818205,
+      4.265792487481504
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 47.74502372741699
+  },
+  {
+    "snapshot": "h2_t39",
+    "variant": 0,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      5,
+      5,
+      5
+    ],
+    "min_z_mm": [
+      0.9798586588069536,
+      0.9744106205182568,
+      0.9801967852196003
+    ],
+    "terminal_RL_mm": [
+      18.37364937439326,
+      18.37205462622907,
+      18.37364789605206
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 9.715200424194336
+  },
+  {
+    "snapshot": "h2_t39",
+    "variant": 0,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.979858658969962,
+      0.9744106206886205,
+      0.9801967853828863
+    ],
+    "terminal_RL_mm": [
+      18.37364931666585,
+      18.37205456652319,
+      18.37364783856041
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 9.964544296264648
+  },
+  {
+    "snapshot": "h2_t50",
+    "variant": 0,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.3057150468548375,
+      0.3060062283601339,
+      0.30565473128341125
+    ],
+    "terminal_RL_mm": [
+      2.3439341443734216,
+      2.3403829976072767,
+      2.3433230151358178
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 9.158656120300293
+  },
+  {
+    "snapshot": "h2_t50",
+    "variant": 0,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.3057150340446957,
+      0.3060062156139409,
+      0.3056547184479286
+    ],
+    "terminal_RL_mm": [
+      2.343937415890507,
+      2.3403862458094284,
+      2.343326292940345
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 9.20524787902832
+  },
+  {
+    "snapshot": "h2_t39",
+    "variant": 1,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      5,
+      5,
+      5
+    ],
+    "min_z_mm": [
+      0.9798586588128377,
+      0.9744106205242797,
+      0.98019678522554
+    ],
+    "terminal_RL_mm": [
+      18.37364936981059,
+      18.372054621458883,
+      18.37364789145532
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 18.183167457580566
+  },
+  {
+    "snapshot": "h2_t39",
+    "variant": 1,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.9798586589704894,
+      0.9744106206892311,
+      0.980196785383386
+    ],
+    "terminal_RL_mm": [
+      18.373649316485803,
+      18.372054566340086,
+      18.373647838405144
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 9.372159957885742
+  },
+  {
+    "snapshot": "h2_t50",
+    "variant": 1,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.3057150487642546,
+      0.3060062303014144,
+      0.3056547332078996
+    ],
+    "terminal_RL_mm": [
+      2.3439336559532844,
+      2.3403825020887337,
+      2.343322522870533
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 9.161727905273438
+  },
+  {
+    "snapshot": "h2_t50",
+    "variant": 1,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      10,
+      10
+    ],
+    "min_z_mm": [
+      0.3057150342582471,
+      0.306006230876954,
+      0.30565473377880403
+    ],
+    "terminal_RL_mm": [
+      2.3439373646617634,
+      2.340382355178666,
+      2.34332237677215
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 9.559216022491455
+  },
+  {
+    "snapshot": "h2_t39",
+    "variant": 2,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      5,
+      5,
+      5
+    ],
+    "min_z_mm": [
+      0.9798586588128655,
+      0.9744106205242242,
+      0.980196785225651
+    ],
+    "terminal_RL_mm": [
+      18.37364936980418,
+      18.37205462147773,
+      18.373647891481188
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 15.230463981628418
+  },
+  {
+    "snapshot": "h2_t39",
+    "variant": 2,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.9798586589705172,
+      0.9744106206891756,
+      0.9801967853835525
+    ],
+    "terminal_RL_mm": [
+      18.373649316493072,
+      18.37205456631605,
+      18.3736478384032
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 9.911295890808105
+  },
+  {
+    "snapshot": "h2_t50",
+    "variant": 2,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      11,
+      11,
+      11
+    ],
+    "min_z_mm": [
+      0.30572403754808297,
+      0.3060153543857913,
+      0.3056637170555099
+    ],
+    "terminal_RL_mm": [
+      2.9975794413391323,
+      2.9975415542898567,
+      2.9975770572916174
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 9.760255813598633
+  },
+  {
+    "snapshot": "h2_t50",
+    "variant": 2,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      2,
+      2,
+      2
+    ],
+    "iterations": [
+      16,
+      16,
+      16
+    ],
+    "min_z_mm": [
+      0.30572403525463976,
+      0.3060153520505482,
+      0.3056637147478558
+    ],
+    "terminal_RL_mm": [
+      2.9975804681740548,
+      2.9975426007926576,
+      2.9975780914471284
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 9.819647789001465
+  },
+  {
+    "snapshot": "h2_t39",
+    "variant": 3,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      6,
+      6,
+      6
+    ],
+    "min_z_mm": [
+      0.9799173906738234,
+      0.9744706289905314,
+      0.9802554380745065
+    ],
+    "terminal_RL_mm": [
+      18.451881444789375,
+      18.450031984766163,
+      18.45189172130915
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 20.281856536865234
+  },
+  {
+    "snapshot": "h2_t39",
+    "variant": 3,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      6,
+      6,
+      6
+    ],
+    "min_z_mm": [
+      0.9799173906738234,
+      0.9744706289905869,
+      0.98025543807434
+    ],
+    "terminal_RL_mm": [
+      18.45188144478241,
+      18.450031984758308,
+      18.45189172130085
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 17.77510356903076
+  },
+  {
+    "snapshot": "h2_t50",
+    "variant": 3,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      5,
+      5,
+      5
+    ],
+    "min_z_mm": [
+      0.3057871324049499,
+      0.3060782396513695,
+      0.30572676501813834
+    ],
+    "terminal_RL_mm": [
+      2.3001816252068705,
+      2.296677849689066,
+      2.2995553145795933
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 18.31372833251953
+  },
+  {
+    "snapshot": "h2_t50",
+    "variant": 3,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      5,
+      5,
+      5
+    ],
+    "min_z_mm": [
+      0.30578713240461686,
+      0.30607823965114744,
+      0.30572676501794405
+    ],
+    "terminal_RL_mm": [
+      2.3001816254642202,
+      2.296677849938228,
+      2.299555314840329
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 18.664447784423828
+  },
+  {
+    "snapshot": "h2_t39",
+    "variant": 4,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      5,
+      5,
+      5
+    ],
+    "min_z_mm": [
+      0.9798586588069536,
+      0.9744106205182568,
+      0.9801967852196003
+    ],
+    "terminal_RL_mm": [
+      18.37364937439326,
+      18.37205462622907,
+      18.37364789605206
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 24.054783821105957
+  },
+  {
+    "snapshot": "h2_t39",
+    "variant": 4,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.979858658969962,
+      0.9744106206886205,
+      0.9801967853828863
+    ],
+    "terminal_RL_mm": [
+      18.37364931666585,
+      18.37205456652319,
+      18.37364783856041
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 17.548799514770508
+  },
+  {
+    "snapshot": "h2_t50",
+    "variant": 4,
+    "start": "warm",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.3057150468548375,
+      0.3060062283601339,
+      0.30565473128341125
+    ],
+    "terminal_RL_mm": [
+      2.3439341443734216,
+      2.3403829976072767,
+      2.3433230151358178
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 18.041279792785645
+  },
+  {
+    "snapshot": "h2_t50",
+    "variant": 4,
+    "start": "cold",
+    "accepted": [
+      true,
+      true,
+      true
+    ],
+    "qp": [
+      true,
+      true,
+      true
+    ],
+    "status": [
+      0,
+      0,
+      0
+    ],
+    "iterations": [
+      9,
+      9,
+      9
+    ],
+    "min_z_mm": [
+      0.3057150340446957,
+      0.3060062156139409,
+      0.3056547184479286
+    ],
+    "terminal_RL_mm": [
+      2.343937415890507,
+      2.3403862458094284,
+      2.343326292940345
+    ],
+    "force_excess_N": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_excess_Nm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 17.744384765625
+  }
+]

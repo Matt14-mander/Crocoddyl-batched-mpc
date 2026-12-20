@@ -16,9 +16,14 @@ class ContactPreviewMPC:
     touchdown (continuous velocity), no impact/reset is applied to the plant.
     """
 
-    def __init__(self, tracker, horizon=5, *, qp_solver=solve_inequality_qp, batch_checks=False):
+    def __init__(
+        self, tracker, horizon=5, *, qp_solver=solve_inequality_qp, batch_checks=False, correction=0
+    ):
         if horizon < 2:
             raise ValueError("need at least two stages")
+        if correction not in range(5):
+            raise ValueError("expected A4 variant 0..4")
+        self.correction = correction
         self.base = tracker
         self.qp_solver = qp_solver
         self.batch_checks = batch_checks
@@ -73,6 +78,38 @@ class ContactPreviewMPC:
     ) -> MPCResult:
         """Optional mark(name) records completed stages without reading device data."""
         problem.validate(x0)
+        initial = self.warm.clone() if self.correction >= 3 else self.warm
+        original = self._pass(problem, x0, initial, None, mark, qp_mark)
+        if self.correction < 3:
+            return original
+        # Static graph computes both passes. Only rejected rows adopt the retry in A4-4.
+        old_forces = self.forces
+        old_warm = self.warm.clone()
+        nominal, candidate = self.nominal
+        first = dict(self.diagnostics) if self.diagnostics is not None else None
+        retry = self._pass(problem, x0, candidate, nominal)
+        if self.correction == 3:
+            return retry
+        use = original.usable
+
+        def keep(a, b):
+            return torch.where(use.view(-1, *([1] * (a.ndim - 1))), a, b)
+
+        self.warm.copy_(keep(old_warm, self.warm))
+        self.forces = keep(old_forces, self.forces)
+        if first is not None:
+            for k, a in first.items():
+                if k == "rows":
+                    a = torch.nn.functional.pad(a, (0, 4 * self.horizon))
+                self.diagnostics[k] = keep(a, self.diagnostics[k])
+        return MPCResult(
+            *(
+                keep(getattr(original, k), getattr(retry, k))
+                for k in ("xs", "us", "cost", "status", "iterations", "feasible")
+            )
+        )
+
+    def _pass(self, problem, x0, initial, nominal, mark=None, qp_mark=None):
         m = self.base
         B, T = m.batch_size, self.horizon
         if (
@@ -109,7 +146,7 @@ class ContactPreviewMPC:
             mark("inputs")
         # Flatten only the independent KKT systems, not the trajectory optimization.
         a, A, f, F = m._maps(
-            x[:, None].expand(-1, T, -1).reshape(-1, 37),
+            (x[:, None].expand(-1, T, -1) if nominal is None else nominal[:, :-1]).reshape(-1, 37),
             contact_mask=masks.flatten(0, 1),
             contact_positions=anchors.flatten(0, 1),
         )
@@ -155,6 +192,22 @@ class ContactPreviewMPC:
             ),
             1,
         )
+        if self.correction in (1, 2) or nominal is not None:
+            # Condense world vertical foot Jacobians through the semi-implicit map.
+            # Include the final state of a swing interval, even at the horizon.
+            center = ref[:, 1:] if nominal is None else nominal[:, 1:]
+            feet, J = self.model._kinematics(center[..., :19], center[..., 19:])[3:5]
+            J = J[..., 2::3, :]
+            dz = J @ P.reshape(B, T, 18, -1)
+            if nominal is None:
+                offset = self.time[None, :, None] * v + self.pos @ a - delta[:, 1:, :18]
+                z = feet[..., 2] + _mv(J, offset)
+            else:
+                # Anchor the linearization at the true nonlinear candidate.
+                z = feet[..., 2] - _mv(dz, initial.flatten(1)[:, None])
+            floor = 0.003 if self.correction == 2 else -0.0019
+            G = torch.cat((G, (-1000 * dz).masked_fill(masks[..., None], 0).flatten(1, 2)), 1)
+            bounds = torch.cat((bounds, torch.where(masks, 1.0, 1000 * (z - floor)).flatten(1)), 1)
         scale = G.norm(dim=-1).clamp_min(1.0)
         G = G / scale[..., None]
         bounds = bounds / scale
@@ -165,7 +218,7 @@ class ContactPreviewMPC:
             g,
             G,
             bounds,
-            initial=self.warm.flatten(1),
+            initial=initial.flatten(1),
             iterations=m.qp_iterations,
             mark=qp_mark,
         )
@@ -205,6 +258,12 @@ class ContactPreviewMPC:
             (1, 2)
         )
         ok &= torch.isfinite(cost)
+        if self.correction >= 3 and nominal is None:
+            safe = xs.isfinite().all((1, 2)) & u.isfinite().all((1, 2))
+            self.nominal = (
+                torch.where(safe[:, None, None], xs, ref),
+                torch.where(safe[:, None, None], u, 0.0),
+            )
         if self.diagnostics is not None:
             # Opt-in graph outputs, before rejected trajectories are masked.
             # Consume or clone before the next replay.
