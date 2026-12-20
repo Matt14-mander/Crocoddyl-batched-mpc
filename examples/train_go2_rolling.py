@@ -111,6 +111,8 @@ def run(args):
                 lift=c.lifted.clone(),
                 land=c.landed.clone(),
                 progress=progress,
+                arrived=arrived,
+                speed=vel.norm(dim=1),
                 velocity_error=err,
                 drift=c.drift.amax(1),
                 error=c.error.amax(1),
@@ -148,16 +150,25 @@ def run(args):
             "request_tick",
             "target",
         )
+        previous = None
         if args.resume:
-            saved = torch.load(args.resume, weights_only=True, map_location=args.device)
+            saved = torch.load(args.resume, weights_only=True, map_location="cpu")
             if args.mode == "train" and "config" in saved:
-                for key in ("count", "scale", "speed", "radius", "seconds", "capacity"):
+                keys = ("count", "scale", "speed", "radius", "seconds", "capacity")
+                if args.n9:
+                    keys += ("batch", "updates", "warmup", "seed", "n9")
+                for key in keys:
                     if vars(args)[key] != saved["config"][key]:
                         raise ValueError(f"Replay incompatible with changed {key}")
             agent.restore(saved["agent"])
             env.episode += int(saved["last_episode"]) + 1
             if args.mode == "train":
                 replay.load_state_dict(saved["replay"])
+                if args.n9:
+                    previous = saved["monitor"]
+                    torch.cuda.set_rng_state(saved["cuda_rng"], args.device)
+                    torch.set_rng_state(saved["cpu_rng"])
+                    env.targets.copy_(sample_goals(torch.zeros_like(env.targets), args.radius))
             del saved
 
         def save():
@@ -168,19 +179,32 @@ def run(args):
                         k: v for k, v in vars(args).items() if isinstance(v, (int, float, str))
                     },
                     agent=agent.checkpoint(),
-                    replay=replay.state_dict(),
+                    replay=replay.state_dict(cpu=True),
+                    cuda_rng=torch.cuda.get_rng_state(args.device),
+                    cpu_rng=torch.get_rng_state(),
                     last_episode=int(env.episode.max()),
+                    monitor=monitor.state() if monitor else None,
                 ),
                 temp,
             )
-            temp.replace(args.out.with_suffix(".pt"))
+            temp.replace(args.out.parent / "latest.pt" if args.n9 else args.out.with_suffix(".pt"))
 
+        monitor = None
+        if args.n9:
+            from go2_n9_monitor import Monitor
+
+            monitor = Monitor(args, env, agent, replay, previous)
+            if not args.resume and args.mode == "train":
+                tmp = args.out.parent / "policy_0.tmp"
+                torch.save(dict(agent=agent.checkpoint(), last_episode=int(env.episode.max())), tmp)
+                tmp.replace(args.out.parent / "policy_0.pt")
         stats = torch.zeros(15, device=args.device, dtype=torch.float64)
         loss = None
         rows = env.rows
         total = 0
         start = time.perf_counter()
-        for k in range(args.steps):
+        begin = replay.total // n if args.n9 else 0
+        for k in range(begin, args.steps):
             ep = env.episode.clone()
             with torch.no_grad():
                 obs = env._obs()
@@ -217,8 +241,11 @@ def run(args):
                 ).all()
                 assert (env.episode == ep + (term | trunc).long()).all()
                 assert not env.c.active[term | trunc].any()
-                replay.add(s)
+                if args.mode == "train":
+                    replay.add(s)
                 routes = torch.stack([v[0] for v in env.m.history])
+                if monitor:
+                    monitor.observe(s, routes, env.m.history)
                 total += int((routes >= 0).sum())
                 env.m.history.clear()
                 stats.add_(
@@ -247,11 +274,20 @@ def run(args):
                     loss = agent.update(replay.sample(args.batch))
                     if not loss.isfinite().all():
                         raise FloatingPointError("nonfinite SAC loss")
-            if k < 12 or k % 10 == 0 or k + 1 == args.steps:
+            if monitor:
+                monitor.record(k + 1, loss)
+                if args.mode == "train" and (k + 1) % 50 == 0 and k + 1 < args.steps:
+                    save()
+            elif k < 12 or k % 10 == 0 or k + 1 == args.steps:
                 print(k, stats.tolist(), flush=True)
-            if args.mode == "train" and (k + 1) % 100 == 0:
+            if not monitor and args.mode == "train" and (k + 1) % 100 == 0:
                 save()
         elapsed = time.perf_counter() - start
+        if monitor:
+            if args.mode == "train":
+                save()
+            monitor.finish()
+            return
         if loss is not None:
             save()
         values = stats.tolist()
@@ -293,6 +329,7 @@ def run(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--n9", action="store_true", help="Cumulative step budget and N9 reports")
     p.add_argument("--count", type=int, default=128)
     p.add_argument("--steps", type=int, default=200)
     p.add_argument("--mode", choices=["rule", "random", "train", "eval"], default="train")

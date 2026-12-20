@@ -77,12 +77,15 @@ class Replay:
             batch["critic_weight"] = weight
         return batch, dict(index=idx, prob=prob, weight=weight, launch=launch[idx], end=end[idx])
 
-    def state_dict(self):
+    def state_dict(self, *, cpu=False):
         return dict(
             total=self.total,
             capacity=self.capacity,
             rng=self.rng.get_state(),
-            data={k: v[: self.size].clone() for k, v in self.data.items()},
+            data={
+                k: v[: self.size].to("cpu", copy=True) if cpu else v[: self.size].clone()
+                for k, v in self.data.items()
+            },
         )
 
     def load_state_dict(self, s):
@@ -167,6 +170,7 @@ class SAC(nn.Module):
             for p, q in zip(self.target.parameters(), self.q.parameters()):
                 p.lerp_(q, self.tau)
         self.updates += 1
+        self.mean_q = pred.detach().mean()
         return torch.stack(
             [qloss, loss, tloss, self.log_alpha.exp(), y.mean(), -lp.mean()]
         ).detach()

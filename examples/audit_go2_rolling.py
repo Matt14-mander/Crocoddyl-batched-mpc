@@ -37,7 +37,9 @@ def audit(path):
     ix = (torch.arange(size) + replay["total"]) % size
     d = {key: value[ix] for key, value in data.items()}
     ids = d["identity"]
-    n = int(ids[:, 0].max()) + 1
+    n = state.get("config", {}).get("count", int(ids[:, 0].max()) + 1)
+    assert torch.equal(ids[:, 0], (torch.arange(size) + replay["total"] - size) % n)
+    assert (ids[n:, 1] >= ids[:-n, 1]).all()
     assert not (d["terminated"] & d["truncated"]).any()
     assert torch.equal(ids[n:, 0], ids[:-n, 0])
     same = ids[n:, 1] == ids[:-n, 1]
@@ -63,7 +65,13 @@ def audit(path):
     with torch.no_grad():
         action = agent.policy(d["obs"][:128], True)[0]
         assert action.isfinite().all() and action.abs().max() <= 1
-    return dict(transitions=size, updates=state["agent"]["updates"], events=results, passed=True)
+    return dict(
+        transitions=size,
+        total=replay["total"],
+        updates=state["agent"]["updates"],
+        events=results,
+        passed=True,
+    )
 
 
 if __name__ == "__main__":
