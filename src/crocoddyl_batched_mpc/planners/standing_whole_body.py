@@ -615,15 +615,25 @@ class StandingWholeBodyPlanner:
         )
 
     def solve(
-        self, reference=None, previous_torque=None, *, initial_guess=None, initial_state=None
+        self,
+        reference=None,
+        previous_torque=None,
+        *,
+        initial_guess=None,
+        initial_state=None,
+        iteration_budget=None,
     ):
         """Solve one offline horizon, optionally seeded by canonical (states, torques).
 
         The optional seed may have dynamics gaps; FDDP must close them and the
         same independent acceptance gates apply. initial_state updates the measured
         shooting initial condition, never the episode's fixed anchors or base bounds.
+        iteration_budget can lower the cap without rebuilding the solver.
         The legacy rollout seed is unchanged.
         """
+        budget = self.settings.max_iterations if iteration_budget is None else iteration_budget
+        if type(budget) is not int or not 1 <= budget <= self.settings.max_iterations:
+            raise ValueError("iteration_budget must be within the configured cap")
         c, np, _ = _native()
         import torch
 
@@ -666,11 +676,11 @@ class StandingWholeBodyPlanner:
             if seed_x is None:
                 seed_x = problem.rollout(seed_u)
             converged = bool(
-                solver.solve(seed_x, seed_u, self.settings.max_iterations, initial_guess is None)
+                solver.solve(seed_x, seed_u, budget, initial_guess is None)
             )
             xs, us = np.array(solver.xs), np.array(solver.us)
             cost = float(solver.cost)
-            iterations = min(int(solver.iter) + 1, self.settings.max_iterations)
+            iterations = min(int(solver.iter) + 1, budget)
         except (RuntimeError, ValueError, np.linalg.LinAlgError) as exc:
             error = str(exc)
             converged, cost, iterations = False, float("nan"), 0
