@@ -1,0 +1,15 @@
+{
+  "source": "3fe608dfd5acc42c8c9871bd3d263e31ab776231",
+  "isaac_env": "9332362841450a6ad6e37f545b92bae1457eb92c",
+  "sha256": {
+    "docs/benchmarks/go2_l3n6_2026-12-20/replays/poses.npz": "9829568d436bc60b03172d01ca4ce83c15833e211da39e528cedd5eb53740e36",
+    "docs/benchmarks/go2_l3n6_2026-12-20/free.json": "7fcf6eac257f0f2b5689f7f63cdea7ab078c1952a39491645b6ba8b68715e218",
+    "docs/benchmarks/go2_l3n6_2026-12-20/batch.pt": "75484ead596b4133e6b24a54a844ca4f506e5154dd8893794603015374f3afc8",
+    "docs/benchmarks/go2_l3n7a_2026-12-20/results.json": "bb7245fe46966023a5ea5de778a7b17f89d6ebc97455254ffeb78eb3c99cdbb7",
+    "examples/check_go2_n6.py": "bf3cb427a9787e66471a49ad67ba6265e7c79c3031a62d9832eaa14ef57d1413",
+    "examples/go2_n6_free.py": "68baed2a9dd31a232544470ff53a831215a41f4cc67649ee34d95197988232c0",
+    "examples/report_go2_n7.py": "b9f5b9a394094a847fd98ffa1e1b4918dfaa46378ff0cf3afa99057c1ea8c463",
+    "src/crocoddyl_batched_mpc/independent.py": "a7ad09aa8b6d61e639db895f54512f57024f20989a66d384412d576bf7892389",
+    "src/crocoddyl_batched_mpc/horizontal.py": "c593fc2abf58a174539a5e6864a60a65d9c5d039e010bb0a6bb0ffb5cbdf78f3"
+  }
+}

@@ -1,5 +1,9 @@
 # L3-N7-A | Overlap load verification and body return
 
+## Frozen precision baseline v1
+
+Run `python examples/go2_precision.py` from the repository root for NumPy-only archive and checksum verification. Run `python examples/go2_precision.py --live artifacts/precision_v1` in the N6 Isaac Lab environment for fresh scripted crawl, diagonal, mixed and isolated reset trials at all three delays. Choose a new output directory each time. The strict baseline compares the 20-tick run bitwise on the reference machine. For the separate placement repair comparison follow the N6 batch commands. The older [metre-scale straight crawl](../go2_l3a2_2026-12-19/README.md) and [five-node hybrid](../go2_l3n2_2026-12-20/README.md) experiments use different controllers and are not pooled into this score.
+
 | Delay (ticks) | Mean landing phase (s) | Mean lift interval (s) | Mean stop time (s) | Speed (mm/s) | Worst XY error (mm) | Worst stance drift (mm) | Peak return effort change (Nm/tick) |
 |---|---|---|---|---|---|---|---|
 | 20 | 0.539 | 2.031 | 17.437 | 3.298 | 0.409 | 5.377 | 0.623 |
