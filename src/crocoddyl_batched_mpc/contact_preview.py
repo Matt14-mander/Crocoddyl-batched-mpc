@@ -22,6 +22,7 @@ class ContactPreviewMPC:
         self.base = tracker
         self.qp_solver = qp_solver
         self.batch_checks = batch_checks
+        self.diagnostics = None
         self.constraints = tracker.constraints
         self.model = tracker.model
         self.horizon = T = horizon
@@ -204,6 +205,25 @@ class ContactPreviewMPC:
             (1, 2)
         )
         ok &= torch.isfinite(cost)
+        if self.diagnostics is not None:
+            # Opt-in graph outputs, before rejected trajectories are masked.
+            # Consume or clone before the next replay.
+            self.diagnostics.update(
+                valid=valid,
+                qp_ok=qp.feasible,
+                converged=qp.converged,
+                violation=qp.primal_violation,
+                dual=qp.dual_residual,
+                rows=_mv(G, qp.x) - bounds,
+                u=u,
+                xs=xs,
+                cost=cost,
+                linear_force=f + _mv(F, u),
+                linear_acc=a + _mv(A, u),
+                foot=torch.stack(feet, 1)
+                if self.batch_checks
+                else self.model.foot_positions(xs[:, 1:, :19]),
+            )
         if mark is not None:
             mark("verify")
         self.warm.copy_(

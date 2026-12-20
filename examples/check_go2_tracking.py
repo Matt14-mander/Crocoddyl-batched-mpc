@@ -25,13 +25,27 @@ def run(args):
     )
     timings = []
     solve = env._solve
+    history = []
 
     def timed(*inputs):
+        if args.freeze:
+            request = tuple(x.clone() for x in (*inputs, env.m.warm))
         begin, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
         begin.record()
         result = solve(*inputs)
         end.record()
         timings.append((begin, end))
+        if args.freeze:
+            history.append(
+                (
+                    *request,
+                    result[1].status,
+                    result[1].usable,
+                    result[1].iterations,
+                    env.m.forces.clone(),
+                    result[0],
+                )
+            )
         return result
 
     env._solve = timed
@@ -71,7 +85,7 @@ def run(args):
             return t, u
 
         env._get_dones = snapshot
-        for step in range(4 if args.first_second else 840):
+        for step in range(5 if args.freeze else (4 if args.first_second else 840)):
             a[:, 2] = active
             _, _, term, trunc, _ = env.step(a)
             s = env.transition
@@ -105,6 +119,24 @@ def run(args):
                 )
             if not active.any():
                 break
+        if args.freeze:
+            names = "state ref acc masks anchors warm status usable iterations forces action"
+            record = {k: torch.stack(v).cpu() for k, v in zip(names.split(), zip(*history))}
+            base = env.m.tracker
+            record.update(
+                dt=base.dt,
+                budget=base.qp_iterations,
+                margin=base.force_margin,
+                compiled=isinstance(base._physics, torch.jit.ScriptModule),
+            )
+            for obj, keys in [
+                (base, "state_weight acceleration_weight"),
+                (base.constraints, "force_matrix force_bound torque_limits"),
+            ]:
+                record.update({k: getattr(obj, k).cpu() for k in keys.split()})
+            torch.save(record, args.out / "requests.pt")
+            print("rejects", (~record["usable"]).nonzero().tolist(), flush=True)
+            return
         if args.first_second:
             torch.cuda.synchronize()
             ms = torch.tensor([a.elapsed_time(b) for a, b in timings][10:50])
@@ -154,6 +186,7 @@ if __name__ == "__main__":
         help="rapid timing with reduced lateral transfer and forward recovery",
     )
     p.add_argument("--first-second", action="store_true", help="diagnostic prefix only")
+    p.add_argument("--freeze", action="store_true", help="record first five policy steps for L3-A3")
     AppLauncher.add_app_launcher_args(p)
     args = p.parse_args()
     args.rapid |= args.flow
