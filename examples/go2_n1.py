@@ -58,12 +58,12 @@ def snapshots():
         yield name, d
 
 
-def stage_heights(mask):
+def stage_heights(mask, *, fixed_layout=False):
     # No preview beyond this snapshot. Do not assume that a terminal foot stays airborne.
     interior = {}
     for k in range(1, mask.size(1)):
         active = ~(mask[:, k - 1] | mask[:, k])
-        if active.any():
+        if fixed_layout or active.any():
             mid = (
                 active & ~mask[:, k - 2] & ~mask[:, k + 1]
                 if 2 <= k < mask.size(1) - 1
@@ -73,7 +73,7 @@ def stage_heights(mask):
     return interior
 
 
-def shooting(d, seed, iterations):
+def shooting(d, seed, iterations, *, online=False):
     from functools import partial
 
     from n1_frozen.backends.native_step import native_step
@@ -86,7 +86,7 @@ def shooting(d, seed, iterations):
     from n1_frozen.models.go2_solver_graphs import SolverGraphs
 
     x, ref, acc, mask, anchors = [d[k] for k in INPUTS[:-1]]
-    if (mask[:, 1:] & ~mask[:, :-1]).any():
+    if not online and (mask[:, 1:] & ~mask[:, :-1]).any():
         raise ValueError("N1 flow adapter excludes touchdown")
     model = Go2ShootingDynamics(device=x.device, dt=d["dt"])
     Q = torch.diag(d["state_weight"])
@@ -152,7 +152,7 @@ def shooting(d, seed, iterations):
             self.stats = {}
             self.lower = self.upper = x.new_zeros(12)
             self.qp_graphs = SolverGraphs()
-            self.interior = stage_heights(mask)
+            self.interior = stage_heights(mask, fixed_layout=online)
             torch.testing.assert_close(self.faces, d["force_matrix"])
             torch.testing.assert_close(self.c.torque_limits, d["torque_limits"])
             active = mask.repeat_interleave(6, -1)
@@ -169,6 +169,8 @@ def shooting(d, seed, iterations):
             return self.qp_graphs._run("n1_assemble", super()._assemble, x, u, f, restore)
 
     s = FlowRecovery()
+    if online:
+        s.acc_target = target
     pool = s.qp_graphs
     step = partial(
         native_step,
@@ -180,7 +182,7 @@ def shooting(d, seed, iterations):
     return s, step
 
 
-def audit(d, m, xs, u, ok):
+def audit(d, m, xs, u, ok, *, tensor_only=False):
     state = d["state"]
     masks = d["masks"]
     states = [state]
@@ -223,6 +225,8 @@ def audit(d, m, xs, u, ok):
         swing_force=maximum(f.masked_fill(masks[..., None], 0)) <= 1e-9,
         dynamics=gap <= 1e-9,
     )
+    if tensor_only:
+        return torch.stack(tuple(checks.values()), 1)
     metrics = dict(
         dynamics_residual=worst("dynamics_residual"),
         contact_residual=worst("contact_residual"),
