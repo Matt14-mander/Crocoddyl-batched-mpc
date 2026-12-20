@@ -22,7 +22,17 @@ class QPSolution:
 
 
 def solve_inequality_qp(
-    H, g, G, b, *, initial=None, initial_dual=None, iterations=12, tolerance=1e-7, mark=None
+    H,
+    g,
+    G,
+    b,
+    *,
+    initial=None,
+    initial_dual=None,
+    iterations=12,
+    tolerance=1e-7,
+    mark=None,
+    factor_trace=None,
 ):
     """min .5 x'Hx+g'x, Gx<=b. No soft constraints.
 
@@ -66,6 +76,8 @@ def solve_inequality_qp(
         if mark is not None:
             mark("matrix")
         L, info = torch.linalg.cholesky_ex(matrix, check_errors=False)
+        if factor_trace is not None:
+            factor_trace.append((info, active.clone()))
         valid &= info == 0
         if mark is not None:
             mark("factor")

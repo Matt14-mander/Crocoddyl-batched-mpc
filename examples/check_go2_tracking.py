@@ -23,6 +23,7 @@ def run(args):
         rapid=args.rapid,
         flow=args.flow,
     )
+    env.m.solver.correction = args.correction
     timings = []
     solve = env._solve
     history = []
@@ -126,6 +127,7 @@ def run(args):
             record.update(
                 dt=base.dt,
                 budget=base.qp_iterations,
+                correction=args.correction,
                 margin=base.force_margin,
                 compiled=isinstance(base._physics, torch.jit.ScriptModule),
             )
@@ -165,6 +167,7 @@ def run(args):
             solve_ms=torch.tensor([a.elapsed_time(b) for a, b in timings]),
             profiles=torch.tensor(profiles),
             nodes=torch.tensor(args.nodes),
+            correction=torch.tensor(args.correction),
             rapid=torch.tensor(args.rapid),
             flow=torch.tensor(args.flow),
         )
@@ -177,6 +180,7 @@ def run(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--correction", type=int, choices=range(5), default=0)
     p.add_argument("--nodes", type=int, choices=[2, 5, 10], default=2)
     p.add_argument("--profiles", type=int, nargs="+", choices=[0, 1, 2])
     p.add_argument("--rapid", action="store_true")

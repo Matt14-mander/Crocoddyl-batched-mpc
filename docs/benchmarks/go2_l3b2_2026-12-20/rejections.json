@@ -1,0 +1,708 @@
+[
+  {
+    "valid": true,
+    "qp_ok": false,
+    "converged": false,
+    "primal": 0.0,
+    "dual": 2.4757202481850982e-05,
+    "finite_cost": true,
+    "first_qp": null,
+    "first_nonlinear": null,
+    "stages": [
+      {
+        "node": 1,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "FL",
+          0
+        ],
+        "local_N": -2.805269096491022,
+        "nonlinear_N": -2.8052690964910205,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          1.1789843320257343,
+          1.4282049968891708,
+          1.206674626526294,
+          1.4002952652171496
+        ],
+        "nonlinear_z_mm": [
+          1.1789843320257343,
+          1.4282049968891708,
+          1.206674626526294,
+          1.4002952652171496
+        ],
+        "local_same_foot_z_mm": 1.1789843320257343,
+        "local_min_z_mm": 1.1789843320257343,
+        "min_z_mm": 1.1789843320257343,
+        "force_delta_max_N": 2.1316282072803006e-14,
+        "base_acc_delta_max_mps2": 4.440892098500626e-16
+      },
+      {
+        "node": 2,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "FL",
+          0
+        ],
+        "local_N": -4.529301942111853,
+        "nonlinear_N": -4.540992018340653,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          1.0060364015089251,
+          1.3050833276795626,
+          1.0458260825249033,
+          1.2756697175469733
+        ],
+        "nonlinear_z_mm": [
+          1.0132359521954626,
+          1.3573294542913728,
+          1.0557690968889255,
+          1.3187030391537402
+        ],
+        "local_same_foot_z_mm": 1.0060364015089251,
+        "local_min_z_mm": 1.0060364015089251,
+        "min_z_mm": 1.0132359521954626,
+        "force_delta_max_N": 0.1658721609700251,
+        "base_acc_delta_max_mps2": 0.02575467599130521
+      },
+      {
+        "node": 3,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "RL",
+          1
+        ],
+        "local_N": -7.84996602456956,
+        "nonlinear_N": -7.59698434960839,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          0.8568246927435352,
+          1.0769148935731998,
+          0.8956199753928917,
+          1.0661321408966529
+        ],
+        "nonlinear_z_mm": [
+          0.8741580626784595,
+          1.260565276875819,
+          0.9240973241389228,
+          1.2172738935502525
+        ],
+        "local_same_foot_z_mm": 0.8568246927435352,
+        "local_min_z_mm": 0.8568246927435352,
+        "min_z_mm": 0.8741580626784595,
+        "force_delta_max_N": 0.18625737538950737,
+        "base_acc_delta_max_mps2": 0.03150808672234939
+      },
+      {
+        "node": 4,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "RL",
+          1
+        ],
+        "local_N": -8.925136442622312,
+        "nonlinear_N": -8.551000595416154,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          0.7366923697770256,
+          0.7471762807751692,
+          0.7613452555988165,
+          0.775342356273051
+        ],
+        "nonlinear_z_mm": [
+          0.7569253426774891,
+          1.1527708366731726,
+          0.8095172741971746,
+          1.108594690025555
+        ],
+        "local_same_foot_z_mm": 0.7366923697770256,
+        "local_min_z_mm": 0.7366923697770256,
+        "min_z_mm": 0.7569253426774891,
+        "force_delta_max_N": 0.22935639700394228,
+        "base_acc_delta_max_mps2": 0.04873754800841925
+      },
+      {
+        "node": 5,
+        "contacts": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "FR",
+          2
+        ],
+        "local_N": -2.0000000020130795,
+        "nonlinear_N": -1.9871031819772593,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          0.6510693238922505,
+          0.3207240649984455,
+          3.0128421072712355,
+          0.40543814264440425
+        ],
+        "nonlinear_z_mm": [
+          0.6563888982264177,
+          1.0426523470097315,
+          3.0296167553778286,
+          0.9988615892266572
+        ],
+        "local_same_foot_z_mm": 0.6510693238922505,
+        "local_min_z_mm": 0.3207240649984455,
+        "min_z_mm": 0.6563888982264177,
+        "force_delta_max_N": 0.8521632431472739,
+        "base_acc_delta_max_mps2": 0.09154674097798801
+      }
+    ],
+    "factor_failures": [
+      {
+        "iteration": 10,
+        "info": 60,
+        "active": true
+      },
+      {
+        "iteration": 11,
+        "info": 60,
+        "active": false
+      },
+      {
+        "iteration": 12,
+        "info": 60,
+        "active": false
+      },
+      {
+        "iteration": 13,
+        "info": 60,
+        "active": false
+      },
+      {
+        "iteration": 14,
+        "info": 60,
+        "active": false
+      },
+      {
+        "iteration": 15,
+        "info": 60,
+        "active": false
+      },
+      {
+        "iteration": 16,
+        "info": 60,
+        "active": false
+      }
+    ],
+    "row": 0,
+    "tick": 31,
+    "status": 3
+  },
+  {
+    "valid": true,
+    "qp_ok": false,
+    "converged": false,
+    "primal": 0.0,
+    "dual": 3.0679840165248606e-05,
+    "finite_cost": true,
+    "first_qp": null,
+    "first_nonlinear": null,
+    "stages": [
+      {
+        "node": 1,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "FL",
+          0
+        ],
+        "local_N": -2.002449342817633,
+        "nonlinear_N": -2.0024493428176395,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          1.1790829748207499,
+          1.428262928141022,
+          1.2066655821901806,
+          1.4003244471311738
+        ],
+        "nonlinear_z_mm": [
+          1.1790829748207499,
+          1.4282629281409942,
+          1.2066655821901806,
+          1.4003244471311738
+        ],
+        "local_same_foot_z_mm": 1.1790829748207499,
+        "local_min_z_mm": 1.1790829748207499,
+        "min_z_mm": 1.1790829748207499,
+        "force_delta_max_N": 1.4210854715202004e-14,
+        "base_acc_delta_max_mps2": 6.661338147750939e-16
+      },
+      {
+        "node": 2,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "FL",
+          0
+        ],
+        "local_N": -4.407708114770501,
+        "nonlinear_N": -4.419352778724365,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          1.0061080894567531,
+          1.3051034204733525,
+          1.0457899275124471,
+          1.275634291140304
+        ],
+        "nonlinear_z_mm": [
+          1.013297639565175,
+          1.3573335964724431,
+          1.0557230516877458,
+          1.3186351847720712
+        ],
+        "local_same_foot_z_mm": 1.0061080894567531,
+        "local_min_z_mm": 1.0061080894567531,
+        "min_z_mm": 1.013297639565175,
+        "force_delta_max_N": 0.1660738105667754,
+        "base_acc_delta_max_mps2": 0.025755490028763095
+      },
+      {
+        "node": 3,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "RL",
+          1
+        ],
+        "local_N": -7.833537294281619,
+        "nonlinear_N": -7.58055009985553,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          0.8568980926365877,
+          1.0769450282430426,
+          0.8955902175986352,
+          1.0661271501805625
+        ],
+        "nonlinear_z_mm": [
+          0.8741951823527105,
+          1.2605369006782885,
+          0.9240309284848092,
+          1.2171505226802604
+        ],
+        "local_same_foot_z_mm": 0.8568980926365877,
+        "local_min_z_mm": 0.8568980926365877,
+        "min_z_mm": 0.8741951823527105,
+        "force_delta_max_N": 0.18628413844371394,
+        "base_acc_delta_max_mps2": 0.0315073359553002
+      },
+      {
+        "node": 4,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "RL",
+          1
+        ],
+        "local_N": -8.904613014804962,
+        "nonlinear_N": -8.530458653438062,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          0.7367959014613623,
+          0.7472643503661225,
+          0.7613549470679992,
+          0.7754627739456621
+        ],
+        "nonlinear_z_mm": [
+          0.7569462180373465,
+          1.152724026313473,
+          0.8094415787716358,
+          1.1084430553976177
+        ],
+        "local_same_foot_z_mm": 0.7367959014613623,
+        "local_min_z_mm": 0.7367959014613623,
+        "min_z_mm": 0.7569462180373465,
+        "force_delta_max_N": 0.22933371493793442,
+        "base_acc_delta_max_mps2": 0.048727253929979175
+      },
+      {
+        "node": 5,
+        "contacts": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "FR",
+          2
+        ],
+        "local_N": -2.0000000000000027,
+        "nonlinear_N": -1.987105814772702,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          0.6512310948150468,
+          0.32091840983994313,
+          3.0128443724519727,
+          0.40577818237003127
+        ],
+        "nonlinear_z_mm": [
+          0.6563990941333697,
+          1.0425962918233778,
+          3.0294827054576645,
+          0.9986989012875924
+        ],
+        "local_same_foot_z_mm": 0.6512310948150468,
+        "local_min_z_mm": 0.32091840983994313,
+        "min_z_mm": 0.6563990941333697,
+        "force_delta_max_N": 0.852091372436476,
+        "base_acc_delta_max_mps2": 0.09154960932283718
+      }
+    ],
+    "factor_failures": [
+      {
+        "iteration": 14,
+        "info": 60,
+        "active": true
+      },
+      {
+        "iteration": 15,
+        "info": 60,
+        "active": false
+      },
+      {
+        "iteration": 16,
+        "info": 60,
+        "active": false
+      }
+    ],
+    "row": 1,
+    "tick": 31,
+    "status": 3
+  },
+  {
+    "valid": true,
+    "qp_ok": false,
+    "converged": false,
+    "primal": 0.0,
+    "dual": 1.4764254956389777e-05,
+    "finite_cost": true,
+    "first_qp": null,
+    "first_nonlinear": null,
+    "stages": [
+      {
+        "node": 1,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "FL",
+          0
+        ],
+        "local_N": -2.8046171676700697,
+        "nonlinear_N": -2.8046171676700706,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          1.1792431245785662,
+          1.4286458897565524,
+          1.2068614736955585,
+          1.4004603684393824
+        ],
+        "nonlinear_z_mm": [
+          1.1792431245785662,
+          1.4286458897565524,
+          1.2068614736955585,
+          1.4004603684393824
+        ],
+        "local_same_foot_z_mm": 1.1792431245785662,
+        "local_min_z_mm": 1.1792431245785662,
+        "min_z_mm": 1.1792431245785662,
+        "force_delta_max_N": 8.881784197001252e-15,
+        "base_acc_delta_max_mps2": 1.5543122344752192e-15
+      },
+      {
+        "node": 2,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "FL",
+          0
+        ],
+        "local_N": -4.531461510171137,
+        "nonlinear_N": -4.543149266370452,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          1.0062997429228504,
+          1.3055136641402787,
+          1.0459855522283457,
+          1.2758189198342484
+        ],
+        "nonlinear_z_mm": [
+          1.0135175955321984,
+          1.357789957319111,
+          1.0559312961636869,
+          1.3188524503032761
+        ],
+        "local_same_foot_z_mm": 1.0062997429228504,
+        "local_min_z_mm": 1.0062997429228504,
+        "min_z_mm": 1.0135175955321984,
+        "force_delta_max_N": 0.16587801077614373,
+        "base_acc_delta_max_mps2": 0.025754610133946088
+      },
+      {
+        "node": 3,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "RL",
+          1
+        ],
+        "local_N": -7.852061379604228,
+        "nonlinear_N": -7.599158944951927,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          0.8570412087288148,
+          1.0772592744084375,
+          0.8957516542597022,
+          1.0662643168925512
+        ],
+        "nonlinear_z_mm": [
+          0.8744421218113974,
+          1.2610189041315778,
+          0.9242382288303375,
+          1.217407866728748
+        ],
+        "local_same_foot_z_mm": 0.8570412087288148,
+        "local_min_z_mm": 0.8570412087288148,
+        "min_z_mm": 0.8744421218113974,
+        "force_delta_max_N": 0.18625786428475521,
+        "base_acc_delta_max_mps2": 0.03150754404766487
+      },
+      {
+        "node": 4,
+        "contacts": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "RL",
+          1
+        ],
+        "local_N": -8.924931679812723,
+        "nonlinear_N": -8.55090000348296,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          0.7368096815701941,
+          0.7473587081352762,
+          0.7614481911186466,
+          0.7754553104792339
+        ],
+        "nonlinear_z_mm": [
+          0.7571994437560736,
+          1.153202140922932,
+          0.8096399109668306,
+          1.108713990147725
+        ],
+        "local_same_foot_z_mm": 0.7368096815701941,
+        "local_min_z_mm": 0.7368096815701941,
+        "min_z_mm": 0.7571994437560736,
+        "force_delta_max_N": 0.22928747878884748,
+        "base_acc_delta_max_mps2": 0.04872682442619107
+      },
+      {
+        "node": 5,
+        "contacts": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "qp_excess": 0.0,
+        "qp_force_excess": 0.0,
+        "qp_torque_excess": 0.0,
+        "qp_height_excess": 0.0,
+        "failures": [],
+        "worst_face": [
+          "FR",
+          2
+        ],
+        "local_N": -2.000000002013717,
+        "nonlinear_N": -1.9870530686729297,
+        "lowest_foot": "FL",
+        "local_z_mm": [
+          0.651033901068826,
+          0.3206685055252567,
+          3.0128437417950016,
+          0.4055283005208188
+        ],
+        "nonlinear_z_mm": [
+          0.6566459338276653,
+          1.0430530006144134,
+          3.0296508450051163,
+          0.9989671324835137
+        ],
+        "local_same_foot_z_mm": 0.651033901068826,
+        "local_min_z_mm": 0.3206685055252567,
+        "min_z_mm": 0.6566459338276653,
+        "force_delta_max_N": 0.8521258877753013,
+        "base_acc_delta_max_mps2": 0.09154894368999086
+      }
+    ],
+    "factor_failures": [
+      {
+        "iteration": 10,
+        "info": 60,
+        "active": true
+      },
+      {
+        "iteration": 11,
+        "info": 60,
+        "active": false
+      },
+      {
+        "iteration": 12,
+        "info": 60,
+        "active": false
+      },
+      {
+        "iteration": 13,
+        "info": 60,
+        "active": false
+      },
+      {
+        "iteration": 14,
+        "info": 60,
+        "active": false
+      },
+      {
+        "iteration": 15,
+        "info": 60,
+        "active": false
+      },
+      {
+        "iteration": 16,
+        "info": 60,
+        "active": false
+      }
+    ],
+    "row": 2,
+    "tick": 31,
+    "status": 3
+  }
+]

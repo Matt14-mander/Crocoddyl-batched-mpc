@@ -1,0 +1,45 @@
+{
+  "replay_rows": 16384,
+  "rows": 512,
+  "steps": 32,
+  "transitions": 16384,
+  "mpc_batches": 400,
+  "requests": 32695,
+  "blocked": 28297,
+  "conflict": 2351,
+  "accepted": [
+    515,
+    488,
+    502,
+    542
+  ],
+  "swing": [
+    485,
+    461,
+    464,
+    506
+  ],
+  "recovered": [
+    384,
+    370,
+    379,
+    402
+  ],
+  "tripod_ticks": [
+    4445,
+    4259,
+    4216,
+    4541
+  ],
+  "failed": 0,
+  "fallback": 0,
+  "usable_fraction": 1.0,
+  "max_drift_mm": 5.158862947507196,
+  "max_lift_mm": 19.637227058410645,
+  "effective_swings_s": 34.917105192731746,
+  "seconds": 40.324075900000025,
+  "transitions_s": 330.12535818582745,
+  "mpc_rows_s": 4126.566977322843,
+  "peak_mib": 104.15576171875,
+  "passed": true
+}

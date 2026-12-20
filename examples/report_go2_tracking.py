@@ -143,6 +143,7 @@ def summarize(data):
         vmax_mps=vmax,
         timing=timing,
         rapid=rapid,
+        correction=int(d.get("correction", 0)),
         flow=bool(d["flow"]) if "flow" in d else None,
         runs=result,
     )

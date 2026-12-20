@@ -48,8 +48,10 @@ def diagnose(graph, mask):
 
     nl = residual(actual)
     local = residual(d["linear_force"])
-    qf, qu = d["rows"].split([24 * t, 24 * t], 1)
+    qf, qu = d["rows"][:, : 48 * t].split([24 * t, 24 * t], 1)
     qp = torch.maximum(qf.reshape(b, t, 24).amax(2), qu.reshape(b, 2, t, 12).amax((1, 3)))
+    if d["rows"].shape[1] > 48 * t:
+        qp = torch.maximum(qp, d["rows"][:, 48 * t :].reshape(b, t, 4).amax(2))
     x = d["xs"][:, 1:]
     # Reconstruct the QP's double integrator using the same candidate torques.
     dt = graph.solver.dt
@@ -80,6 +82,13 @@ def diagnose(graph, mask):
                     node=j + 1,
                     contacts=mask[i, j].int().tolist(),
                     qp_excess=float(qp[i, j].clamp_min(0)),
+                    qp_force_excess=float(qf.view(b, t, 24)[i, j].amax().clamp_min(0)),
+                    qp_torque_excess=float(qu.reshape(b, 2, t, 12)[i, :, j].amax().clamp_min(0)),
+                    qp_height_excess=float(
+                        d["rows"][i, 48 * t :].reshape(t, 4)[j].amax().clamp_min(0)
+                    )
+                    if d["rows"].shape[1] > 48 * t
+                    else None,
                     failures=[k for k, v in checks.items() if v[i, j]],
                     worst_face=[FEET[face // 6], face % 6],
                     local_N=float(local[i, j, face]),
