@@ -1,0 +1,63 @@
+{
+  "replay_rows": 256,
+  "rows": 8,
+  "steps": 32,
+  "transitions": 256,
+  "mpc_batches": 400,
+  "requests": 495,
+  "blocked": 424,
+  "conflict": 39,
+  "accepted": [
+    3,
+    12,
+    6,
+    11
+  ],
+  "swing": [
+    3,
+    12,
+    5,
+    9
+  ],
+  "recovered": [
+    1,
+    10,
+    4,
+    8
+  ],
+  "tripod_ticks": [
+    26,
+    115,
+    45,
+    85
+  ],
+  "failed": 0,
+  "fallback": 0,
+  "usable_fraction": 1.0,
+  "max_drift_mm": 5.1194102518309474,
+  "max_lift_mm": 19.504323601722717,
+  "effective_swings_s": 1.2501747044734524,
+  "seconds": 16.797652299999754,
+  "transitions_s": 12.382682787165624,
+  "mpc_rows_s": 154.78353483957028,
+  "peak_mib": 23.14404296875,
+  "passed": true,
+  "baseline": "edfb2c5f4309398098254cfc5c38f12d556906ad",
+  "full": false,
+  "first_ms": 3256.526611328125,
+  "median_ms": 18.367599487304688,
+  "p95_ms": 20.260129928588867,
+  "peak_reserved_mib": 74.0,
+  "routes": {
+    "local": 3200,
+    "height": 0,
+    "sqp1": 0,
+    "sqp4": 0,
+    "reject": 0
+  },
+  "retry_rows": [
+    0,
+    0,
+    0
+  ]
+}

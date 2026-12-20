@@ -8,7 +8,7 @@ from pathlib import Path
 from isaaclab.app import AppLauncher
 
 
-def run(args):
+def run(args, setup=None):
     import torch
     from go2_free_env import make_free_env
 
@@ -18,6 +18,8 @@ def run(args):
     replay = Replay(args.device, n * args.steps)
     env = make_free_env(args.device, n)
     try:
+        if setup:
+            setup(env)
         env.reset(seed=37)
         rows = env.rows
         c = env.c
@@ -55,8 +57,8 @@ def run(args):
             old = env.episode.clone()
             _, reward, term, trunc, _ = env.step(a)
             if step == 0:
-                graph = env.m.graph
-            assert graph is env.m.graph and graph is not None
+                graph = env.m.local.graph if setup else env.m.graph
+            assert graph is (env.m.local.graph if setup else env.m.graph) and graph is not None
             s = env.transition
             replay.add(s)
             log.append((a, old, reward.clone(), term.clone(), trunc.clone(), s))
@@ -145,6 +147,8 @@ def run(args):
                 and s["drift"].max() <= 0.01
             ),
         )
+        if setup:
+            return result
         print(result, flush=True)
         args.out.write_text(json.dumps(result, indent=2) + "\n")
     finally:
