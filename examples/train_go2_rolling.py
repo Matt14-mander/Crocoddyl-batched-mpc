@@ -1,0 +1,336 @@
+"""N8 online SAC with independent per-foot injection and the N4 hybrid backend."""
+
+import argparse
+import json
+import tempfile
+import time
+from pathlib import Path
+
+from isaaclab.app import AppLauncher
+
+
+def run(args):
+    import torch
+    from go2_n4_env import HorizontalHybrid
+    from go2_sac_env import Go2AugMPCEnvCfg, Go2SACEnv
+
+    from crocoddyl_batched_mpc.goal_tracking import sample_goals, velocity_command
+    from crocoddyl_batched_mpc.rolling_contact import RollingContact
+    from crocoddyl_batched_mpc.sac import SAC, Replay
+
+    class Env(Go2SACEnv):
+        def _solve_mpc_control_step(self):
+            # Keep the graph batch fixed but quarantine earlier failures until Isaac resets.
+            self.skip = self.c.failed.clone()
+            old = self._pending_joint_efforts.clone()
+            super()._solve_mpc_control_step()
+            self._pending_joint_efforts.copy_(
+                torch.where(self.skip[:, None], old, self._pending_joint_efforts)
+            )
+            self.m.history[-1][0].masked_fill_(self.skip, -1)
+
+        def _solve(self, x, r, a, m, p):
+            skip = self.skip
+            stand = self.m.model.standing_state
+            self.m.reset(skip)
+            return self.m.compute(
+                torch.where(skip[:, None], stand, x),
+                torch.where(skip[:, None, None], stand, r),
+                a.masked_fill(skip[:, None, None], 0),
+                m | skip[:, None, None],
+                torch.where(skip[:, None, None, None], self.m.model.contact_positions, p),
+            )
+
+        def _reset_idx(self, ids):
+            super()._reset_idx(ids)
+            if hasattr(self, "targets"):
+                self.targets[ids] = sample_goals(torch.zeros_like(self.targets[ids]), args.radius)
+                self._pending_joint_efforts[ids] = 0
+
+        def _obs(self):
+            c = self.c
+            x = self._state().float()
+            return torch.cat(
+                [
+                    x,
+                    self.prev,
+                    self.targets - x[:, :2],
+                    velocity_command(x[:, :2], self.targets, args.speed, 1.0),
+                    self._loads() / 150,
+                    c.eligible,
+                    c.remaining / 15,
+                    c.stance.clamp_max(50) / 50,
+                    c.plan().flatten(1),
+                    c.filtered.float(),
+                    self.rejected[:, None].float(),
+                ],
+                1,
+            ).float()
+
+        def _pre_physics_step(self, a):
+            self.before = self._obs()
+            self.identity = torch.stack(
+                (self.rows, self.episode, self.episode_length_buf.long()), 1
+            )
+            self.prev.copy_(a)
+            command = a.clone()
+            command[:, :6] *= args.scale
+            self.c.submit(command, self.identity)
+            self.command.copy_(command)
+
+        def _get_rewards(self):
+            c = self.c
+            d0 = self.before[:, 47:49].norm(dim=1)
+            d1 = self.final[:, 47:49].norm(dim=1)
+            vel = (self.final[:, :2] - self.before[:, :2]) / self.step_dt
+            err = (vel - self.before[:, 49:51]).norm(dim=1)
+            progress = d0 - d1
+            arrived = (d1 < 0.04) & (vel.norm(dim=1) < 0.03) & ~c.active.any(1) & ~self.done
+            reward = (
+                8 * progress
+                + 0.5 * torch.exp(-err / 0.12)
+                - 0.02 * self.prev.square().mean(1)
+                + arrived.float()
+                - 3 * self.done.float()
+            )
+            self.transition = dict(
+                obs=self.before,
+                action=self.prev.clone(),
+                reward=reward.clone(),
+                next_obs=self.final,
+                terminated=self.done.clone(),
+                truncated=self.timeout.clone(),
+                identity=self.identity,
+                command=self.command.clone(),
+                owner=c.owner.clone(),
+                accepted=c.accepted.clone(),
+                start=c.start.clone(),
+                request_tick=c.requested_at.clone(),
+                target=c.target.clone(),
+                launch=c.launched.clone(),
+                lift=c.lifted.clone(),
+                land=c.landed.clone(),
+                progress=progress,
+                velocity_error=err,
+                drift=c.drift.amax(1),
+                error=c.error.amax(1),
+                peak=c.peak.clone(),
+                rejected=self.fallback.clone(),
+            )
+            return reward
+
+    cfg = Go2AugMPCEnvCfg()
+    cfg.scene.num_envs = n = args.count
+    cfg.sim.device = args.device
+    cfg.seed = args.seed
+    cfg.action_space = 10
+    cfg.observation_space = 234
+    cfg.episode_length_s = args.seconds
+    env = Env(cfg, horizon=5)
+    try:
+        env.m = HorizontalHybrid(env.tracking.controller.mpc)
+        env.c = RollingContact(env.m.model, n, cfg.foot_contact_force_threshold)
+        env.prev = torch.zeros_like(env.command)
+        env.targets = torch.zeros(n, 2, device=args.device)
+        env.reset(seed=args.seed)
+        torch.manual_seed(args.seed)
+        agent = SAC(args.device, obs=234, actions=10, seed=args.seed + 2)
+        replay = Replay(args.device, args.capacity, args.seed + 1)
+        replay.keys = (
+            *Replay.keys,
+            "owner",
+            "accepted",
+            "launch",
+            "lift",
+            "land",
+            "command",
+            "start",
+            "request_tick",
+            "target",
+        )
+        if args.resume:
+            saved = torch.load(args.resume, weights_only=True, map_location=args.device)
+            if args.mode == "train" and "config" in saved:
+                for key in ("count", "scale", "speed", "radius", "seconds", "capacity"):
+                    if vars(args)[key] != saved["config"][key]:
+                        raise ValueError(f"Replay incompatible with changed {key}")
+            agent.restore(saved["agent"])
+            env.episode += int(saved["last_episode"]) + 1
+            if args.mode == "train":
+                replay.load_state_dict(saved["replay"])
+            del saved
+
+        def save():
+            temp = args.out.with_suffix(".tmp")
+            torch.save(
+                dict(
+                    config={
+                        k: v for k, v in vars(args).items() if isinstance(v, (int, float, str))
+                    },
+                    agent=agent.checkpoint(),
+                    replay=replay.state_dict(),
+                    last_episode=int(env.episode.max()),
+                ),
+                temp,
+            )
+            temp.replace(args.out.with_suffix(".pt"))
+
+        stats = torch.zeros(15, device=args.device, dtype=torch.float64)
+        loss = None
+        rows = env.rows
+        total = 0
+        start = time.perf_counter()
+        for k in range(args.steps):
+            ep = env.episode.clone()
+            with torch.no_grad():
+                obs = env._obs()
+                if args.mode == "rule":
+                    a = torch.zeros_like(env.prev)
+                    a[:, 6:] = 1
+                    a[:, 0] = 0.3
+                    if k % 4 == 2:
+                        a[:, [6, 9] if k % 8 == 2 else [7, 8]] = -1
+                elif args.mode == "random" or (args.mode == "train" and replay.total < args.warmup):
+                    a = torch.rand_like(env.prev) * 2 - 1
+                else:
+                    a = agent.policy(obs, args.mode == "eval")[0]
+                _, r, term, trunc, _ = env.step(a)
+                s = env.transition
+                assert torch.equal(s["identity"][:, 0], rows) and torch.equal(
+                    s["identity"][:, 1], ep
+                )
+                assert (
+                    torch.equal(obs, s["obs"])
+                    and torch.equal(a, s["action"])
+                    and torch.equal(r, s["reward"])
+                )
+                assert torch.equal(term, s["terminated"]) and torch.equal(trunc, s["truncated"])
+                assert s["next_obs"].isfinite().all() and r.isfinite().all()
+                involved = s["launch"] | s["lift"] | s["land"] | s["accepted"]
+                owner = s["owner"]
+                assert (
+                    (
+                        (owner[:, :, :2] == s["identity"][:, None, :2]).all(2)
+                        & (owner[:, :, 2] <= s["identity"][:, None, 2])
+                    )
+                    | ~involved
+                ).all()
+                assert (env.episode == ep + (term | trunc).long()).all()
+                assert not env.c.active[term | trunc].any()
+                replay.add(s)
+                routes = torch.stack([v[0] for v in env.m.history])
+                total += int((routes >= 0).sum())
+                env.m.history.clear()
+                stats.add_(
+                    torch.stack(
+                        [
+                            r.mean(),
+                            s["progress"].mean(),
+                            s["velocity_error"].mean(),
+                            (a[:, 6:] < 0).sum(),
+                            s["accepted"].sum(),
+                            s["launch"].sum(),
+                            s["lift"].sum(),
+                            s["land"].sum(),
+                            term.sum(),
+                            trunc.sum(),
+                            (routes == 4).sum(),
+                            (routes >= 2).sum(),
+                            (s["drift"] > 0.01).sum(),
+                            (s["error"] > 0.01).sum(),
+                            (s["peak"] >= 0.01).sum(),
+                        ]
+                    )
+                )
+            if args.mode == "train" and replay.size >= max(args.warmup, args.batch):
+                for _ in range(args.updates):
+                    loss = agent.update(replay.sample(args.batch))
+                    if not loss.isfinite().all():
+                        raise FloatingPointError("nonfinite SAC loss")
+            if k < 12 or k % 10 == 0 or k + 1 == args.steps:
+                print(k, stats.tolist(), flush=True)
+            if args.mode == "train" and (k + 1) % 100 == 0:
+                save()
+        elapsed = time.perf_counter() - start
+        if loss is not None:
+            save()
+        values = stats.tolist()
+        metrics = dict(
+            zip(
+                (
+                    "reward progress velocity_error requested accepted launched lifted landed "
+                    "terminated truncated rejected retry_or_reject drift_fail_steps "
+                    "error_fail_steps peak_samples"
+                ).split(),
+                values,
+                strict=True,
+            )
+        )
+        for key in ("reward", "progress", "velocity_error"):
+            metrics[key] /= args.steps
+        metrics.update(
+            seed=args.seed,
+            seconds=args.seconds,
+            radius=args.radius,
+            speed=args.speed,
+            mode=args.mode,
+            scale=args.scale,
+            steps=args.steps,
+            count=n,
+            transitions=n * args.steps,
+            updates=agent.updates,
+            solves=total,
+            usable=1 - metrics["rejected"] / total,
+            transitions_s=n * args.steps / elapsed,
+            peak_MiB=torch.cuda.max_memory_allocated() / 2**20,
+        )
+        print(metrics, flush=True)
+        args.out.write_text(json.dumps(metrics, indent=2, allow_nan=False))
+    finally:
+        env.close()
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--count", type=int, default=128)
+    p.add_argument("--steps", type=int, default=200)
+    p.add_argument("--mode", choices=["rule", "random", "train", "eval"], default="train")
+    p.add_argument("--resume", type=Path)
+    p.add_argument("--warmup", type=int, default=2048)
+    p.add_argument("--capacity", type=int, default=150000)
+    p.add_argument("--batch", type=int, default=512)
+    p.add_argument("--updates", type=int, default=4)
+    p.add_argument("--seconds", type=float, default=10.0)
+    p.add_argument("--radius", type=float, default=1.0)
+    p.add_argument("--speed", type=float, default=0.25)
+    p.add_argument("--scale", type=float, default=1.0)
+    p.add_argument("--seed", type=int, default=37)
+    AppLauncher.add_app_launcher_args(p)
+    args = p.parse_args()
+    if (
+        min(args.count, args.steps, args.batch, args.updates, args.speed, args.radius, args.seconds)
+        <= 0
+    ):
+        p.error("Positive sizes, speeds and duration required")
+    if args.capacity < max(args.batch, args.count, args.warmup) or args.warmup < 0:
+        p.error("Invalid replay capacity or warmup")
+    if args.out.suffix != ".json" or args.out.exists() or args.out.with_suffix(".pt").exists():
+        p.error("Supply a fresh .json path")
+    if not 0 < args.scale <= 1 or args.mode == "eval" and not args.resume:
+        p.error("scale in (0,1] required, evaluation requires --resume")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    app = AppLauncher(args)
+    try:
+        from go2_n1 import load_frozen
+
+        with tempfile.TemporaryDirectory() as folder:
+            load_frozen(folder)
+            run(args)
+    except Exception:
+        import traceback
+
+        traceback.print_exc()
+        raise
+    finally:
+        app.app.close()
