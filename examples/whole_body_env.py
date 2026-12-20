@@ -48,7 +48,7 @@ def adjust(ref, t, delta, driver):
     )
 
 
-def rollout(c, policy, out):
+def rollout(c, policy, out, *, encode=observation, project_action=project, allow_abort=False):
     """Block until the virtual episode finishes. No concurrent calls in this process."""
     import go2_z1_b92f2g_window_loop as loop
     from go2_z1_b81_analysis import force_metrics
@@ -84,9 +84,9 @@ def rollout(c, policy, out):
             if last
             else np.zeros(6)
         )
-        obs = observation(c, snap.state, snap.time, before, feedback)
+        obs = encode(c, snap.state, snap.time, before, feedback)
         action = np.asarray(policy(obs), dtype=float)
-        delta = project(action, before)
+        delta = project_action(action, before)
         plan, log = original(
             pl, solve, mode, cut, adjust(ref, snap.time, delta, driver), prev, **kw
         )
@@ -111,7 +111,17 @@ def rollout(c, policy, out):
         patch.object(loop.p.ScheduledWWorker, "submit", send),
         patch.object(loop, "decide", decide),
     ):
-        execute(c, "G4", 5, out)
+        try:
+            execute(c, "G4", 5, out)
+        except ValueError:
+            path = out / f"BC_{c['actions']['scaled'][0]}_shift_5.json"
+            if (
+                not allow_abort
+                or not path.exists()
+                or not json.loads(path.read_text())["termination"]
+            ):
+                raise
+            return rows, dict(name=c["name"], ok=False, strict=False, abort=True)
     stem = out / f"BC_{c['actions']['scaled'][0]}_shift_5"
     r = json.loads(stem.with_suffix(".json").read_text())
     with np.load(stem.with_suffix(".npz")) as z, np.load(out / "joints.npz") as limits:

@@ -34,7 +34,7 @@ def inject(stack, c, kind, capture):
 
     from crocoddyl_batched_mpc.controllers import async_cpu
 
-    with capture.driver.loaded.payload(c["kg"] + c["delta"]):
+    with capture.driver.loaded.payload(c["kg"] + c["delta"], c.get("plant_offset", (0, 0, 0))):
         real = capture.p.load_go2_arm()
     plant = async_cpu.AsyncCPUPlant
     estimator = None
@@ -117,6 +117,9 @@ def setup_estimator(stack, capture, c):
             params.append((i, p, diff))
     if not params:
         raise ValueError("unit regressor")
+    moment = c.get("moment")
+    if moment is not None:
+        moment.prepare(capture, nominal, indices, params)
 
     class Compensated(async_cpu.WholeBodyQP):
         def _quantities(self, q, v):
@@ -153,10 +156,14 @@ def setup_estimator(stack, capture, c):
         nonlocal estimate, next_sample
         if t + 1e-9 < next_sample:
             return
-        next_sample += 0.02
+        period = c.get("sample_period", 0.02)
+        next_sample += period
         if c["method"] == "oracle":
             estimate = c["delta"] if c["kind"] == "bias" or t >= 3.5 - 1e-9 else 0.0
         else:
+            sensor = c.get("sensor")
+            if sensor is not None:
+                v, vnext, tau = sensor.measure(v, vnext, tau)
             args = (
                 nominal.to_native_q(q),
                 nominal.to_native_v(v),
@@ -167,10 +174,19 @@ def setup_estimator(stack, capture, c):
                 pin.rnea(r.model, d, *args)[indices].copy()
                 for r, d in zip((nominal, unit), data, strict=True)
             ]
-            estimate = update(estimate, u1 - u0, tau[-6:] - u0)
+            if moment is not None:
+                estimate = moment.observe(args, u0, u1, tau[-6:], dt)
+            elif c.get("integrate"):
+                estimate = sensor.integrate(estimate, u1 - u0, tau[-6:] - u0, dt)
+            else:
+                estimate = update(estimate, u1 - u0, tau[-6:] - u0, c.get("gain", 0.35))
+        applied = c["sensor"].deliver(estimate) if "sensor" in c else estimate
         for i, p, diff in params:
-            control.model.inertias[i] = pin.Inertia.FromDynamicParameters(p + estimate * diff)
-        c["trace"].append([float(t + dt), float(estimate)])
+            inertia = p + applied * diff
+            if moment is not None:
+                inertia = moment.correct(i, inertia, applied)
+            control.model.inertias[i] = pin.Inertia.FromDynamicParameters(inertia)
+        c["trace"].append([float(t + dt), float(applied)])
 
     return observe
 
