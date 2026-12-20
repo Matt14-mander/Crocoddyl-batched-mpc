@@ -16,7 +16,12 @@ class Independent:
     land = 37
     center = 59
 
-    def __init__(self, model, n, threshold):
+    recovery_ticks = 20
+
+    def __init__(self, model, n, threshold, *, recenter_after=20):
+        if type(recenter_after) is not int or not 1 <= recenter_after <= self.recovery_ticks:
+            raise ValueError("recenter_after must be an integer in [1, 20]")
+        self.recenter_after = recenter_after
         self.model = model
         self.threshold = threshold
         q = model.reference_configuration
@@ -116,24 +121,26 @@ class Independent:
                 (swing & support)[:, None] & self.moving, torch.maximum(self.peak, dz), self.peak
             )
         )
-        self.wait += landing.long()
+        # Early centring overlaps the load check, never the next swing.
+        recovering = self.busy & (i >= self.land) & (self.stable < self.recovery_ticks)
+        self.wait += recovering.long()
         near = (dz.abs() <= 0.005) | ~self.moving
         self.touch.copy_(torch.where(landing & down & near.all(1), self.touch + 1, 0))
         gained = landing & ~self.confirmed & (self.touch >= 3)
         self.confirmed |= gained
         self.stable.copy_(
             torch.where(
-                landing & self.confirmed, torch.where(down, self.stable + 1, 0), self.stable
+                recovering & self.confirmed, torch.where(down, self.stable + 1, 0), self.stable
             )
         )
-        done = landing & (self.stable == 20)
+        done = recovering & (self.stable == self.recovery_ticks)
         change = self.moving & gained[:, None]
         error = (
             (feet[:, :, 0] - self.origin[:, :, 0])
             - (self.requested[:, :, 0] - self.nominal[:, :, 0])
         ).abs()
         self.error.copy_(torch.maximum(self.error, error.masked_fill(~change, 0)))
-        self.failed |= landing & ((self.wait > 180) | ((self.peak < 0.010) & self.moving).any(1))
+        self.failed |= recovering & ((self.wait > 180) | ((self.peak < 0.010) & self.moving).any(1))
         self.failed |= (self.error > 0.010).any(1)
         self.failed |= ~(
             x.isfinite().all(1) & feet.isfinite().all((1, 2)) & loads.isfinite().all(1)
@@ -155,7 +162,9 @@ class Independent:
         self.completed += done.long()
         preload = landing & ~self.confirmed & near.all(1) & (loaded | self.moving).all(1)
         load = self.moving * (preload * self.wait).to(x).clamp_max(25)[:, None] * 0.2
-        hold = landing & ~done
+        hold = (landing & (self.stable < self.recenter_after)) | (
+            recovering & ~done & (i >= self.center - 1)
+        )
         ref, acc, mask, points = self.preview(hold, unsupported)
         self.age += 1
         self.index += (self.busy & ~hold).long()

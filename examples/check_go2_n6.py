@@ -89,12 +89,15 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cases", type=Path)
     p.add_argument("--free", action="store_true")
+    p.add_argument("--recenter-after", type=int, default=20)
     p.add_argument("--record-motion", action="store_true")
     p.add_argument("--batch", action="store_true")
     p.add_argument("--control", action="store_true")
     p.add_argument("--extend", action="store_true")
     AppLauncher.add_app_launcher_args(p)
     args = p.parse_args()
+    if args.recenter_after != 20 and not args.free:
+        p.error("--recenter-after requires --free")
     if args.cases is None:
         args.cases = Path("docs/benchmarks/go2_l3n6_2026-12-20") / (
             "batch.pt" if args.batch else "cases.pt"

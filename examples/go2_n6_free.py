@@ -12,9 +12,14 @@ from crocoddyl_batched_mpc.independent import Independent
 class RequestEnv(HorizontalEnv):
     """Ten-channel request interface. Fault injection is confined to the test subclass."""
 
-    def __init__(self, *args, **kw):
+    def __init__(self, *args, recenter_after=20, **kw):
         super().__init__(*args, **kw)
-        self.c = Independent(self.m.model, self.num_envs, self.cfg.foot_contact_force_threshold)
+        self.c = Independent(
+            self.m.model,
+            self.num_envs,
+            self.cfg.foot_contact_force_threshold,
+            recenter_after=recenter_after,
+        )
 
     def _pre_physics_step(self, a):
         self.before = self._obs()
@@ -100,7 +105,14 @@ def run(args):
     cfg.episode_length_s = 60.0
     cfg.seed = 37
     env = FaultProbe(
-        cfg, [0.5] * n, record=False, horizon=5, profiles=[2] * n, rapid=True, flow=True
+        cfg,
+        [0.5] * n,
+        record=False,
+        horizon=5,
+        profiles=[2] * n,
+        rapid=True,
+        flow=True,
+        recenter_after=args.recenter_after,
     )
     try:
         c = env.c

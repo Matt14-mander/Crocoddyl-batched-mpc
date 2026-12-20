@@ -1,3 +1,4 @@
+import pytest
 import torch
 
 from crocoddyl_batched_mpc.horizontal import Horizontal, placement_delta
@@ -90,4 +91,53 @@ def test_no_fake_pair_when_only_one_foot_lifts():
     c.update(x, feet, loads, 1)
     c.index.fill_(c.land)
     c.update(x, feet, loads, 2)
+    assert c.failed.all() and not c.completed.any()
+
+
+@pytest.mark.parametrize("delay", [0, 21, 1.5, True])
+def test_invalid_recenter_delay(delay):
+    with pytest.raises(ValueError):
+        Independent(Go2HybridDynamics(dt=0.02), 1, 1.0, recenter_after=delay)
+
+
+def test_recenter_during_recovery_never_shortens_load_gate():
+    c = Independent(Go2HybridDynamics(dt=0.02), 2, 1.0, recenter_after=3)
+    c.ready.fill_(True)
+    c.age.fill_(20)
+    ids = torch.stack([c.rows] * 3, 1)
+    a = action(c, [6, 9])
+    c.submit(a, ids)
+    c.origin.copy_(c.anchors)
+    c.segment.copy_(c.anchors)
+    c.peak.fill_(0.02)
+    c.index.fill_(c.land)
+    x = c.model.standing_state.repeat(2, 1)
+    feet = c.target.clone()
+    loads = torch.full((2, 4), 35.0)
+    for t in range(26):
+        loads[0, 0] = 0 if t == 15 else 35
+        _, _, mask, _, _ = c.update(x, feet, loads, t)
+        if t == 4:
+            assert (c.index == c.land + 1).all() and (c.stable == 3).all()
+        if t >= 2:
+            assert mask.all()
+    assert c.busy.tolist() == [True, False]
+    assert c.completed.tolist() == [0, 1]
+    assert c.stable.tolist() == [10, 20]
+    assert not c.submit(a, ids + 1)[0].any()
+    assert torch.equal(c.owner[0], ids[0])
+    c.reset(c.rows == 1)
+    for t in range(26, 36):
+        c.update(x, feet, loads, t)
+    assert c.completed.tolist() == [1, 0] and not c.busy.any()
+    assert not c.failed.any()
+
+
+def test_recovery_timeout_during_recenter():
+    c = build(1)
+    c.busy.fill_(True)
+    c.confirmed.fill_(True)
+    c.index.fill_(c.center - 1)
+    c.wait.fill_(180)
+    c.update(c.model.standing_state[None], c.anchors.clone(), torch.zeros(1, 4), 0)
     assert c.failed.all() and not c.completed.any()
