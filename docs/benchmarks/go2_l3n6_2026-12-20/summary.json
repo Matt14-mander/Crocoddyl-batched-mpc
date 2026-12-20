@@ -1,0 +1,32 @@
+{
+  "recovered": 20,
+  "all_rows_drift_mm": 9.545561216374514,
+  "all_rows_stride_error_mm": 8.505086064338684,
+  "routes": [
+    98559,
+    2240,
+    0,
+    1,
+    0
+  ],
+  "free_routes": [
+    7618,
+    82,
+    0,
+    0,
+    0
+  ],
+  "recovered_groups": 56,
+  "individual_feet": 80,
+  "max_free_drift_mm": 5.376821450318556,
+  "max_free_error_mm": 5.160648375749588,
+  "fault_held": true,
+  "original_equal": {
+    "x": true,
+    "feet": true,
+    "loads": true,
+    "diag": true,
+    "drift": true,
+    "mask": true
+  }
+}

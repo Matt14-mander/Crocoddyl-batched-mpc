@@ -6,6 +6,13 @@ import torch
 
 from .crawl_tensor import TensorCrawl, forward_profiles, templates
 from .goal_tracking import RAPID_PERIOD_S, straight_stride, velocity_command
+from .models.go2_walk import smoothstep
+
+
+def placement_delta(origin, nominal, cap=0.009):
+    """Bound XY drift compensation while retaining a dead band around the world target."""
+    error = origin - nominal
+    return (error - error.clamp(-0.0055, 0.0055)).clamp(-cap, cap)
 
 
 def requested_velocity(xy, goal, speed):
@@ -54,7 +61,7 @@ def footholds(xy, goal, previous, action, *, guard=True, speed=None):
 
 
 class Horizontal(TensorCrawl):
-    def __init__(self, model, n, threshold):
+    def __init__(self, model, n, threshold, *, measured=False):
         super().__init__(
             model,
             n,
@@ -87,6 +94,33 @@ class Horizontal(TensorCrawl):
         self.choice = torch.zeros_like(self.rows)
         self.twist = self.base.new_zeros(n, 6)
         self.buffers.update(choice=self.choice, twist=self.twist)
+        self.measured = measured
+        self.forward_axis = self.base.new_tensor([1.0, 0.0])
+        self.correction = torch.zeros_like(self.offset)
+        self.buffers.update(correction=self.correction)
+
+    def defer_transfer(self, k):
+        # A front foot moving from slot 2 to 4 bears load for two extra slots.
+        # Shift up to 8 mm of body travel from slots 2/3 to the last swing.
+        phase = (k - 1).clamp_min(0) % self.period
+        ramp = smoothstep(((phase - 30) / 59.0).clamp(0, 1))
+        release = smoothstep(((phase - 104) / 15.0).clamp(0, 1))
+        distance = ((self.stride_mm - 75.0) * 0.00032).clamp(0, 0.008)
+        return distance[:, None] * ramp * (1 - release) * (k <= 2 * self.period)
+
+    def correct_swing(self, feet, t, moving):
+        # Lock the measured origin once, never integrate offsets across swings.
+        i = self.index
+        lift = self.table[-2][i] & ~self.table[-2][(i - 1).clamp_min(0)]
+        nominal = (
+            self.model.contact_positions[:, :2] + self.travel[:, None, None] * self.forward_axis
+        )
+        delta = placement_delta(self.origin[:, None, :2], nominal)
+        self.correction.copy_(
+            torch.where((lift[:, None] & moving)[..., None], delta, self.correction)
+        )
+        active = moving & (self.table[-2][i] | (self.table[-1][i] & ~self.confirmed))[:, None]
+        feet[..., :2] += smoothstep(t)[..., None] * (self.correction * active[..., None])[:, None]
 
     def _advance_cycle(self):
         edge = (

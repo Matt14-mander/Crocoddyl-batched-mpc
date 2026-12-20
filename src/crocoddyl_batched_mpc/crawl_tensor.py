@@ -115,6 +115,8 @@ def forward_profiles(body, period, shift, swing, land):
 class TensorCrawl:
     """Straight trials with optional rolling second cycle and row-local device clocks."""
 
+    measured = False
+
     def __init__(
         self,
         model,
@@ -453,6 +455,9 @@ class TensorCrawl:
             (k[:, :, None] - self.aligned[:, None] - self.period + self.swing).to(xyz) / self.swing
         ).clamp(0, 1)
         feet[..., :2] += (1 - smoothstep(t))[..., None] * self.offset[:, None]
+        if self.measured:
+            xyz[..., 0] -= self.defer_transfer(k)
+            self.correct_swing(feet, t, moving)
         joints = level_ik(self.model, xyz, feet)
         self.failed |= (
             (joints < self.model.lower_limits)
@@ -481,4 +486,6 @@ class TensorCrawl:
         points = torch.where(
             gained[..., None], self.sample_geometry(placed, p, idx), self.anchors[:, None]
         )
+        if self.measured:
+            points[..., :2] += gained[..., None] * self.correction[:, None]
         return ref, acc, mask, points

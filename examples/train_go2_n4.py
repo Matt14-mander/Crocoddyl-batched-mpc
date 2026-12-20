@@ -24,6 +24,7 @@ def run(args):
     evaluate = args.mode in ("rule", "random", "trained")
     n = (9 if args.speeds else 3) if evaluate else args.count
     env = make_env(args.device, n, evaluate)
+    env.c.measured = args.measured
     if args.speeds:
         from crocoddyl_batched_mpc.goal_tracking import RAPID_PERIOD_S
 
@@ -182,6 +183,7 @@ def run(args):
         ms = torch.tensor([t for _, t in env.m.history])
         result = dict(
             mode=args.mode,
+            measured=args.measured,
             guard=env.guard,
             n=n,
             steps=k + 1,
@@ -285,6 +287,11 @@ if __name__ == "__main__":
     p.add_argument("--mode", choices=["rule", "random", "trained", "probe", "train"], required=True)
     p.add_argument("--unrestricted", action="store_true")
     p.add_argument("--capture", action="store_true")
+    p.add_argument(
+        "--measured",
+        action="store_true",
+        help="N6 measured placement and long-stride weight transfer",
+    )
     p.add_argument("--speeds", action="store_true")
     p.add_argument("--speed-window", type=int, choices=(1, 19), default=19)
     p.add_argument("--all-orders", action="store_true")
