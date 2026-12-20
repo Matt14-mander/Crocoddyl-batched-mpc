@@ -1,4 +1,4 @@
-"""Native G4 / MPCHive adapter for fixed-payload, fixed-support replay.
+"""Native G4 / MPCHive adapter for fixed-payload, fixed-support control.
 
 No GPU dependencies. A controller owns its mutable OCP. Only an acknowledged
 accepted plan can cross a request boundary. The caller retains WBC ownership.
@@ -34,8 +34,8 @@ from crocoddyl_batched_mpc.planners.persistent_whole_body import PersistentWhole
 # Epoch, seq, ack, rolling cap, timestamp, x49, u18, body5.
 NIN = 77
 # Epoch, seq, accepted, iterations, margin, TCP mm, repaired, then
-# canonical states, controls and the 24 running nodes' four world forces.
-NOUT = 7 + 25 * 49 + 24 * 18 + 24 * 12
+# canonical states, controls, all world forces, accelerations and convergence.
+NOUT = 7 + 25 * 49 + 24 * 18 + 25 * 12 + 25 * 24 + 1
 
 
 class NativeController:
@@ -49,6 +49,7 @@ class NativeController:
             self.robot, self.settings, self.common.nominal_states[0]
         )
         self.epoch = self.seq = 0
+        self.confirmed = None
         self.pending = None
 
     def step(self, row, bootstrap):
@@ -59,14 +60,21 @@ class NativeController:
             if epoch <= self.epoch or seq != 1 or ack != 0:
                 raise ValueError("bootstrap")
             self.pending = None
-        elif epoch != self.epoch or seq != self.seq + 1 or ack not in (0, self.seq):
+            self.confirmed = None
+        elif epoch != self.epoch or seq != self.seq + 1:
             raise ValueError("stale request")
+        elif ack == self.seq and self.pending is not None:
+            self.confirmed = (ack, *self.pending)
+        elif ack and (self.confirmed is None or self.confirmed[0] != ack):
+            raise ValueError("unknown acknowledgement")
         t = row[4]
         x, u, action = row[5:54], row[54:72], row[72:]
         w = preview_window(self.robot, self.common, t, self.settings)
         guess = None
-        if ack and self.pending is not None:
-            guess = shifted_seed(self.robot, self.pending[1], self.pending[0], t, x, self.settings)
+        if ack and self.confirmed is not None:
+            guess = shifted_seed(
+                self.robot, self.confirmed[2], self.confirmed[1], t, x, self.settings
+            )
         if guess is None:
             guess = common_seed(self.planner, w, x)
         ref = w.for_whole_body()
@@ -107,7 +115,9 @@ class NativeController:
             log["repaired"],
             plan.mpc.xs[0].numpy().ravel(),
             plan.mpc.us[0].numpy().ravel(),
-            plan.forces_world[:24].ravel(),
+            plan.forces_world.ravel(),
+            plan.accelerations.ravel(),
+            plan.converged,
         ]
 
 
@@ -175,7 +185,11 @@ class Worker:
                     self.trigger.ack()
                     break
                 boot = not self.status.rti_solve.read_retry(row_index=i, col_index=0)[0]
-                result = self.kernel.step(row, boot)
+                if row[1] == 0:  # inactive row at a batch barrier
+                    result = np.zeros(NOUT)
+                    result[:2] = row[:2]
+                else:
+                    result = self.kernel.step(row, boot or row[0] > self.kernel.epoch)
                 self.output.get_numpy_mirror()[i] = result
                 if not self.output.synch(i, 0, 1, NOUT, read=False):
                     raise RuntimeError("output write")
