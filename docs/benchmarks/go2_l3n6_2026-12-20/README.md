@@ -1,5 +1,7 @@
 # L3-N6 | Measured placement and per-foot injection
 
+[Native Isaac Sim replays, telemetry and reproduction commands](replays/README.md)
+
 N5 baseline abb2fe0. Local Isaac Lab / PhysX, seed 37, 200 Hz simulation, 50 Hz five-node hybrid MPC, 4 Hz requests. The nonlinear adapter continues to load the pinned git archive from N1. The frozen worktree is not used for edits.
 
 ## Reproduce

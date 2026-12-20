@@ -89,6 +89,7 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cases", type=Path)
     p.add_argument("--free", action="store_true")
+    p.add_argument("--record-motion", action="store_true")
     p.add_argument("--batch", action="store_true")
     p.add_argument("--control", action="store_true")
     p.add_argument("--extend", action="store_true")

@@ -39,6 +39,8 @@ class FaultProbe(RequestEnv):
         anchors = c.anchors.clone()
         moving = c.moving.clone()
         i = c.index.clone()
+        if self.motion is not None:
+            self.motion.append((self._state().clone(), self._loads().clone()))
         Go2SACEnv._solve_mpc_control_step(self)
         route = self.m.history[-1][0]
         changed = (anchors != c.anchors).any(2)
@@ -103,6 +105,7 @@ def run(args):
     try:
         c = env.c
         env.history = []
+        env.motion = [] if args.record_motion else None
         env.bits = c.rows.new_tensor([1, 2, 4, 8])
         env.reset(seed=37)
         env.episode.zero_()
@@ -139,6 +142,12 @@ def run(args):
         data = torch.stack(env.history).cpu()
         req = torch.stack(requests).cpu()
         torch.save(dict(data=data, requests=req), args.out.with_suffix(".pt"))
+        if env.motion is not None:
+            x, loads = zip(*env.motion, strict=True)
+            torch.save(
+                dict(x=torch.stack(x).cpu(), loads=torch.stack(loads).cpu(), data=data),
+                args.out.with_suffix(".motion.pt"),
+            )
         results = []
         assert data.isfinite().all() and not data[:, :, 14].any() and data[:, :, 18].all()
         for j, pattern in enumerate(patterns):
