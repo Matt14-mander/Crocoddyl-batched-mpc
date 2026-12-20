@@ -109,6 +109,26 @@ def run(out, state, tick, u0, bot):
     forces = []
     applied = []
     attempts = []
+
+    def publish_post(k, active, ok):
+        x = samples[-1]
+        failed = active & (~ok | (x[:, 2] < 0.22) | (np.linalg.norm(x[:, 3:5], axis=1) > 0.2))
+        post = np.column_stack(
+            (
+                failed,
+                np.ones(4),
+                active * (k + 2),
+                ok * (k + 1),
+                np.ones(4),
+                np.full(4, min(10.5, 0.2 * (k + 1))),
+                x,
+                u.numpy(),
+                np.zeros((4, 5)),
+            )
+        )
+        put(out / f"post{k}.npy", post)
+        alive[failed] = False
+
     for k in range(53):
         rows = np.column_stack(
             (
@@ -124,12 +144,16 @@ def run(out, state, tick, u0, bot):
         )
         put(out / f"x{k}.npy", rows)
         y = get(out / f"y{k}.npy")
+        pilot = (out / "pilot.flag").exists()
         np.testing.assert_array_equal(y[:, :2], rows[:, :2])
         ok = y[:, 2].astype(bool)
         attempts.append(np.where(alive, ok.astype(int), -1))
+        active = alive.copy()
         alive &= ok
         print("tick", k, alive, flush=True)
         if not alive.any():
+            if pilot:
+                publish_post(k, active, ok)
             break
         xs = torch.tensor(y[:, 7:1232].reshape(4, 25, 49), dtype=torch.float32)
         us = torch.tensor(y[:, 1232:1664].reshape(4, 24, 18), dtype=torch.float32)
@@ -151,6 +175,10 @@ def run(out, state, tick, u0, bot):
                 forces.append(np.stack([read_forces(v) for v in views], axis=1))
         if not np.isfinite(samples[-1][alive]).all():
             raise FloatingPointError("state")
+        if pilot:
+            publish_post(k, active, ok)
+            if not alive.any():
+                break
     if views:
         print("max tangential force", np.abs(np.array(forces)[..., 0:2]).max(), flush=True)
     np.savez(out / "trace.npz", x=samples, u=applied, forces=forces, attempts=attempts)

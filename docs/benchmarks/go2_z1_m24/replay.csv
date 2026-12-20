@@ -1,0 +1,5 @@
+run,steps,max_abs
+mix_3,53,0.0
+soft_1,53,0.0
+sac_0,53,0.0
+sac_soft_0,53,0.0

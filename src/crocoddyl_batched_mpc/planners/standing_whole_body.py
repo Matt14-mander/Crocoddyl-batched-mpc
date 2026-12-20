@@ -88,6 +88,14 @@ class WholeBodySettings:
 
 
 @dataclass(frozen=True)
+class ReserveSettings(WholeBodySettings):
+    """Optional soft reserve. Keep the serialized G4 settings unchanged."""
+
+    reserve_N: float = 0.0
+    reserve_weight: float = 0.0
+
+
+@dataclass(frozen=True)
 class StandingReference:
     """Discrete world-frame tasks at all N+1 knots; SI units, xyzw state.
 
@@ -388,6 +396,16 @@ class StandingWholeBodyPlanner:
                     np.full(6, -np.inf),
                     np.array([0, 0, 0, 0, -s.normal_min, s.normal_max]),
                 )
+                if isinstance(s, ReserveSettings) and s.reserve_N and s.reserve_weight:
+                    bounds = c.ActivationBounds(
+                        np.full(6, -np.inf), np.array([-s.reserve_N] * 4 + [np.inf, np.inf])
+                    )
+                    add(
+                        name + "_reserve",
+                        WorldForceConeResidual(state, name, 18, s.friction),
+                        s.reserve_weight,
+                        c.ActivationModelQuadraticBarrier(bounds),
+                    )
         action = c.IntegratedActionModelEuler(self._differential(costs), 0 if terminal else s.dt)
         action.u_lb, action.u_ub = -self.torque_limits, self.torque_limits
         return TorqueMemoryAction(self.state, action, s.torque_change_weight, s.dt)
@@ -675,9 +693,7 @@ class StandingWholeBodyPlanner:
         try:
             if seed_x is None:
                 seed_x = problem.rollout(seed_u)
-            converged = bool(
-                solver.solve(seed_x, seed_u, budget, initial_guess is None)
-            )
+            converged = bool(solver.solve(seed_x, seed_u, budget, initial_guess is None))
             xs, us = np.array(solver.xs), np.array(solver.us)
             cost = float(solver.cost)
             iterations = min(int(solver.iter) + 1, budget)

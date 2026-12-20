@@ -44,7 +44,15 @@ class NativeController:
         with driver.loaded.payload(case["kg"], (0.0, case["dy"] / 1000, 0)):
             self.robot = p.load_go2_arm()
         self.common = driver.loaded.reach(self.robot, case["d"] / 1000)
-        self.settings = replace(p.PS, max_iterations=5)
+        self.settings = replace(p.PS, max_iterations=max(5, case.get("cap", 5)))
+        if "reserve_N" in case:
+            from crocoddyl_batched_mpc.planners.standing_whole_body import ReserveSettings
+
+            self.settings = ReserveSettings(
+                **vars(self.settings),
+                reserve_N=case["reserve_N"],
+                reserve_weight=case["reserve_weight"],
+            )
         self.planner = PersistentWholeBodyPlanner(
             self.robot, self.settings, self.common.nominal_states[0]
         )
