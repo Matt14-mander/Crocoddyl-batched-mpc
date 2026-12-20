@@ -34,6 +34,12 @@ def run(args):
     urdf = out / "go2z1.urdf"
     model(urdf)
     ctx = sim.SimulationContext(sim.SimulationCfg(dt=0.002, device="cpu"))
+    if args.m23:
+        # Same opt-in as Isaac Lab ContactSensor; SimulationContext disables
+        # PhysX contact reporting at initialization.
+        import carb
+
+        carb.settings.get_settings().set_bool("/physics/disableContactProcessing", False)
     ground = sim.CuboidCfg(size=(14.0, 4.0, 0.1), collision_props=sim.CollisionPropertiesCfg())
     ground.func("/World/ground", ground, translation=(0.0, 0.0, -0.05))
     import omni.kit.app
@@ -68,6 +74,7 @@ def run(args):
     if not ok or not usd.exists():
         raise RuntimeError("URDF import")
     spawn = sim.UsdFileCfg(
+        activate_contact_sensors=args.m23,
         usd_path=usd.as_posix(),
         articulation_props=sim.ArticulationRootPropertiesCfg(
             enabled_self_collisions=False,
@@ -141,7 +148,15 @@ def run(args):
 
     reset(torch.arange(4))
     print("STATE", state()[0], flush=True)
-    if args.steps:
+    if args.m23:
+        from whole_body_m23 import run as trial
+
+        # Standalone headless process owns shutdown; don't enter Lab's
+        # interactive render loop on a timeline STOP.
+        if hasattr(ctx, "_disable_app_control_on_stop_handle"):
+            ctx._disable_app_control_on_stop_handle = True
+        trial(out, state, tick, u0, bot)
+    elif args.steps:
         from whole_body_m22_bridge import interactive
 
         interactive(out, args.steps, state, tick, reset, u0)
@@ -158,6 +173,7 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--steps", type=int, default=0)
     p.add_argument("--radius-only", action="store_true")
+    p.add_argument("--m23", action="store_true")
     AppLauncher.add_app_launcher_args(p)
     args = p.parse_args()
     app = AppLauncher(args).app

@@ -69,6 +69,10 @@ class NativeController:
             raise ValueError("unknown acknowledgement")
         t = row[4]
         x, u, action = row[5:54], row[54:72], row[72:]
+        if "m23" in self.case:
+            from whole_body_m23 import feedback
+
+            x = feedback(self, x, bootstrap)
         w = preview_window(self.robot, self.common, t, self.settings)
         guess = None
         if ack and self.confirmed is not None:
@@ -103,6 +107,17 @@ class NativeController:
             self.planner, solve, "G4", None, ref, u, initial_state=x, initial_guess=guess
         )
         valid = bool(plan.diagnostics["accepted_for_task"] and plan.mpc.usable[0])
+        if not valid and "m23" in self.case:
+            print(
+                "reject",
+                self.case["m23"],
+                t,
+                plan.diagnostics["failures"],
+                plan.diagnostics["max_foot_position_error_m"],
+                plan.diagnostics["max_foot_velocity_m_s"],
+                plan.diagnostics["tcp_position_peak_m"],
+                flush=True,
+            )
         self.epoch, self.seq = epoch, seq
         self.pending = (t, plan) if valid else None
         return np.r_[
