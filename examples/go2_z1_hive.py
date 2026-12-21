@@ -43,7 +43,12 @@ class NativeController:
         self.case = case
         with driver.loaded.payload(case["kg"], (0.0, case["dy"] / 1000, 0)):
             self.robot = p.load_go2_arm()
-        self.common = driver.loaded.reach(self.robot, case["d"] / 1000)
+        if "m25" in case:
+            from whole_body_m25_task import reference
+
+            self.common = reference(driver.loaded, self.robot, case["xyz"])
+        else:
+            self.common = driver.loaded.reach(self.robot, case["d"] / 1000)
         self.settings = replace(p.PS, max_iterations=max(5, case.get("cap", 5)))
         if "reserve_N" in case:
             from crocoddyl_batched_mpc.planners.standing_whole_body import ReserveSettings
@@ -212,6 +217,13 @@ class Worker:
                     result = np.zeros(NOUT)
                     result[:2] = row[:2]
                 else:
+                    case = self.kernel.case
+                    if "m25" in case and row[0] != case["epoch"]:
+                        from whole_body_m25_task import task
+
+                        if row[0] != self.kernel.epoch + 1 or row[1] != 1:
+                            raise ValueError("unexpected task epoch")
+                        self.kernel = NativeController(task(case["m25"], i, int(row[0])))
                     result = self.kernel.step(row, boot or row[0] > self.kernel.epoch)
                 self.output.get_numpy_mirror()[i] = result
                 if not self.output.synch(i, 0, 1, NOUT, read=False):

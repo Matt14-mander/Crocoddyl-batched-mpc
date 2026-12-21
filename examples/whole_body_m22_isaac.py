@@ -30,6 +30,7 @@ def run(args):
     from crocoddyl_batched_mpc.models.go2_arm import GO2_ARM_JOINT_NAMES
 
     out = args.out.resolve()
+    n = args.lanes if args.m25 else 4
     out.mkdir(parents=True, exist_ok=True)
     urdf = out / "go2z1.urdf"
     model(urdf)
@@ -40,7 +41,9 @@ def run(args):
         import carb
 
         carb.settings.get_settings().set_bool("/physics/disableContactProcessing", False)
-    ground = sim.CuboidCfg(size=(14.0, 4.0, 0.1), collision_props=sim.CollisionPropertiesCfg())
+    ground = sim.CuboidCfg(
+        size=(max(14.0, 2.0 * n + 4), 4.0, 0.1), collision_props=sim.CollisionPropertiesCfg()
+    )
     ground.func("/World/ground", ground, translation=(0.0, 0.0, -0.05))
     import omni.kit.app
     import omni.usd
@@ -51,7 +54,7 @@ def run(args):
     from pxr import UsdGeom
 
     stage = omni.usd.get_context().get_stage()
-    for i in range(4):
+    for i in range(n):
         UsdGeom.Xform.Define(stage, f"/World/env_{i}")
     # Use Kit's native 4.5 importer. The Lab 5.x helper calls an unavailable
     # set_merge_fixed_ignore_inertia method in the local 4.5 extension.
@@ -103,12 +106,17 @@ def run(args):
     ctx.reset()
     print("ARTICULATION", bot.joint_names, bot.num_instances, flush=True)
     idx = [bot.joint_names.index(name) for name in GO2_ARM_JOINT_NAMES]
-    assert bot.num_instances == 4 and len(bot.joint_names) == 18
-    x0 = np.load("artifacts/m21_trace/d270_m3.5_y0/inputs.npy")[0]
+    assert bot.num_instances == n and len(bot.joint_names) == 18
+    if args.m25:
+        from whole_body_m22_bridge import get
+
+        x0 = get(out / "initial.npy", 300)
+    else:
+        x0 = np.load("artifacts/m21_trace/d270_m3.5_y0/inputs.npy")[0]
     q0 = torch.tensor(x0[8:26], dtype=torch.float32)
     u0 = torch.tensor(x0[50:68], dtype=torch.float32)
-    offsets = torch.zeros(4, 3)
-    offsets[:, 0] = torch.arange(4) * 2.0 - 3
+    offsets = torch.zeros(n, 3)
+    offsets[:, 0] = torch.arange(n) * 2.0 - (n - 1)
     # The support sphere is translated -2 mm along the calf frame's x axis.
     # At nominal calf pitch -0.8 rad its centre lies below the foot frame.
     offsets[:, 2] = 0.022 + (0 if args.radius_only else 0.002 * np.sin(0.8))
@@ -146,7 +154,7 @@ def run(args):
         ctx.step(render=False)
         bot.update(0.002)
 
-    reset(torch.arange(4))
+    reset(torch.arange(n))
     print("STATE", state()[0], flush=True)
     if args.m23:
         from whole_body_m23 import run as trial
@@ -155,7 +163,12 @@ def run(args):
         # interactive render loop on a timeline STOP.
         if hasattr(ctx, "_disable_app_control_on_stop_handle"):
             ctx._disable_app_control_on_stop_handle = True
-        trial(out, state, tick, u0, bot)
+        if args.m25:
+            from whole_body_m25_plant import run_plant
+
+            run_plant(out, state, tick, reset, bot)
+        else:
+            trial(out, state, tick, u0, bot)
     elif args.steps:
         from whole_body_m22_bridge import interactive
 
@@ -174,8 +187,11 @@ if __name__ == "__main__":
     p.add_argument("--steps", type=int, default=0)
     p.add_argument("--radius-only", action="store_true")
     p.add_argument("--m23", action="store_true")
+    p.add_argument("--m25", action="store_true")
+    p.add_argument("--lanes", type=int, default=4)
     AppLauncher.add_app_launcher_args(p)
     args = p.parse_args()
+    args.m23 = args.m23 or args.m25
     app = AppLauncher(args).app
     try:
         run(args)

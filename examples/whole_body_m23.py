@@ -70,9 +70,9 @@ def sensors(bot):
         view = bot._physics_sim_view.create_rigid_contact_view(
             targets,
             filter_patterns=[["/World/ground/geometry/mesh"] for _ in targets],
-            max_contact_data_count=128,
+            max_contact_data_count=32 * len(targets),
         )
-        if view.sensor_count != 4:
+        if view.sensor_count != len(targets):
             raise ValueError(targets)
         result.append(view)
     return result

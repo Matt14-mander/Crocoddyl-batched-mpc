@@ -1,0 +1,28 @@
+[
+  {
+    "run": "round",
+    "epochs": 3,
+    "steps": 597,
+    "updates": 143,
+    "episodes": 12,
+    "success": 11,
+    "strict": 11,
+    "accepted": 596,
+    "samples_s": 11.12652734796771,
+    "p50_batch_ms": 74.97689299998456,
+    "p95_batch_ms": 141.70757090001302
+  },
+  {
+    "run": "resume",
+    "epochs": 26,
+    "steps": 5473,
+    "updates": 1362,
+    "episodes": 92,
+    "success": 92,
+    "strict": 92,
+    "accepted": 4876,
+    "samples_s": 11.142178308212175,
+    "p50_batch_ms": 82.39491599999837,
+    "p95_batch_ms": 156.7505248000088
+  }
+]
