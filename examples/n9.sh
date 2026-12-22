@@ -2,7 +2,9 @@
 # Run under the activated Isaac Lab environment. GPU is a physical device index.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-base="$PWD/artifacts/n9"
+profile=n9
+if [[ ${1:-} == --free-contact ]]; then profile=n10; shift; fi
+base="$PWD/artifacts/$profile"
 mkdir -p "$base"
 mode=${1:-report}
 case "$mode" in
@@ -17,6 +19,9 @@ case "$mode" in
 esac
 echo "$run"
 if [[ "$mode" == report || "$mode" == verify ]]; then
+    if [[ "$profile" == n10 ]]; then
+        exec python examples/run_go2_n9.py "$mode" "$run" --free-contact
+    fi
     exec python examples/run_go2_n9.py "$mode" "$run"
 fi
 export CUDA_VISIBLE_DEVICES="${GPU:-${CUDA_VISIBLE_DEVICES:-0}}"
@@ -31,10 +36,12 @@ python -c 'import torch, tensorboard; assert torch.cuda.device_count()==1; print
 if [[ "$mode" == resume ]]; then mode=all; fi
 printf '%s\n' "$run" > "$base/current"
 nohup bash -c '
-    python -u examples/run_go2_n9.py "$1" "$2"
+    opts=()
+    if [[ "$3" == n10 ]]; then opts+=(--free-contact); fi
+    python -u examples/run_go2_n9.py "$1" "$2" "${opts[@]}"
     rc=$?
-    echo "N9_EXIT_CODE=$rc"
+    echo "${3^^}_EXIT_CODE=$rc"
     exit "$rc"
-' _ "$mode" "$run" >> "$run/train.log" 2>&1 </dev/null &
+' _ "$mode" "$run" "$profile" >> "$run/train.log" 2>&1 </dev/null &
 echo "PID=$!"
 echo "tail -f '$run/train.log'"

@@ -10,6 +10,9 @@ class RollingContact:
     dynamic = True
     flight = 15
     lead = 22
+    height = 0.020
+    reach = 0.15
+    free = False
     horizon = 40
 
     def __init__(self, model, n, threshold):
@@ -85,7 +88,9 @@ class RollingContact:
         turn = torch.stack((-home[:, 1] * yaw, home[:, 0] * yaw), 2)
         xy = self.anchors[:, :, :2] + 0.35 * (self.twist[:, None, :2] + turn)
         step = xy - self.anchors[:, :, :2]
-        xy = self.anchors[:, :, :2] + step * (0.15 / step.norm(dim=2, keepdim=True).clamp_min(0.15))
+        xy = self.anchors[:, :, :2] + step * (
+            self.reach / step.norm(dim=2, keepdim=True).clamp_min(self.reach)
+        )
         dest = torch.cat((xy, self.anchors[:, :, 2:]), 2)
         joints = level_ik(self.model, self.base, dest)
         valid = (
@@ -97,6 +102,19 @@ class RollingContact:
             .view(-1, 4, 3)
             .all(2)
         )
+        self._admit(a, valid)
+        new = self.accepted
+        self.active |= new
+        self.owner.copy_(torch.where(new[:, :, None], identity[:, None], self.owner))
+        self.start.copy_(torch.where(new, self.age[:, None] + self.lead, self.start))
+        self.requested_at.copy_(torch.where(new, self.age[:, None], self.requested_at))
+        self.target.copy_(torch.where(new[:, :, None], dest, self.target))
+        for v in (self.touch, self.peak, self.airborne, self.delay):
+            v.masked_fill_(new, 0)
+        return new.clone()
+
+    def _admit(self, a, valid):
+        home = self.model.contact_positions
         # Greedy arbitration by request strength. Check every future support set.
         contact = self.plan()
         window = (self.offset >= self.lead) & (self.offset < self.lead + self.flight)
@@ -122,20 +140,8 @@ class RollingContact:
             ok = ((count >= 3) | ((count == 2) & (midpoint.norm(dim=2) < 0.08))).all(1)
             self.accepted |= pick & ok[:, None]
             contact = torch.where(ok[:, None, None], trial, contact)
-        new = self.accepted
-        self.active |= new
-        self.owner.copy_(torch.where(new[:, :, None], identity[:, None], self.owner))
-        self.start.copy_(torch.where(new, self.age[:, None] + self.lead, self.start))
-        self.requested_at.copy_(torch.where(new, self.age[:, None], self.requested_at))
-        self.target.copy_(torch.where(new[:, :, None], dest, self.target))
-        for v in (self.touch, self.peak, self.airborne, self.delay):
-            v.masked_fill_(new, 0)
-        return new.clone()
 
-    def update(self, x, feet, loads, tick):
-        # Placeholder substeps after a failure cannot generate new foot events.
-        self.active &= ~self.failed[:, None]
-        phase = self.age[:, None] - self.start
+    def _launch(self, x, loads, phase):
         # Phase changes only at support boundaries. A pending foot can be
         # accepted during another swing without moving the current support.
         pending = self.active & (phase < 0)
@@ -188,6 +194,15 @@ class RollingContact:
         self.failed |= (self.delay > 50).any(1)
         phase = phase - defer.long()
         launch &= ~defer
+        return launch, phase
+
+    def update(self, x, feet, loads, tick):
+        # Placeholder substeps after a failure cannot generate new foot events.
+        self.active &= ~self.failed[:, None]
+        phase = self.age[:, None] - self.start
+        live = ~self.failed[:, None]
+        down = loads > self.threshold
+        launch, phase = self._launch(x, loads, phase)
         self.launched |= launch
         self.origin.copy_(torch.where(launch[:, :, None], feet, self.origin))
         flight = self.active & (phase >= 0)
@@ -200,32 +215,35 @@ class RollingContact:
         self.touch.copy_(torch.where(landing & down & (dz.abs() <= 0.005), self.touch + 1, 0))
         done = landing & (self.touch >= 3) & self.airborne
         self.landed |= done
-        self.error.copy_(
-            torch.maximum(
-                self.error,
-                (feet[:, :, :2] - self.target[:, :, :2]).norm(dim=2).masked_fill(~done, 0),
-            )
-        )
+        error = (feet[:, :, :2] - self.target[:, :, :2]).norm(dim=2).masked_fill(~done, 0)
+        self.error.copy_(torch.maximum(self.error, error))
         self.failed |= (landing & ((phase > self.flight + 180) | ~self.airborne)).any(1)
         self.active &= ~done
         self.anchors[:, :, :2].copy_(
             torch.where(done[:, :, None], feet[:, :, :2], self.anchors[:, :, :2])
         )
         self.target.copy_(torch.where(done[:, :, None], self.anchors, self.target))
-        self.segment.copy_(
-            torch.where((done | (self.age[:, None] == 20))[:, :, None], feet, self.segment)
-        )
+        reset_segment = done | (self.age[:, None] == 20)
+        if self.free:
+            reset_segment = done | ((self.stance == 0) & down & ~flight & (self.age[:, None] < 20))
+        self.segment.copy_(torch.where(reset_segment[:, :, None], feet, self.segment))
         support = ~(flight & ~done)
         self.stance.copy_(torch.where(support & down, self.stance + 1, 0))
+        if self.free:
+            support &= live & down
+            self.landing_cost += (error - 0.01).clamp_min(0).sum(1)
+        check_support = support if self.free else support & (self.age[:, None] >= 20)
         self.drift.copy_(
             torch.maximum(
                 self.drift,
-                (feet - self.segment)
-                .norm(dim=2)
-                .masked_fill(~support | (self.age[:, None] < 20), 0),
+                (feet - self.segment).norm(dim=2).masked_fill(~check_support, 0),
             )
         )
-        self.failed |= (self.drift > 0.010).any(1) | (self.error > 0.010).any(1)
+        if self.free:
+            slip = (feet - self.segment).norm(dim=2).masked_fill(~support, 0)
+            self.slip_cost += (slip - 0.01).clamp_min(0).sum(1) * self.model.dt
+        else:
+            self.failed |= (self.drift > 0.010).any(1) | (self.error > 0.010).any(1)
         self.failed |= ~(
             x.isfinite().all(1) & feet.isfinite().all((1, 2)) & loads.isfinite().all(1)
         )
@@ -235,11 +253,15 @@ class RollingContact:
         ref_feet = torch.lerp(
             self.anchors[:, None], self.target[:, None], smoothstep(u)[:, :, :, None]
         )
-        ref_feet[:, :, :, 2] += 0.020 * 64 * (u * (1 - u)) ** 3 * self.active[:, None]
+        ref_feet[:, :, :, 2] += self.height * 64 * (u * (1 - u)) ** 3 * self.active[:, None]
         mask = self.plan(self.window[2:7])
         # Do not preview imminent liftoff while the previous pair is overdue.
         hold = landing & ~done
-        mask |= hold.any(1)[:, None, None] & (phase < 0)[:, None]
+        if self.free:
+            # Loaded contacts can take force during touchdown confirmation.
+            mask |= (hold & down)[:, None]
+        else:
+            mask |= hold.any(1)[:, None, None] & (phase < 0)[:, None]
         points = torch.where(
             ((k[:, 2:7] >= self.flight) & self.active[:, None])[:, :, :, None],
             self.target[:, None],
@@ -247,8 +269,17 @@ class RollingContact:
         )
         # Continuous support-centred guide, with no per-group return phase.
         self.filtered.lerp_(self.twist, 0.055)
-        weight = smoothstep(((self.transfer[:, None] + self.window).to(x) / self.lead).clamp(0, 1))
-        xyz = torch.lerp(self.source[:, None], self.goal[:, None], weight[:, :, None])
+        if self.free:
+            # Preview the requested translation from measured XY, without pre-shift.
+            base = x[:, :3].clone()
+            base[:, 2] = self.model.reference_configuration[2]
+            t = self.window.to(x) * self.model.dt
+            xyz = base[:, None] + t[None, :, None] * self.filtered[:, None, :3]
+        else:
+            weight = smoothstep(
+                ((self.transfer[:, None] + self.window).to(x) / self.lead).clamp(0, 1)
+            )
+            xyz = torch.lerp(self.source[:, None], self.goal[:, None], weight[:, :, None])
         self.base.copy_(xyz[:, 2])
         joints = level_ik(self.model, xyz, ref_feet)
         bad = (
@@ -265,7 +296,8 @@ class RollingContact:
         q[:, :, :3] = xyz[:, 2:-2]
         q[:, :, 7:] = joints[:, 2:-2]
         ref = torch.cat((q, v[:, 1:-1]), 2)
-        ref[:, :, 19:22] += self.filtered[:, None, :3]
+        if not self.free:
+            ref[:, :, 19:22] += self.filtered[:, None, :3]
         ref[:, :, 22:25] = self.filtered[:, None, 3:]
         self.age += 1
         preload = landing & ~done & (dz.abs() <= 0.005)
@@ -276,3 +308,79 @@ class RollingContact:
             points,
             preload * (phase - self.flight + 1).clamp(0, 25).to(x) * 0.2,
         )
+
+
+class FreeRollingContact(RollingContact):
+    """Fixed-node per-foot injection for the five-stage learning backend."""
+
+    free = True
+    lead = 4
+    flight = 30
+    height = 0.10
+    reach = 0.25
+
+    def __init__(self, model, n, threshold):
+        super().__init__(model, n, threshold)
+        if abs(model.dt - 0.02) > 1e-8:
+            raise ValueError("Expected 50 Hz")
+        for name in ("landing_cost", "slip_cost"):
+            v = self.base.new_zeros(n)
+            setattr(self, name, v)
+            self.buffers[name] = v
+        for name in ("previous_ok", "bridged"):
+            v = torch.zeros_like(self.failed)
+            setattr(self, name, v)
+            self.buffers[name] = v
+        for name in ("busy", "unloaded", "unreachable", "capacity_block"):
+            v = torch.zeros_like(self.active)
+            setattr(self, name, v)
+            self.buffers[name] = v
+
+    @property
+    def eligible(self):
+        return (
+            ~self.active
+            & (self.stance > 0)
+            & ~self.failed[:, None]
+            & (self.active.sum(1, keepdim=True) < 2)
+        )
+
+    def _admit(self, a, valid):
+        self.bridged.zero_()
+        self.landing_cost.zero_()
+        self.slip_cost.zero_()
+        req = a[:, 6:] < 0
+        self.busy.copy_(req & self.active)
+        idle = req & ~self.active
+        self.unloaded.copy_(idle & (self.stance == 0))
+        ready = idle & (self.stance > 0)
+        self.unreachable.copy_(ready & ~valid)
+        candidates = ready & valid & ~self.failed[:, None]
+        rank = (
+            a[:, 6:]
+            .masked_fill(~candidates, float("inf"))
+            .argsort(stable=True, dim=1)
+            .argsort(dim=1)
+        )
+        self.accepted.copy_(candidates & (rank < 2 - self.active.sum(1, keepdim=True)))
+        self.capacity_block.copy_(candidates & ~self.accepted)
+
+    def _launch(self, x, loads, phase):
+        launch = self.active & (phase == 0)
+        # A missing real support invalidates the injection, never shift its clock.
+        supports = (loads > self.threshold) & ~self.active
+        invalid = launch.any(1) & (supports.sum(1) < 2)
+        self.failed |= invalid
+        self.active &= ~invalid[:, None]
+        return launch & ~invalid[:, None], phase
+
+    def recover(self, route, before_solve, effort):
+        # Only retry one isolated rejection on unchanged support after a valid
+        # bounded torque. Never clear an IK, flight or non-finite failure.
+        bridge = (route == 4) & self.previous_ok & ~before_solve & effort.isfinite().all(1)
+        self.failed &= ~bridge
+        self.bridged |= bridge
+        self.previous_ok.copy_((route >= 0) & (route < 4) & ~self.failed)
+
+    def penalty(self):
+        return (10 * self.landing_cost + 20 * self.slip_cost + self.bridged).float()

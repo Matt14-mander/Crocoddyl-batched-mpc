@@ -15,7 +15,7 @@ def run(args):
     from go2_sac_env import Go2AugMPCEnvCfg, Go2SACEnv
 
     from crocoddyl_batched_mpc.goal_tracking import sample_goals, velocity_command
-    from crocoddyl_batched_mpc.rolling_contact import RollingContact
+    from crocoddyl_batched_mpc.rolling_contact import FreeRollingContact, RollingContact
     from crocoddyl_batched_mpc.sac import SAC, Replay
 
     class Env(Go2SACEnv):
@@ -27,9 +27,17 @@ def run(args):
             self._pending_joint_efforts.copy_(
                 torch.where(self.skip[:, None], old, self._pending_joint_efforts)
             )
-            self.m.history[-1][0].masked_fill_(self.skip, -1)
+            route = self.m.history[-1][0]
+            route.masked_fill_(self.skip, -1)
+            if self.c.free:
+                self.c.recover(route, self.before_solve, self._pending_joint_efforts)
 
         def _solve(self, x, r, a, m, p):
+            if self.c.free:
+                self.before_solve = self.c.failed.clone()
+                self.c.previous_ok &= (self.previous_support == m[:, 0]).all(1)
+                self.c.previous_ok &= (self._loads() > self.c.threshold).eq(m[:, 0]).all(1)
+                self.previous_support.copy_(m[:, 0])
             skip = self.skip
             stand = self.m.model.standing_state
             self.m.reset(skip)
@@ -58,7 +66,7 @@ def run(args):
                     velocity_command(x[:, :2], self.targets, args.speed, 1.0),
                     self._loads() / 150,
                     c.eligible,
-                    c.remaining / 15,
+                    c.remaining / c.flight,
                     c.stance.clamp_max(50) / 50,
                     c.plan().flatten(1),
                     c.filtered.float(),
@@ -93,6 +101,8 @@ def run(args):
                 + arrived.float()
                 - 3 * self.done.float()
             )
+            if c.free:
+                reward -= c.penalty()
             self.transition = dict(
                 obs=self.before,
                 action=self.prev.clone(),
@@ -119,6 +129,10 @@ def run(args):
                 peak=c.peak.clone(),
                 rejected=self.fallback.clone(),
             )
+            if c.free:
+                for key in ("busy", "unloaded", "unreachable", "capacity_block", "bridged"):
+                    self.transition[key] = getattr(c, key).clone()
+                self.transition["contact_cost"] = c.penalty()
             return reward
 
     cfg = Go2AugMPCEnvCfg()
@@ -131,7 +145,9 @@ def run(args):
     env = Env(cfg, horizon=5)
     try:
         env.m = HorizontalHybrid(env.tracking.controller.mpc)
-        env.c = RollingContact(env.m.model, n, cfg.foot_contact_force_threshold)
+        scheduler = FreeRollingContact if args.free_contact else RollingContact
+        env.c = scheduler(env.m.model, n, cfg.foot_contact_force_threshold)
+        env.previous_support = torch.ones_like(env.last_mask)
         env.prev = torch.zeros_like(env.command)
         env.targets = torch.zeros(n, 2, device=args.device)
         env.reset(seed=args.seed)
@@ -153,6 +169,8 @@ def run(args):
         previous = None
         if args.resume:
             saved = torch.load(args.resume, weights_only=True, map_location="cpu")
+            if saved.get("config", {}).get("free_contact", False) != args.free_contact:
+                raise ValueError("Cannot reuse a different contact protocol")
             if args.mode == "train" and "config" in saved:
                 keys = ("count", "scale", "speed", "radius", "seconds", "capacity")
                 if args.n9:
@@ -196,7 +214,14 @@ def run(args):
             monitor = Monitor(args, env, agent, replay, previous)
             if not args.resume and args.mode == "train":
                 tmp = args.out.parent / "policy_0.tmp"
-                torch.save(dict(agent=agent.checkpoint(), last_episode=int(env.episode.max())), tmp)
+                torch.save(
+                    dict(
+                        agent=agent.checkpoint(),
+                        config={"free_contact": args.free_contact},
+                        last_episode=int(env.episode.max()),
+                    ),
+                    tmp,
+                )
                 tmp.replace(args.out.parent / "policy_0.pt")
         stats = torch.zeros(15, device=args.device, dtype=torch.float64)
         loss = None
@@ -328,6 +353,7 @@ def run(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
+    p.add_argument("--free_contact", action="store_true")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--n9", action="store_true", help="Cumulative step budget and N9 reports")
     p.add_argument("--count", type=int, default=128)

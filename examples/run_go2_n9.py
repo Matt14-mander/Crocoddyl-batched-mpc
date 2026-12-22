@@ -82,7 +82,7 @@ def validate_eval(d, base, n):
 
 
 def report(folder, complete=False):
-    check((folder / "run.json").is_file(), f"No N9 manifest in {folder}")
+    check((folder / "run.json").is_file(), f"No training manifest in {folder}")
     if (folder / "monitor.jsonl").exists():
         last = None
         with (folder / "monitor.jsonl").open() as f:
@@ -147,7 +147,7 @@ def report(folder, complete=False):
             check((folder / f"policy_{n}.pt").is_file(), f"Missing policy at {n}")
         check((folder / "latest.pt").is_file(), "Missing resume checkpoint")
         write_json(folder / "comparison.json", table)
-        print("PASS: N9 training and evaluation protocol completed (not a policy quality test)")
+        print("PASS: SAC training and evaluation protocol completed (not a policy quality test)")
 
 
 def worker(folder, mode, n, checkpoint=None):
@@ -173,6 +173,8 @@ def worker(folder, mode, n, checkpoint=None):
         "--steps",
         str(steps),
     ]
+    if cfg.pop("free_contact", False):
+        cmd.append("--free_contact")
     for k, v in cfg.items():
         cmd.extend(["--" + k, str(v)])
     if checkpoint:
@@ -211,9 +213,13 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("mode", choices=("short", "all", "report", "verify"))
     p.add_argument("folder", type=Path)
+    p.add_argument("--free-contact", action="store_true")
     args = p.parse_args()
+    if args.free_contact:
+        CONFIG.update(free_contact=True, scale=1.0, speed=0.5)
     folder = args.folder.resolve()
     if args.mode in ("report", "verify"):
+        check(read(folder / "run.json")["config"] == CONFIG, "Wrong training protocol")
         report(folder, args.mode == "verify")
         return
     import fcntl

@@ -99,6 +99,11 @@ class Monitor:
         for name in ("request", "accepted", "launch", "lift", "land"):
             val = s["action"][:, 6:] < 0 if name == "request" else s[name]
             add(name, (val & live[:, None]).sum(0))
+        if "busy" in s:
+            for name in ("busy", "unloaded", "unreachable", "capacity_block"):
+                add(name, (s[name] & live[:, None]).sum(0))
+            add("bridged", (s["bridged"] & live).sum())
+            add("contact_cost", (s["contact_cost"] * live).sum())
         if not self.train:
             live.logical_and_(~end)
 
@@ -114,6 +119,14 @@ class Monitor:
                 d[f"{foot}/{name}_per_step"] = d[name][i] / n
             for name in ("accepted", "launch", "lift", "land"):
                 d[f"{foot}/{name}_per_request"] = d[name][i] / max(1, d["request"][i])
+        if "busy" in d:
+            d["contact_cost"] /= n
+            d["completed_timeout_fraction"] = d["truncated"] / max(
+                1, d["truncated"] + d["terminated"]
+            )
+            for i, foot in enumerate(FEET):
+                for name in ("busy", "unloaded", "unreachable", "capacity_block"):
+                    d[f"{foot}/{name}"] = d[name][i]
         d.update(self.last)
         d.update(
             usable=1 - d["rejected"] / d["solves"],
