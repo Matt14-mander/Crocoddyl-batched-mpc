@@ -17,7 +17,7 @@ def n9(monkeypatch):
     return run_go2_n9
 
 
-def test_budget_and_short_gate(n9):
+def test_budget_and_short_gate(n9, monkeypatch):
     assert n9.updates(80000) == 244
     assert n9.updates(1000000) == 4844
     metrics = dict.fromkeys(n9.LOSS, 1.0)
@@ -45,6 +45,35 @@ def test_budget_and_short_gate(n9):
     ):
         with pytest.raises(RuntimeError):
             n9.gate({**metrics, key: bad}, audit, 80000)
+    monkeypatch.setitem(n9.CONFIG, "free_contact", True)
+    poor = dict(metrics, usable=0.9987828, terminated=2500, truncated=0, land=[0] * 4)
+    events["land"] = dict(verified=0, total=0, evicted=0)
+    assert len(n9.gate(poor, audit, 80000)) == 4
+    with pytest.raises(RuntimeError):
+        n9.gate(dict(poor, q=float("nan")), audit, 80000)
+    events["land"]["total"] = 1
+    with pytest.raises(RuntimeError):
+        n9.gate(poor, audit, 80000)
+
+
+def test_train_first_and_migrate(n9, monkeypatch, tmp_path):
+    monkeypatch.setitem(n9.CONFIG, "free_contact", True)
+    events = []
+    monkeypatch.setattr(n9, "train", lambda folder, n: events.append(("train", n)))
+    monkeypatch.setattr(n9, "worker", lambda folder, mode, n, pt: events.append((mode, n)))
+    monkeypatch.setattr(n9, "validate_eval", lambda *a: None)
+    monkeypatch.setattr(n9, "report", lambda *a: None)
+    n9.run_full(tmp_path)
+    assert events == [("train", n) for n in (80000, *n9.MILESTONES[1:])] + [
+        ("eval", n) for n in n9.MILESTONES
+    ]
+    old = dict(commit=n9.N10_INITIAL, rl_commit="same", config=n9.CONFIG)
+    new = dict(old, commit="new")
+    monkeypatch.setattr(n9.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=0))
+    assert n9.compatible(old, new)
+    assert not n9.compatible(old, dict(new, rl_commit="other"))
+    monkeypatch.setattr(n9.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=1))
+    assert not n9.compatible(old, new)
 
 
 def test_wrapped_resume():

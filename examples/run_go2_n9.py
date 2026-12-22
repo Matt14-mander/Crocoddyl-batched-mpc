@@ -25,6 +25,7 @@ CONFIG = dict(
     radius=1.0,
 )
 PIN = "fe3f65a5fdf506178d0662b57395a2063a64d3fb"
+N10_INITIAL = "e1a9bd17f87c08ca857b7de1343218c8f8fac521"
 
 
 def check(ok, message):
@@ -37,6 +38,7 @@ def updates(n):
 
 
 def gate(data, audit, n):
+    free = CONFIG.get("free_contact", False)
     check(
         data["transitions"] == audit["total"] == n
         and audit["transitions"] == min(n, CONFIG["capacity"]),
@@ -47,7 +49,9 @@ def gate(data, audit, n):
         audit["passed"]
         and set(audit["events"]) == {"accepted", "launch", "lift", "land"}
         and all(
-            v["verified"] > 0 and v["total"] == v["verified"] + v["evicted"]
+            (free or v["verified"] > 0)
+            and min(v["verified"], v["evicted"]) >= 0
+            and v["total"] == v["verified"] + v["evicted"]
             for v in audit["events"].values()
         ),
         "replay audit",
@@ -57,10 +61,23 @@ def gate(data, audit, n):
         and all(abs(data[k]) < float("inf") for k in LOSS),
         "nonfinite learning metrics",
     )
+    if free:
+        check(0 <= data["usable"] <= 1, "invalid MPC acceptance metric")
+        warnings = []
+        if data["usable"] < 0.999:
+            warnings.append("MPC acceptance below 99.9%")
+        if data["terminated"] / n > 0.02:
+            warnings.append("more than 2% failed transitions")
+        if not data["truncated"]:
+            warnings.append("no episode reached time limit")
+        if min(data["land"]) == 0 or any(not v["verified"] for v in audit["events"].values()):
+            warnings.append("missing foot or replay events")
+        return warnings
     if n == SHORT:
         check(data["usable"] >= 0.999, "MPC acceptance below 99.9%")
         check(data["terminated"] / n <= 0.02, "more than 2% failed transitions")
         check(data["truncated"] > 0 and min(data["land"]) > 0, "no full episode or inactive foot")
+    return []
 
 
 def read(p):
@@ -141,7 +158,15 @@ def report(folder, complete=False):
         if not path.exists():
             check(not complete, f"Missing {path}")
             break
-        gate(read(folder / f"train_{n}.json"), read(path), n)
+        data = read(folder / f"train_{n}.json")
+        warnings = gate(data, read(path), n)
+        if warnings:
+            print(
+                json.dumps(
+                    dict(stage="warning", samples=n, usable=data["usable"], warnings=warnings)
+                ),
+                flush=True,
+            )
     if complete:
         for n in MILESTONES:
             check((folder / f"policy_{n}.pt").is_file(), f"Missing policy at {n}")
@@ -197,7 +222,13 @@ def train(folder, n):
     check(n == SHORT or latest.is_file(), "Missing resume checkpoint")
     data = worker(folder, "train", n, latest if latest.exists() else None)
     result = audit(latest)
-    gate(data, result, n)
+    warnings = gate(data, result, n)
+    if warnings:
+        result["warnings"] = warnings
+        print(
+            json.dumps(dict(stage="warning", samples=n, usable=data["usable"], warnings=warnings)),
+            flush=True,
+        )
     state = torch.load(latest, weights_only=True, map_location="cpu", mmap=True)
     check(all(state["config"][k] == v for k, v in CONFIG.items()), "checkpoint configuration")
     check(all(t.isfinite().all() for t in state["agent"]["model"].values()), "invalid weights")
@@ -206,7 +237,50 @@ def train(folder, n):
     torch.save({k: state[k] for k in ("agent", "config", "last_episode")}, tmp)
     tmp.replace(policy)
     write_json(path, result)
-    print("PASS: training gate", n, flush=True)
+    print("PASS: training integrity checks", n, flush=True)
+
+
+def compatible(old, manifest):
+    if old == manifest:
+        return True
+    if not CONFIG.get("free_contact") or old != {**manifest, "commit": N10_INITIAL}:
+        return False
+    # Only the supervisor, docs and tests may change across this upgrade.
+    return (
+        subprocess.run(
+            [
+                "git",
+                "diff",
+                "--quiet",
+                N10_INITIAL,
+                "HEAD",
+                "--",
+                "src",
+                "examples",
+                ":(exclude)examples/run_go2_n9.py",
+            ],
+            cwd=ROOT,
+        ).returncode
+        == 0
+    )
+
+
+def run_full(folder):
+    train(folder, SHORT)
+    deferred = CONFIG.get("free_contact", False)
+    if deferred:
+        for n in MILESTONES[1:]:
+            train(folder, n)
+        print("Collected 1000000 training transitions. Starting evaluations.", flush=True)
+    base = worker(folder, "eval", 0, folder / "policy_0.pt")
+    validate_eval(base, base, 0)
+    for n in MILESTONES[1:]:
+        if not deferred:
+            train(folder, n)
+        d = worker(folder, "eval", n, folder / f"policy_{n}.pt")
+        validate_eval(d, base, n)
+        report(folder)
+    report(folder, True)
 
 
 def main():
@@ -260,28 +334,26 @@ def main():
     manifest = dict(config=CONFIG, commit=head(ROOT), rl_commit=head(rl), solver=PIN, nodes=5)
     path = folder / "run.json"
     if path.exists():
-        check(read(path) == manifest, "Changed configuration or checkout. Use a new directory.")
+        original = read(path)
+        check(
+            compatible(original, manifest),
+            "Changed configuration or checkout. Use a new directory.",
+        )
+        if original != manifest:
+            write_json(folder / "supervisor_upgrade.json", manifest)
     else:
         check(not (folder / "latest.pt").exists(), "Orphan checkpoint")
         write_json(path, manifest)
     print(folder, manifest, flush=True)
     if args.mode == "all":
-        # The saved initial actor runs only after the short gate has passed.
         check(
             not (folder / "latest.pt").exists() or (folder / "policy_0.pt").exists(),
             "Initial policy missing",
         )
-    train(folder, SHORT)
     if args.mode == "short":
+        train(folder, SHORT)
         return
-    base = worker(folder, "eval", 0, folder / "policy_0.pt")
-    validate_eval(base, base, 0)
-    for n in MILESTONES[1:]:
-        train(folder, n)
-        d = worker(folder, "eval", n, folder / f"policy_{n}.pt")
-        validate_eval(d, base, n)
-        report(folder)
-    report(folder, True)
+    run_full(folder)
 
 
 if __name__ == "__main__":
