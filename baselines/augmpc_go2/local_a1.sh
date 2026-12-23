@@ -31,6 +31,17 @@ python3 -c 'from model import generate, Path; import sys; generate(Path("run"), 
 if [[ ${GO2_INDEX_COMPAT:-0} == 1 ]]; then
     python3 "$D/index_compat.py" "$A/horizon/horizon"
 fi
+if [[ ${1:-suite} == hub || ${1:-suite} == mj24 || ${1:-suite} == replay24 ]]; then
+    # CPU NumPy server. Only edit this per-run extraction, not the installed sources.
+    server="$A/MPCHive/mpc_hive/cluster_server/control_cluster_server.py"
+    sed -i '1i from __future__ import annotations' "$server"
+    sed -i '/^import torch$/d;s/torch.device("cpu"/("cpu"/' "$server"
+    if ! command -v clang >/dev/null; then
+        mkdir -p "$A/bin"
+        ln -s "$(command -v gcc)" "$A/bin/clang"
+        export PATH="$A/bin:$PATH"
+    fi
+fi
 case "${1:-suite}" in
     suite)
         for mode in stand single walk trot; do
@@ -39,12 +50,12 @@ case "${1:-suite}" in
         done
         python3 -u "$D/closed.py" "$A/run" --ticks 340 --speed 0.3 --modes walk
         ;;
-    a2|stress|study|worker|bench|closed|native)
+    hub|replay24|mj24|a2|stress|study|worker|bench|closed|native)
         name=$1
         shift
         python3 -u "$D/$name.py" "$A/run" "$@"
         ;;
     *) exit 2 ;;
 esac 2>&1 | tee "$OUT/run.log"
-cp -r "$A/run/." "$OUT/"
+find "$A/run" -maxdepth 1 -type f -exec cp {} "$OUT/" \;
 echo "$OUT"

@@ -12,7 +12,7 @@ from nav_metrics import targets, settled, rotation
 
 
 class Controller:
-    def __init__(self, folder, name, seed=4541):
+    def __init__(self, folder, name, seed=4541, codegen=False):
         self.name = name
         self.mode, self.fb, self.task = name.split("_")
         if self.mode not in ("walk", "trot"):
@@ -26,7 +26,7 @@ class Controller:
             self.goal = 5*np.array([np.cos(angle), np.sin(angle)])
         self.stop = False
         self.prev = np.zeros(3)
-        prepare(folder, 14)
+        prepare(folder, 14, codegen=codegen)
         self.robot = NativeGo2(folder, swing=10)
 
     def command(self, i, q):

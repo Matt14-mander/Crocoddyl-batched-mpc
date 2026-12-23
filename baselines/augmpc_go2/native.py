@@ -107,10 +107,14 @@ class NativeGo2:
         return [*q1, *[float(f(q=q1)["ee_pos"][2]) for f in self.fk]]
 
 
-def prepare(folder, weight=6., stride=None):
-    # Avoid external compilation of generated derivatives in this local smoke test.
-    text = (folder / "tasks.yaml").read_text().replace("ilqr.codegen_enabled: true",
-                                                       "ilqr.codegen_enabled: false")
+def prepare(folder, weight=6., stride=None, codegen=False):
+    text = (folder / "tasks.yaml").read_text()
+    if codegen:
+        if "ilqr.codegen_enabled: true" not in text:
+            raise ValueError("Expected Horizon codegen template")
+        (folder / "codegen").mkdir(exist_ok=True)
+    else:
+        text = text.replace("ilqr.codegen_enabled: true", "ilqr.codegen_enabled: false")
     if weight != 6.:
         if text.count("&w_base_vxy 6\n") != 1:
             raise ValueError("Kyon template changed")
