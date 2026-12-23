@@ -384,3 +384,41 @@ class FreeRollingContact(RollingContact):
 
     def penalty(self):
         return (10 * self.landing_cost + 20 * self.slip_cost + self.bridged).float()
+
+
+class PlannedContact(FreeRollingContact):
+    """N11: reserve node 4 using the plan, check measured support at lift-off."""
+
+    @property
+    def eligible(self):
+        future = self.plan(self.offset[self.lead : self.lead + self.flight])
+        return (
+            ~self.active
+            & future.all(1)
+            & (future.sum(2) > 2).all(1)[:, None]
+            & ~self.failed[:, None]
+        )
+
+    def _admit(self, a, valid):
+        self.bridged.zero_()
+        self.landing_cost.zero_()
+        self.slip_cost.zero_()
+        req = a[:, 6:] < 0
+        future = self.plan(self.offset[self.lead : self.lead + self.flight])
+        # One reservation per leg. At 4 Hz the next decision after a 30-tick
+        # flight is at tick 37/38, after the nominal tick-34 landing.
+        busy = self.active | ~future.all(1)
+        self.busy.copy_(req & busy)
+        self.unloaded.zero_()
+        ready = req & ~busy
+        self.unreachable.copy_(ready & ~valid)
+        candidates = ready & valid & ~self.failed[:, None]
+        available = future.sum(2).amin(1, keepdim=True) - 2
+        rank = (
+            a[:, 6:]
+            .masked_fill(~candidates, float("inf"))
+            .argsort(stable=True, dim=1)
+            .argsort(dim=1)
+        )
+        self.accepted.copy_(candidates & (rank < available))
+        self.capacity_block.copy_(candidates & ~self.accepted)

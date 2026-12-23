@@ -15,7 +15,11 @@ def run(args):
     from go2_sac_env import Go2AugMPCEnvCfg, Go2SACEnv
 
     from crocoddyl_batched_mpc.goal_tracking import sample_goals, velocity_command
-    from crocoddyl_batched_mpc.rolling_contact import FreeRollingContact, RollingContact
+    from crocoddyl_batched_mpc.rolling_contact import (
+        FreeRollingContact,
+        PlannedContact,
+        RollingContact,
+    )
     from crocoddyl_batched_mpc.sac import SAC, Replay
 
     class Env(Go2SACEnv):
@@ -31,6 +35,8 @@ def run(args):
             route.masked_fill_(self.skip, -1)
             if self.c.free:
                 self.c.recover(route, self.before_solve, self._pending_joint_efforts)
+                if args.probe:
+                    probe.tick(self, route)
 
         def _solve(self, x, r, a, m, p):
             if self.c.free:
@@ -65,7 +71,10 @@ def run(args):
                     self.targets - x[:, :2],
                     velocity_command(x[:, :2], self.targets, args.speed, 1.0),
                     self._loads() / 150,
-                    c.eligible,
+                    # Frozen N10 policies must see the original eligibility feature.
+                    c.eligible & (c.stance > 0)
+                    if args.probe == "trace" and args.planned
+                    else c.eligible,
                     c.remaining / c.flight,
                     c.stance.clamp_max(50) / 50,
                     c.plan().flatten(1),
@@ -85,6 +94,8 @@ def run(args):
             command[:, :6] *= args.scale
             self.c.submit(command, self.identity)
             self.command.copy_(command)
+            if args.probe:
+                probe.decision(self)
 
         def _get_rewards(self):
             c = self.c
@@ -146,6 +157,8 @@ def run(args):
     try:
         env.m = HorizontalHybrid(env.tracking.controller.mpc)
         scheduler = FreeRollingContact if args.free_contact else RollingContact
+        if args.planned:
+            scheduler = PlannedContact
         env.c = scheduler(env.m.model, n, cfg.foot_contact_force_threshold)
         env.previous_support = torch.ones_like(env.last_mask)
         env.prev = torch.zeros_like(env.command)
@@ -167,10 +180,16 @@ def run(args):
             "target",
         )
         previous = None
+        if args.probe:
+            from go2_n11 import Probe
+
+            probe = Probe(args, env)
         if args.resume:
             saved = torch.load(args.resume, weights_only=True, map_location="cpu")
             if saved.get("config", {}).get("free_contact", False) != args.free_contact:
                 raise ValueError("Cannot reuse a different contact protocol")
+            if args.mode == "train" and saved["config"].get("planned", False) != args.planned:
+                raise ValueError("Start a fresh replay when changing injection semantics")
             if args.mode == "train" and "config" in saved:
                 keys = ("count", "scale", "speed", "radius", "seconds", "capacity")
                 if args.n9:
@@ -212,7 +231,7 @@ def run(args):
             from go2_n9_monitor import Monitor
 
             monitor = Monitor(args, env, agent, replay, previous)
-            if not args.resume and args.mode == "train":
+            if not args.resume and args.mode == "train" and not args.probe:
                 tmp = args.out.parent / "policy_0.tmp"
                 torch.save(
                     dict(
@@ -233,7 +252,9 @@ def run(args):
             ep = env.episode.clone()
             with torch.no_grad():
                 obs = env._obs()
-                if args.mode == "rule":
+                if args.probe == "motion":
+                    a = probe.actions(k)
+                elif args.mode == "rule":
                     a = torch.zeros_like(env.prev)
                     a[:, 6:] = 1
                     a[:, 0] = 0.3
@@ -269,6 +290,12 @@ def run(args):
                 if args.mode == "train":
                     replay.add(s)
                 routes = torch.stack([v[0] for v in env.m.history])
+                if args.probe:
+                    probe.observe(s, routes)
+                    env.m.history.clear()
+                    if not probe.live.any():
+                        break
+                    continue
                 if monitor:
                     monitor.observe(s, routes, env.m.history)
                 total += int((routes >= 0).sum())
@@ -308,6 +335,9 @@ def run(args):
             if not monitor and args.mode == "train" and (k + 1) % 100 == 0:
                 save()
         elapsed = time.perf_counter() - start
+        if args.probe:
+            probe.finish()
+            return
         if monitor:
             if args.mode == "train":
                 save()
@@ -354,6 +384,8 @@ def run(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--free_contact", action="store_true")
+    p.add_argument("--planned", action="store_true")
+    p.add_argument("--probe", choices=["motion", "trace"])
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--n9", action="store_true", help="Cumulative step budget and N9 reports")
     p.add_argument("--count", type=int, default=128)
@@ -371,6 +403,15 @@ if __name__ == "__main__":
     p.add_argument("--seed", type=int, default=37)
     AppLauncher.add_app_launcher_args(p)
     args = p.parse_args()
+    if args.planned and not args.free_contact:
+        p.error("--planned requires --free_contact")
+    if args.probe and (
+        args.n9
+        or not args.free_contact
+        or (args.probe == "motion" and (args.mode != "rule" or args.count != 5 or not args.planned))
+        or (args.probe == "trace" and args.mode != "eval")
+    ):
+        p.error("Use the N11 probe commands")
     if (
         min(args.count, args.steps, args.batch, args.updates, args.speed, args.radius, args.seconds)
         <= 0
