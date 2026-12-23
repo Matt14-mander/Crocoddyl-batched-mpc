@@ -39,7 +39,7 @@ case "${1:-suite}" in
         done
         python3 -u "$D/closed.py" "$A/run" --ticks 340 --speed 0.3 --modes walk
         ;;
-    stress|study|worker|bench|closed|native)
+    a2|stress|study|worker|bench|closed|native)
         name=$1
         shift
         python3 -u "$D/$name.py" "$A/run" "$@"

@@ -58,18 +58,31 @@ class NativeGo2:
         ti.init_inv_dyn_for_res()
         ti.load_initial_guess()
 
-    def step(self, requests, speed, measured=None):
+    def step(self, requests, speed, measured=None, *, body_velocity=None, blend=0., omega=None, anchor=False):
         ti, m = self.ti, self.model
+        # Rebase the translated warm start only for flat terrain with no absolute footholds.
+        if anchor and measured is None:
+            raise ValueError("XY anchoring requires measured position")
+        if not 0 <= blend <= 1 or (blend and (body_velocity is None or measured is None)):
+            raise ValueError("Velocity blending requires a measured body velocity and gain in [0, 1]")
+        offset = measured.qpos[:2] - ti.solution["q"][:2, 1] if anchor else None
         for key, var in (("x_opt", self.problem.getState()), ("u_opt", self.problem.getInput())):
             old = ti.solution[key]
-            var.setInitialGuess(np.column_stack((old[:, 1:], old[:, -1])))
+            guess = np.column_stack((old[:, 1:], old[:, -1]))
+            if anchor and key == "x_opt":
+                guess[:2] += offset[:, None]
+            var.setInitialGuess(guess)
         q, v = (ti.solution[key][:, 1] for key in ("q", "v"))
         if measured is not None:
-            # AugMPC partial feedback. Root translation and joint velocities stay predicted.
+            # AugMPC partial feedback. By default root translation and joint velocities stay predicted.
             q, v = q.copy(), v.copy()
+            if anchor:
+                q[:2] = measured.qpos[:2]
             q[3:7] = measured.qpos[[4, 5, 6, 3]]
             q[7:] = measured.qpos[7:]
             v[3:6] = measured.qvel[3:6]
+            if blend:
+                v[:3] += blend * (body_velocity - v[:3])
         m.q.setBounds(q, q, nodes=0)
         m.v.setBounds(v, v, nodes=0)
         self.pm.shift()
@@ -79,7 +92,10 @@ class NativeGo2:
             else:
                 self.gm.add_stand(foot)
         self.gm.update()
-        ti.getTask("base_lin_velxy").setRef(np.array([[speed], [0.]]))
+        xy = [speed, 0.] if np.isscalar(speed) else speed
+        ti.getTask("base_lin_velxy").setRef(np.asarray(xy).reshape(2, 1))
+        if omega is not None:
+            ti.getTask("base_omega").setRef(np.array([[0.], [0.], [omega]]))
         if self.stride is not None:
             for foot in FEET:
                 # Apply a common velocity only on the phase manager's active flight nodes.
