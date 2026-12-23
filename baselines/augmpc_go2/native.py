@@ -18,7 +18,9 @@ from model import FEET
 
 
 class NativeGo2:
-    def __init__(self, folder):
+    def __init__(self, folder, stride=None, swing=20):
+        self.swing = swing
+        self.stride = stride
         kd = self.kd = ckd.CasadiKinDyn((folder / "go2_mpc.urdf.xacro").read_text())
         if (kd.nq(), kd.nv()) != (19, 18):
             raise ValueError("Expected a free Go2 base")
@@ -35,7 +37,7 @@ class NativeGo2:
                                     codegen_workdir=str(folder / "codegen"))
         ti.setTaskFromYaml(str(folder / "native.yaml"))
         self.pm = pymanager.PhaseManager(31, debug=False)
-        self.gm = GaitManager(ti, self.pm, 4, flight_duration=20, post_flight_stance=6,
+        self.gm = GaitManager(ti, self.pm, 4, flight_duration=swing, post_flight_stance=6,
                               step_height=0.1, dh=0., phase_force_reg=0.02,
                               custom_opts={"is_open_loop": False})
         for var, initial in ((m.q, m.q0), (m.v, m.v0)):
@@ -78,6 +80,10 @@ class NativeGo2:
                 self.gm.add_stand(foot)
         self.gm.update()
         ti.getTask("base_lin_velxy").setRef(np.array([[speed], [0.]]))
+        if self.stride is not None:
+            for foot in FEET:
+                # Apply a common velocity only on the phase manager's active flight nodes.
+                ti.getTask("vxy_" + foot).setRef(np.array([[self.stride / (self.swing*.03)], [0.]]))
         ti.rti()
         q1 = ti.solution["q"][:, 1]
         if not np.isfinite(ti.solution["x_opt"]).all():
@@ -85,10 +91,20 @@ class NativeGo2:
         return [*q1, *[float(f(q=q1)["ee_pos"][2]) for f in self.fk]]
 
 
-def prepare(folder):
+def prepare(folder, weight=6., stride=None):
     # Avoid external compilation of generated derivatives in this local smoke test.
     text = (folder / "tasks.yaml").read_text().replace("ilqr.codegen_enabled: true",
                                                        "ilqr.codegen_enabled: false")
+    if weight != 6.:
+        if text.count("&w_base_vxy 6\n") != 1:
+            raise ValueError("Kyon template changed")
+        text = text.replace("&w_base_vxy 6\n", f"&w_base_vxy {weight}\n")
+    if stride is not None:
+        for foot in FEET:
+            text = text.replace(f"  - vz_{foot}\n", f"  - vz_{foot}\n  - vxy_{foot}\n")
+            text += (f"\nvxy_{foot}:\n  type: Cartesian\n  base_link: world\n"
+                     f"  distal_link: {foot}\n  indices: [0, 1]\n"
+                     "  cartesian_type: velocity\n  weight: 10.0\n")
     (folder / "native.yaml").write_text(text)
 
 

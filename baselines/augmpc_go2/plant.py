@@ -6,13 +6,15 @@ import xml.etree.ElementTree as ET
 
 import mujoco as mj
 import numpy as np
+from metrics import report
 
 from model import FEET
 from offline_fk import floating_model
 
 
 class Plant:
-    def __init__(self, folder, kp=40., kv=1.):
+    def __init__(self, folder, kp=40., kv=1., mu=.5, measure=False):
+        self.measure = measure
         self.kp, self.kv = kp, kv
         raw = floating_model(folder)
         path = folder / f"plant_{os.getpid()}.xml"
@@ -20,11 +22,11 @@ class Plant:
         xml = ET.parse(path)
         world = xml.find("worldbody")
         ET.SubElement(world, "geom", name="ground", type="plane", size="0 0 0.1",
-                      contype="2", conaffinity="1", friction="0.5 0.005 0.0001")
+                      contype="2", conaffinity="1", friction=f"{mu} 0.005 0.0001")
         for geom in world.findall(".//body/geom"):
             geom.set("contype", "1")
             geom.set("conaffinity", "2")
-            geom.set("friction", "0.5 0.005 0.0001")
+            geom.set("friction", f"{mu} 0.005 0.0001")
             geom.set("solref", "0.005 1")
         model = self.model = mj.MjModel.from_xml_string(ET.tostring(xml.getroot(), encoding="unicode"))
         model.opt.timestep = .001
@@ -44,10 +46,16 @@ class Plant:
         q, v = np.array(row["q"][7:]), np.array(row["v"][6:])
         normal = np.zeros(4)
         other = 0
-        for _ in range(30):
+        if self.measure:
+            xy = np.empty((31, 4, 2))
+            loaded = np.zeros((30, 4), bool)
+            slip = np.zeros((30, 4, 2))
+        for sub in range(30):
             tau = row["tau"] + self.kp*(q - d.qpos[7:]) + self.kv*(v - d.qvel[6:])
             d.qfrc_applied[6:] = np.clip(tau, -self.limit, self.limit)
             mj.mj_step(m, d)
+            if self.measure:
+                xy[sub] = d.xpos[self.feet, :2]
             for i, c in enumerate(d.contact):
                 bodies = m.geom_bodyid[c.geom]
                 foot = next((k for k, b in enumerate(self.feet) if b in bodies), None)
@@ -57,24 +65,27 @@ class Plant:
                     force = np.zeros(6)
                     mj.mj_contactForce(m, d, i, force)
                     normal[foot] += force[0] / 30
+                    if self.measure and force[0] > 5:
+                        # Spatial velocity at the material contact point, relative to static ground.
+                        body = self.feet[foot]
+                        arm = c.pos - d.subtree_com[m.body_rootid[body]]
+                        wx, wy, wz, vx, vy, _ = d.cvel[body]
+                        loaded[sub, foot] = True
+                        slip[sub, foot] = (vx + wy*arm[2] - wz*arm[1],
+                                           vy + wz*arm[0] - wx*arm[2])
         mj.mj_forward(m, d)
-        return dict(xyz=d.qpos[:3].tolist(), normal=normal.tolist(), other=other,
+        extra = {}
+        if self.measure:
+            xy[-1] = d.xpos[self.feet, :2]
+            travel = np.diff(xy, axis=0)
+            extra = dict(foot_xy=xy[-1].tolist(),
+                         loaded_dx=travel[:, :, 0][loaded].sum() / 4,
+                         free_dx=travel[:, :, 0][~loaded].sum() / 4,
+                         slip_dx=slip[:, :, 0].sum() * .001 / 4,
+                         slip_path=np.linalg.norm(slip, axis=2).sum() * .001 / 4,
+                         loaded_s=loaded.sum() * .001 / 4)
+        return dict(**extra, xyz=d.qpos[:3].tolist(), normal=normal.tolist(), other=other,
                     z=[float(d.xpos[b, 2] - .022) for b in self.feet])
-
-
-def report(rows):
-    heights = np.array([r["z"] for r in rows])
-    loads = np.array([r["normal"] for r in rows])
-    lifted = np.zeros(4, bool)
-    counts = np.zeros(4, int)
-    for z, f in zip(heights, loads):
-        lifted |= (z > .03) & (f < 1.)
-        landed = lifted & (f > 5.) & (z < .01)
-        counts += landed
-        lifted[landed] = False
-    return dict(ticks=len(rows), final=rows[-1]["xyz"], min_z=min(r["xyz"][2] for r in rows),
-                peak=heights.max(0).tolist(), cycles=counts.tolist(),
-                nonfoot=sum(r["other"] for r in rows))
 
 
 if __name__ == "__main__":

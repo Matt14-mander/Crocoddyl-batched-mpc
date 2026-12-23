@@ -12,9 +12,13 @@ trap 'rm -rf -- "$A"' EXIT
 echo "$OUT"
 tar xzf "$C/a1/runtime.tgz" -C "$A"
 tar xzf "$C/a1/py310.tgz" -C "$A"
-if [[ ${GO2_LOCAL_NUMPY:-0} == 1 ]]; then
+if [[ ${GO2_LOCAL_NUMPY:-1} == 1 ]]; then
     mkdir -p "$A/np"
-    cp -r "$C/go2/numpy" "$C/go2/numpy.libs" "$A/np/"
+    if [[ -f "$C/a1/go2_numpy.tar" ]]; then
+        tar xf "$C/a1/go2_numpy.tar" -C "$A/np"
+    else
+        cp -r "$C/go2/numpy" "$C/go2/numpy.libs" "$A/np/"
+    fi
 fi
 export PYTHONMALLOC=${PYTHONMALLOC:-malloc} PYTHONDONTWRITEBYTECODE=1 PYTHONFAULTHANDLER=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 export TMPDIR="$A"
@@ -35,7 +39,7 @@ case "${1:-suite}" in
         done
         python3 -u "$D/closed.py" "$A/run" --ticks 340 --speed 0.3 --modes walk
         ;;
-    bench|closed|native)
+    stress|study|worker|bench|closed|native)
         name=$1
         shift
         python3 -u "$D/$name.py" "$A/run" "$@"
