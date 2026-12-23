@@ -3,17 +3,21 @@ from pathlib import Path
 import sys
 import json
 import numpy as np
-from hub import Hub, send, ensure_codegen
-from mj24 import Simulation
 from nav_metrics import rotation
 
 
 class World:
-    def __init__(self,folder,dim,seed):
+    def __init__(self,folder,dim,seed,sim=None,hub=None):
         self.dim=dim
         self.rng=np.random.default_rng(seed)
-        self.sim=Simulation(folder,2)
-        self.hub=Hub(folder,2,True,persistent=True)
+        if sim is None:
+            from mj24 import Simulation
+            from hub import Hub
+            sim=Simulation(folder,2)
+            hub=Hub(folder,2,True,persistent=True)
+        self.sim,self.hub=sim,hub
+        self.mode="free"
+        self.radius=(.35,1.)
         self.epoch=[-1,-1]
         self.sent=[-1,-1]
         self.step=[0,0]
@@ -30,7 +34,7 @@ class World:
             self.epoch[i]=self.sent[i]+1
             self.step[i]=self.quiet[i]=0
             theta=self.rng.uniform(-np.pi,np.pi)
-            self.goal[i]=goals[i] if goals is not None else self.rng.uniform(.35,1.)*np.array([np.cos(theta),np.sin(theta)])
+            self.goal[i]=goals[i] if goals is not None else self.rng.uniform(*self.radius)*np.array([np.cos(theta),np.sin(theta)])
             self.last[i].fill(0.)
             self.loads[i].fill(0.)
             self.lifted[i]=False
@@ -45,21 +49,47 @@ class World:
         return np.r_[target,R[2,:],q[2],R.T@v[:3],v[3:6],q[7:],v[6:]/15,
                      self.loads[i]/100,np.sin(phase),np.cos(phase),self.last[i]].tolist()
 
+    def convert(self,i,x):
+        if len(x)==3 or self.mode=="free":
+            return x
+        if self.mode=="fixed":
+            return x[:6]
+        # A 15-tick interval prevents overlap of 10-tick swing requests.
+        flags=np.ones(4)
+        if self.step[i]%15==5:
+            f=np.asarray(x[6:])
+            if self.mode=="spaced":
+                flags=np.asarray(f)
+            elif self.mode=="alternate":
+                flags[[0,3] if self.step[i]//15%2==0 else [1,2]]=-1
+            elif self.mode=="single":
+                flags[f.argmin()]=-1
+            elif self.mode=="diag":
+                flags[[0,3] if f[0]+f[3]<f[1]+f[2] else [1,2]]=-1
+            elif self.mode=="guard":
+                for j in f.argsort()[:2]:
+                    if f[j]<=0:
+                        flags[j]=-1
+            else:
+                raise ValueError(self.mode)
+        return x[:6]+flags.tolist()
+
     def advance(self,policy):
         a=np.asarray(policy)
+        sent=[self.convert(i,x) for i,x in enumerate(policy)]
         assert a.shape==(2,self.dim)
         end=[None,None]
         old=self.last.copy()
         self.last[:]=a
         info=[dict(goal=self.goal[i].tolist(),epoch=self.epoch[i],steps=0,feet=[0]*4,
-                   start=float(np.linalg.norm(self.obs(i)[:2])),defect=0.) for i in range(2)]
+                   sent=sent[i],support=4,start=float(np.linalg.norm(self.obs(i)[:2])),defect=0.) for i in range(2)]
         prior=[None,None]
         for _ in range(5):
             batch=[]
             for i in range(2):
                 q,v=self.sim.state(i)
                 batch.append(dict(q=q,v=v,goal=self.goal[i].tolist(),epoch=self.epoch[i],step=self.step[i],
-                                  active=end[i] is None,policy=policy[i]))
+                                  active=end[i] is None,policy=sent[i]))
             if all(end):
                 break
             reply=self.hub.step(batch)
@@ -77,6 +107,7 @@ class World:
                 landed=self.lifted[i]&(z<.01)&(f>5)
                 self.lifted[i]&=~landed
                 inf=info[i]
+                inf["support"]=min(inf["support"],int(sum(f>5)))
                 inf["steps"]+=1
                 inf["feet"]=(np.array(inf["feet"])+landed).tolist()
                 inf["defect"]=max(inf["defect"],ctrl[i]["defect"])
@@ -85,6 +116,8 @@ class World:
                 steady=dist<.15 and min(f)>5 and np.linalg.norm(r["v"][:2])<=.04 and abs(r["v"][5])<=.1
                 self.quiet[i]=self.quiet[i]+1 if steady else 0
                 if r["other"] or r["up"]<.75 or not .18<r["xyz"][2]<.50 or ctrl[i]["defect"]>10:
+                    inf["causes"]=[k for k,b in zip(("contact","tilt","height","defect"),
+                        (r["other"],r["up"]<.75,not .18<r["xyz"][2]<.50,ctrl[i]["defect"]>10)) if b]
                     end[i]="failure"
                 elif self.quiet[i]>=34:
                     end[i]="goal"
@@ -105,6 +138,7 @@ class World:
 
 
 if __name__=="__main__":
+    from hub import send, ensure_codegen
     folder=Path(sys.argv[1]).resolve()
     ensure_codegen(folder)
     world=World(folder,int(sys.argv[2]),int(sys.argv[3]))
@@ -115,6 +149,8 @@ if __name__=="__main__":
             if action is None:
                 break
             if isinstance(action,dict):
+                world.mode=action.get("mode",world.mode)
+                world.radius=action.get("radius",world.radius)
                 world.reset([0,1],action.get("goals"))
                 send(dict(obs=[world.obs(i) for i in range(2)]))
             else:

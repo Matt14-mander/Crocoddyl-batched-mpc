@@ -76,6 +76,8 @@ def run(args):
     assert robot.num_instances == 2
     cmd = ["wsl.exe","-d","Ubuntu-22.04","-e","bash",
            "baselines/augmpc_go2/local_a1.sh","hub","--n","2"]
+    if args.sac_steps:
+        cmd.append("--persistent")
     if args.reserve:
         cmd.append("--reserve")
     if args.gen:
@@ -134,9 +136,12 @@ def run(args):
                 return rows
 
         try:
+            if args.sac_steps:
+                from online36 import online
+                online(folder,Plant(),solve,args.sac_steps)
             offsets_epoch = [0,0]
             latest = [-1,-1]
-            for mode in args.mode:
+            for mode in ([] if args.sac_steps else args.mode):
                 offsets_epoch[:] = [x+1 for x in latest]
                 def exchange(batch):
                     packets = [dict(r,epoch=r["epoch"]+offsets_epoch[j]) for j,r in enumerate(batch)]
@@ -166,6 +171,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--mode",nargs="+",default=["sync"])
+    parser.add_argument("--sac-steps",type=int,default=0)
     parser.add_argument("--reserve",action="store_true")
     parser.add_argument("--gen",action="store_true")
     parser.add_argument("--ticks",type=int,default=420)

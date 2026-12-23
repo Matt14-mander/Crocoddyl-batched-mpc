@@ -85,7 +85,7 @@ class Controller:
                 desired = np.zeros(6) if self.stop else np.array([a[0],a[1],0.,0.,0.,a[2]])
             else:
                 desired = a[:6].copy()
-                if i%5 == 0:
+                if len(a)==10 and i%5 == 0:
                     req = [f for f,flag in zip(FEET,a[6:]) if flag <= 0.]
             desired *= [.24,.10,.025,.08,.08,.48]
             for pair in (desired[:2], desired[3:5]):
@@ -94,7 +94,7 @@ class Controller:
             limits = np.array([.012,.012,.005,.015,.015,.025])
             self.last_twist = twist = prev + np.clip(desired-prev,-limits,limits)
             cmd = twist[[0,1,5]]
-        if (policy is None or len(policy)==3) and i >= 5 and (i-5)%12 == 0 and not self.stop:
+        if (policy is None or len(policy) in (3,6)) and i >= 5 and (i-5)%12 == 0 and not self.stop:
             req = schedule(self.mode, 5 + ((i-5)//12)*(23 if self.mode == "walk" else 22))
         state = None if self.fb == "ol" else SimpleNamespace(qpos=q, qvel=v)
         r = self.robot

@@ -5,7 +5,6 @@ import json
 import time
 import numpy as np
 
-from hub import Hub, ensure_codegen
 from plant import Plant
 from nav_metrics import rotation
 from loop24 import run, stats
@@ -50,6 +49,7 @@ class Simulation:
 
 
 if __name__=="__main__":
+    from hub import Hub, ensure_codegen
     p=argparse.ArgumentParser()
     p.add_argument("folder",type=Path)
     p.add_argument("--persistent",action="store_true")

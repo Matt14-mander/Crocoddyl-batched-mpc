@@ -178,7 +178,7 @@ class Hub:
             m[i,:6] = [0 if r.get("active",True) else 2,r["epoch"],r["step"],*r["goal"],r.get("delay",0)]
             m[i,6:]=-1
             policy = r.get("policy", [])
-            if len(policy) not in (0,3,10) or not np.isfinite(policy).all():
+            if len(policy) not in (0,3,6,10) or not np.isfinite(policy).all():
                 raise ValueError("invalid policy action")
             m[i,16]=len(policy)
             m[i,17:17+len(policy)]=policy

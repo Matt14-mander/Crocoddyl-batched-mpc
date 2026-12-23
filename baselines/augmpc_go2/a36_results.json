@@ -1,0 +1,470 @@
+{
+  "C0": [
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.027418414130806923,
+      "causes": [],
+      "progress": 0.17699120128366763
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.027418414130806923,
+      "causes": [],
+      "progress": 0.17699120128366763
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.027418414130806923,
+      "causes": [],
+      "progress": 0.17699120128366763
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.027418414130806923,
+      "causes": [],
+      "progress": 0.17699120128366763
+    }
+  ],
+  "C1": [
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.3627460300922394,
+      "causes": [],
+      "progress": 0.08314452138125805
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 2.000579595565796,
+      "causes": [],
+      "progress": 0.18069581758789477
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.6914762258529663,
+      "causes": [],
+      "progress": 0.10460057297047443
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.3407253324985504,
+      "causes": [],
+      "progress": 0.11019327462319284
+    }
+  ],
+  "C2": [
+    {
+      "ticks": 66,
+      "support": 1,
+      "max_defect": 6.598903179168701,
+      "causes": [
+        "height"
+      ],
+      "progress": 0.19828417697354883
+    },
+    {
+      "ticks": 66,
+      "support": 1,
+      "max_defect": 6.66270637512207,
+      "causes": [
+        "height"
+      ],
+      "progress": 0.19827360137194439
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.6925830841064453,
+      "causes": [],
+      "progress": 0.15976219251315826
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.11170243471860886,
+      "causes": [],
+      "progress": 0.13861798103323797
+    }
+  ],
+  "C3": [
+    {
+      "ticks": 69,
+      "support": 0,
+      "max_defect": 20.44131088256836,
+      "causes": [
+        "defect"
+      ],
+      "progress": 0.0703387409152656
+    },
+    {
+      "ticks": 59,
+      "support": 0,
+      "max_defect": 11.983450889587402,
+      "causes": [
+        "defect"
+      ],
+      "progress": 0.08603755222018439
+    },
+    {
+      "ticks": 48,
+      "support": 0,
+      "max_defect": 4.457878112792969,
+      "causes": [
+        "contact"
+      ],
+      "progress": 0.028547281907438826
+    },
+    {
+      "ticks": 58,
+      "support": 0,
+      "max_defect": 10.408904075622559,
+      "causes": [
+        "defect"
+      ],
+      "progress": 0.15078872667851018
+    }
+  ],
+  "C4": [
+    {
+      "ticks": 11,
+      "support": 0,
+      "max_defect": 21.700435638427734,
+      "causes": [
+        "defect"
+      ],
+      "progress": -0.048158192018818546
+    },
+    {
+      "ticks": 14,
+      "support": 0,
+      "max_defect": 9.081169128417969,
+      "causes": [
+        "contact"
+      ],
+      "progress": 0.017552006684729227
+    },
+    {
+      "ticks": 18,
+      "support": 0,
+      "max_defect": 21.981216430664062,
+      "causes": [
+        "defect"
+      ],
+      "progress": 0.02840812545371274
+    },
+    {
+      "ticks": 26,
+      "support": 0,
+      "max_defect": 14.189264297485352,
+      "causes": [
+        "defect"
+      ],
+      "progress": 0.07306807576512897
+    }
+  ],
+  "C5": [
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.06190850958228111,
+      "causes": [],
+      "progress": 0.0583506625125958
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.04565100371837616,
+      "causes": [],
+      "progress": -0.06399653186534193
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.0367809496819973,
+      "causes": [],
+      "progress": -0.03057159377005858
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.05567830055952072,
+      "causes": [],
+      "progress": -0.015921818290921763
+    }
+  ],
+  "C6": [
+    {
+      "ticks": 11,
+      "support": 0,
+      "max_defect": 10.642716407775879,
+      "causes": [
+        "defect"
+      ],
+      "progress": -0.047411745165978125
+    },
+    {
+      "ticks": 14,
+      "support": 0,
+      "max_defect": 3.233856201171875,
+      "causes": [
+        "contact"
+      ],
+      "progress": -0.009141642464580269
+    },
+    {
+      "ticks": 21,
+      "support": 0,
+      "max_defect": 31.185340881347656,
+      "causes": [
+        "defect"
+      ],
+      "progress": -0.009314086165812974
+    },
+    {
+      "ticks": 25,
+      "support": 0,
+      "max_defect": 27.34894371032715,
+      "causes": [
+        "defect"
+      ],
+      "progress": 0.041073122350983704
+    }
+  ],
+  "C7": [
+    {
+      "ticks": 79,
+      "support": 0,
+      "max_defect": 10.848800659179688,
+      "causes": [
+        "defect"
+      ],
+      "progress": -0.014833246294453595
+    },
+    {
+      "ticks": 59,
+      "support": 0,
+      "max_defect": 11.983450889587402,
+      "causes": [
+        "defect"
+      ],
+      "progress": 0.08603755222018439
+    },
+    {
+      "ticks": 48,
+      "support": 0,
+      "max_defect": 4.457878112792969,
+      "causes": [
+        "contact"
+      ],
+      "progress": 0.028547281907438826
+    },
+    {
+      "ticks": 59,
+      "support": 0,
+      "max_defect": 23.535079956054688,
+      "causes": [
+        "defect"
+      ],
+      "progress": 0.15065027606825487
+    }
+  ],
+  "C8": [
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.019208187237381935,
+      "causes": [],
+      "progress": 0.15932785470539668
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.019208187237381935,
+      "causes": [],
+      "progress": 0.15932785470539668
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.019208187237381935,
+      "causes": [],
+      "progress": 0.15932785470539668
+    },
+    {
+      "ticks": 80,
+      "support": 2,
+      "max_defect": 0.019208187237381935,
+      "causes": [],
+      "progress": 0.15932785470539668
+    }
+  ],
+  "t3": {
+    "dim": 3,
+    "seed": 17,
+    "transitions": 2048,
+    "before": [
+      [
+        "limit",
+        0.45181521114490575
+      ],
+      [
+        "limit",
+        0.7360043354505311
+      ]
+    ],
+    "episodes": {
+      "limit": 40
+    },
+    "patterns": {},
+    "feet": [
+      410,
+      408,
+      408,
+      410
+    ],
+    "progress": 1.4092303541315425,
+    "reward": 1.858726102411279,
+    "delta": 9.352910041809082,
+    "actor": 1008,
+    "critic": 1008,
+    "after": [
+      [
+        "limit",
+        0.25895183194619703
+      ],
+      [
+        "limit",
+        0.5899927848954208
+      ]
+    ],
+    "causes": {},
+    "landings": 1636,
+    "ticks": 10240
+  },
+  "single": {
+    "mode": "single",
+    "transitions": 128,
+    "actor": 48,
+    "critic": 48,
+    "actor_delta": 0.9483016729354858,
+    "ticks": 637,
+    "landings": 40,
+    "progress": 0.06939388077414504,
+    "zero_support_windows": 0,
+    "failure": 3,
+    "eval": [
+      [
+        "limit",
+        0.4708249074454125
+      ],
+      [
+        "limit",
+        0.751763959140488
+      ]
+    ],
+    "causes": {
+      "contact": 3
+    }
+  },
+  "diag": {
+    "mode": "diag",
+    "transitions": 128,
+    "actor": 48,
+    "critic": 48,
+    "actor_delta": 0.5796390175819397,
+    "ticks": 636,
+    "landings": 79,
+    "progress": 0.07069888145196984,
+    "zero_support_windows": 0,
+    "failure": 2,
+    "limit": 1,
+    "eval": [
+      [
+        "failure",
+        0.3185662996751537
+      ],
+      [
+        "failure",
+        0.8075447560684995
+      ]
+    ],
+    "causes": {
+      "contact": 1,
+      "height": 1
+    }
+  },
+  "guard": {
+    "mode": "guard",
+    "transitions": 128,
+    "actor": 48,
+    "critic": 48,
+    "actor_delta": 1.2524961233139038,
+    "ticks": 614,
+    "landings": 47,
+    "progress": -0.22827209921528963,
+    "zero_support_windows": 11,
+    "failure": 12,
+    "eval": [
+      [
+        "failure",
+        0.35885316474904766
+      ],
+      [
+        "failure",
+        0.8084431162446098
+      ]
+    ],
+    "causes": {
+      "contact": 4,
+      "defect": 7,
+      "height": 4
+    }
+  },
+  "free": {
+    "mode": "free",
+    "transitions": 128,
+    "actor": 48,
+    "critic": 48,
+    "actor_delta": 1.1004607677459717,
+    "ticks": 577,
+    "landings": 67,
+    "progress": -0.4585685293045237,
+    "zero_support_windows": 39,
+    "failure": 30,
+    "eval": [
+      [
+        "failure",
+        0.4789252982603498
+      ],
+      [
+        "failure",
+        0.6738224085967384
+      ]
+    ],
+    "causes": {
+      "defect": 16,
+      "contact": 14,
+      "tilt": 1,
+      "height": 2
+    }
+  },
+  "bridge/sac": {
+    "mode": "fixed",
+    "transitions": 40,
+    "actor": 4,
+    "critic": 4,
+    "actor_delta": 0.2512059807777405,
+    "ticks": 200,
+    "landings": 28,
+    "progress": -0.041325472581776324,
+    "zero_support_windows": 0,
+    "causes": {}
+  }
+}
