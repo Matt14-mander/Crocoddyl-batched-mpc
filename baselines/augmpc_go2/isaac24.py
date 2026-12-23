@@ -78,6 +78,8 @@ def run(args):
            "baselines/augmpc_go2/local_a1.sh","hub","--n","2"]
     if args.sac_steps:
         cmd.append("--persistent")
+        if args.aug:
+            cmd.append("--aug")
     if args.reserve:
         cmd.append("--reserve")
     if args.gen:
@@ -138,7 +140,7 @@ def run(args):
         try:
             if args.sac_steps:
                 from online36 import online
-                online(folder,Plant(),solve,args.sac_steps)
+                online(folder,Plant(),solve,args.sac_steps,args.aug)
             offsets_epoch = [0,0]
             latest = [-1,-1]
             for mode in ([] if args.sac_steps else args.mode):
@@ -164,13 +166,19 @@ def run(args):
             if proc.wait()!=0:
                 raise RuntimeError("Hub shutdown")
     print("A24 DONE",flush=True)
+    # Standalone Isaac Lab installs a STOP callback that renders until play resumes.
+    # Unsubscribe it before stopping a headless context.
+    ctx.clear_all_callbacks()
+    ctx.clear_instance()
     ctx.stop()
+    print("CONTEXT RELEASED",flush=True)
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--mode",nargs="+",default=["sync"])
+    parser.add_argument("--aug",action="store_true")
     parser.add_argument("--sac-steps",type=int,default=0)
     parser.add_argument("--reserve",action="store_true")
     parser.add_argument("--gen",action="store_true")
@@ -179,9 +187,12 @@ if __name__=="__main__":
     app=AppLauncher(headless=True,device="cpu",kit_args="--/app/extensions/registryEnabled=false").app
     try:
         run(args)
+        import gc
+        gc.collect()
     except Exception:
         import traceback
         traceback.print_exc()
         raise
     finally:
         app.close(wait_for_replicator=False)
+        print("KIT CLOSED",flush=True)

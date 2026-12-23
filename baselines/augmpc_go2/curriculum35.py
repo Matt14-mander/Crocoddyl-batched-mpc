@@ -36,7 +36,7 @@ def transfer(agent,source):
             w[[0,1,5]]=v
 
 
-def stage(env,out,mode,steps,source=None,seed=17):
+def stage(env,out,mode,steps,source=None,seed=17,run_eval=True):
     out.mkdir(parents=True,exist_ok=True)
     env.obs=torch.tensor(env.exchange(dict(mode=mode))["obs"])
     s=configure(env,Path(".cache/a3_aug/aug_mpc"),seed)
@@ -69,7 +69,7 @@ def stage(env,out,mode,steps,source=None,seed=17):
     assert 0<delta<float("inf") and all(torch.isfinite(t).all() for t in state.values())
     stats=dict(mode=mode,transitions=2*steps,actor=int(s._n_policy_updates.item()),
                critic=int(s._n_qfun_updates.item()),actor_delta=delta,**counts)
-    if env.actions_dim()==10:
+    if run_eval and env.actions_dim()==10:
         stats["eval"]=evaluate(env,s._agent)
     torch.save(state,out/"agent.pt")
     (out/"stats.json").write_text(json.dumps(stats,indent=2,allow_nan=False))

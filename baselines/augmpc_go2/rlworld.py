@@ -16,6 +16,7 @@ class World:
             sim=Simulation(folder,2)
             hub=Hub(folder,2,True,persistent=True)
         self.sim,self.hub=sim,hub
+        self.gates=None
         self.mode="free"
         self.radius=(.35,1.)
         self.epoch=[-1,-1]
@@ -38,6 +39,9 @@ class World:
             self.last[i].fill(0.)
             self.loads[i].fill(0.)
             self.lifted[i]=False
+            if self.gates is not None:
+                from contact37 import Gate
+                self.gates[i]=Gate()
 
     def obs(self,i):
         q,v=map(np.asarray,self.sim.state(i))
@@ -50,6 +54,8 @@ class World:
                      self.loads[i]/100,np.sin(phase),np.cos(phase),self.last[i]].tolist()
 
     def convert(self,i,x):
+        if self.gates is not None:
+            return self.gates[i].apply(x,self.step[i],self.mode)
         if len(x)==3 or self.mode=="free":
             return x
         if self.mode=="fixed":
@@ -84,7 +90,7 @@ class World:
         info=[dict(goal=self.goal[i].tolist(),epoch=self.epoch[i],steps=0,feet=[0]*4,
                    sent=sent[i],support=4,start=float(np.linalg.norm(self.obs(i)[:2])),defect=0.) for i in range(2)]
         prior=[None,None]
-        for _ in range(5):
+        for _ in range(1 if self.gates is not None else 5):
             batch=[]
             for i in range(2):
                 q,v=self.sim.state(i)
@@ -107,6 +113,8 @@ class World:
                 landed=self.lifted[i]&(z<.01)&(f>5)
                 self.lifted[i]&=~landed
                 inf=info[i]
+                if self.gates is not None:
+                    self.gates[i].observe(inf,ctrl[i],f,z,landed)
                 inf["support"]=min(inf["support"],int(sum(f>5)))
                 inf["steps"]+=1
                 inf["feet"]=(np.array(inf["feet"])+landed).tolist()
@@ -140,8 +148,16 @@ class World:
 if __name__=="__main__":
     from hub import send, ensure_codegen
     folder=Path(sys.argv[1]).resolve()
+    aligned=sys.argv[2]=="aug"
+    if aligned:
+        import os
+        os.environ["GO2_A37_PROFILE"]="aug"
     ensure_codegen(folder)
-    world=World(folder,int(sys.argv[2]),int(sys.argv[3]))
+    world=World(folder,10 if aligned else int(sys.argv[2]),int(sys.argv[3]))
+    if aligned:
+        from contact37 import Gate
+        world.gates=[Gate(),Gate()]
+        world.mode="raw"
     try:
         send(dict(obs=[world.obs(i) for i in range(2)]))
         for line in sys.stdin:

@@ -1,0 +1,630 @@
+{
+  "contacts": {
+    "raw": {
+      "ticks": [
+        19,
+        19,
+        20,
+        21,
+        20,
+        20
+      ],
+      "survived": 0,
+      "mean_ticks": 19.833333333333332,
+      "mean_progress_m": 0.007659679532617962,
+      "accepted": 48,
+      "landings": 4,
+      "zero": 47,
+      "causes": {
+        "contact": 4,
+        "defect": 3
+      },
+      "decisions": {
+        "raw": 119
+      },
+      "mean_abs_fz_difference": 11.557311833614488
+    },
+    "interval": {
+      "ticks": [
+        19,
+        23,
+        35,
+        23,
+        34,
+        49
+      ],
+      "survived": 0,
+      "mean_ticks": 30.5,
+      "mean_progress_m": 0.048032071426738744,
+      "accepted": 26,
+      "landings": 7,
+      "zero": 13,
+      "causes": {
+        "defect": 6
+      },
+      "decisions": {
+        "clock": 170,
+        "release": 13
+      },
+      "mean_abs_fz_difference": 6.132498567236864
+    },
+    "touch": {
+      "ticks": [
+        19,
+        23,
+        82,
+        23,
+        46,
+        61
+      ],
+      "survived": 0,
+      "mean_ticks": 42.333333333333336,
+      "mean_progress_m": 0.11950026293109979,
+      "accepted": 29,
+      "landings": 13,
+      "zero": 23,
+      "causes": {
+        "defect": 6,
+        "contact": 1,
+        "height": 1
+      },
+      "decisions": {
+        "clock": 194,
+        "release": 13,
+        "landing": 47
+      },
+      "mean_abs_fz_difference": 8.2386068295621
+    },
+    "feedback": {
+      "ticks": [
+        19,
+        22,
+        47,
+        22,
+        46,
+        89
+      ],
+      "survived": 0,
+      "mean_ticks": 40.833333333333336,
+      "mean_progress_m": 0.060510367802554886,
+      "accepted": 28,
+      "landings": 11,
+      "zero": 39,
+      "causes": {
+        "defect": 6,
+        "contact": 3,
+        "height": 3
+      },
+      "decisions": {
+        "clock": 158,
+        "release": 11,
+        "solver": 35,
+        "landing": 41
+      },
+      "mean_abs_fz_difference": 12.404917117353728
+    },
+    "single": {
+      "ticks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "survived": 6,
+      "mean_ticks": 100,
+      "mean_progress_m": 0.08841125665124801,
+      "accepted": 30,
+      "landings": 24,
+      "zero": 0,
+      "causes": {},
+      "decisions": {
+        "clock": 429,
+        "release": 30,
+        "landing": 138,
+        "solver": 3
+      },
+      "mean_abs_fz_difference": 1.922823594161612
+    },
+    "diagonal": {
+      "ticks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "survived": 6,
+      "mean_ticks": 100,
+      "mean_progress_m": 0.11466221208222178,
+      "accepted": 60,
+      "landings": 48,
+      "zero": 0,
+      "causes": {},
+      "decisions": {
+        "clock": 426,
+        "release": 30,
+        "landing": 144
+      },
+      "mean_abs_fz_difference": 2.686737598002307
+    },
+    "pairs": {
+      "ticks": [
+        22,
+        22,
+        47,
+        22,
+        46,
+        100
+      ],
+      "survived": 1,
+      "mean_ticks": 43.166666666666664,
+      "mean_progress_m": 0.08763299269641411,
+      "accepted": 23,
+      "landings": 13,
+      "zero": 16,
+      "causes": {
+        "defect": 4,
+        "contact": 1
+      },
+      "decisions": {
+        "clock": 186,
+        "release": 12,
+        "solver": 20,
+        "landing": 41
+      },
+      "mean_abs_fz_difference": 5.970945110002703
+    },
+    "timed_project": {
+      "ticks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "survived": 6,
+      "mean_ticks": 100,
+      "mean_progress_m": 0.1333691301133534,
+      "accepted": 60,
+      "landings": 52,
+      "zero": 0,
+      "causes": {},
+      "decisions": {
+        "clock": 556,
+        "release": 44
+      },
+      "mean_abs_fz_difference": 2.737655652313619
+    },
+    "land_project": {
+      "ticks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "survived": 6,
+      "mean_ticks": 100,
+      "mean_progress_m": 0.11105671080359218,
+      "accepted": 46,
+      "landings": 38,
+      "zero": 0,
+      "causes": {},
+      "decisions": {
+        "clock": 424,
+        "release": 32,
+        "landing": 144
+      },
+      "mean_abs_fz_difference": 2.3627714672508566
+    },
+    "project": {
+      "ticks": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "survived": 6,
+      "mean_ticks": 100,
+      "mean_progress_m": 0.110451270909943,
+      "accepted": 46,
+      "landings": 38,
+      "zero": 0,
+      "causes": {},
+      "decisions": {
+        "clock": 421,
+        "release": 32,
+        "landing": 144,
+        "solver": 3
+      },
+      "mean_abs_fz_difference": 2.353359012823841
+    }
+  },
+  "isaac": {
+    "mode": "fixed",
+    "transitions": 48,
+    "actor": 8,
+    "critic": 8,
+    "actor_delta": 0.5624663233757019,
+    "ticks": 240,
+    "landings": 36,
+    "progress": -0.05132272161343887,
+    "zero_support_windows": 0
+  },
+  "phys10": {
+    "mode": "learn_project",
+    "transitions": 192,
+    "actor": 80,
+    "critic": 80,
+    "actor_delta": 1.728004813194275,
+    "ticks": 192,
+    "landings": 9,
+    "progress": 0.006221696584819081,
+    "zero_support_windows": 0
+  },
+  "planar": {
+    "dim": 3,
+    "seed": 17,
+    "transitions": 10000,
+    "before": [
+      [
+        "limit",
+        0.45181521114490575
+      ],
+      [
+        "limit",
+        0.7360043354505311
+      ]
+    ],
+    "episodes": {
+      "limit": 191,
+      "goal": 10
+    },
+    "patterns": {},
+    "feet": [
+      1984,
+      1975,
+      1975,
+      1984
+    ],
+    "progress": 49.720566786714,
+    "reward": 1381.9213710403587,
+    "delta": 21.810564041137695,
+    "actor": 4984,
+    "critic": 4984,
+    "after": [
+      [
+        "goal",
+        0.0809847000190718
+      ],
+      [
+        "limit",
+        0.2666408565040796
+      ]
+    ],
+    "landings": 7918,
+    "ticks": 49978
+  },
+  "curve": {
+    "1000": [
+      {
+        "goal": [
+          0.46631882267911157,
+          0.18931166495753943
+        ],
+        "end": "limit",
+        "error": 0.41815997124444215,
+        "feet": 40
+      },
+      {
+        "goal": [
+          0.4170561582903041,
+          -0.641129789953347
+        ],
+        "end": "limit",
+        "error": 0.7393489668970281,
+        "feet": 40
+      }
+    ],
+    "2000": [
+      {
+        "goal": [
+          0.46631882267911157,
+          0.18931166495753943
+        ],
+        "end": "limit",
+        "error": 0.2925748458265371,
+        "feet": 40
+      },
+      {
+        "goal": [
+          0.4170561582903041,
+          -0.641129789953347
+        ],
+        "end": "limit",
+        "error": 0.6575529421613862,
+        "feet": 40
+      }
+    ],
+    "3000": [
+      {
+        "goal": [
+          0.46631882267911157,
+          0.18931166495753943
+        ],
+        "end": "limit",
+        "error": 0.24606098656555198,
+        "feet": 40
+      },
+      {
+        "goal": [
+          0.4170561582903041,
+          -0.641129789953347
+        ],
+        "end": "limit",
+        "error": 0.5994634583610031,
+        "feet": 40
+      }
+    ],
+    "4000": [
+      {
+        "goal": [
+          0.46631882267911157,
+          0.18931166495753943
+        ],
+        "end": "limit",
+        "error": 0.22793640126024856,
+        "feet": 40
+      },
+      {
+        "goal": [
+          0.4170561582903041,
+          -0.641129789953347
+        ],
+        "end": "limit",
+        "error": 0.3458200726232908,
+        "feet": 40
+      }
+    ],
+    "5000": [
+      {
+        "goal": [
+          0.46631882267911157,
+          0.18931166495753943
+        ],
+        "end": "limit",
+        "error": 0.2838176492463861,
+        "feet": 40
+      },
+      {
+        "goal": [
+          0.4170561582903041,
+          -0.641129789953347
+        ],
+        "end": "limit",
+        "error": 0.43167049532527996,
+        "feet": 40
+      }
+    ],
+    "6000": [
+      {
+        "goal": [
+          0.46631882267911157,
+          0.18931166495753943
+        ],
+        "end": "limit",
+        "error": 0.2951720756127755,
+        "feet": 40
+      },
+      {
+        "goal": [
+          0.4170561582903041,
+          -0.641129789953347
+        ],
+        "end": "limit",
+        "error": 0.40464994435397356,
+        "feet": 40
+      }
+    ],
+    "7000": [
+      {
+        "goal": [
+          0.46631882267911157,
+          0.18931166495753943
+        ],
+        "end": "limit",
+        "error": 0.25658832031294126,
+        "feet": 40
+      },
+      {
+        "goal": [
+          0.4170561582903041,
+          -0.641129789953347
+        ],
+        "end": "limit",
+        "error": 0.312042499055256,
+        "feet": 40
+      }
+    ],
+    "8000": [
+      {
+        "goal": [
+          0.46631882267911157,
+          0.18931166495753943
+        ],
+        "end": "goal",
+        "error": 0.04307636901055977,
+        "feet": 18
+      },
+      {
+        "goal": [
+          0.4170561582903041,
+          -0.641129789953347
+        ],
+        "end": "limit",
+        "error": 0.5079249588520586,
+        "feet": 40
+      }
+    ],
+    "9000": [
+      {
+        "goal": [
+          0.46631882267911157,
+          0.18931166495753943
+        ],
+        "end": "limit",
+        "error": 0.10200292827500006,
+        "feet": 40
+      },
+      {
+        "goal": [
+          0.4170561582903041,
+          -0.641129789953347
+        ],
+        "end": "limit",
+        "error": 0.25666889773587326,
+        "feet": 40
+      }
+    ],
+    "10000": [
+      {
+        "goal": [
+          0.46631882267911157,
+          0.18931166495753943
+        ],
+        "end": "goal",
+        "error": 0.0809847000190718,
+        "feet": 34
+      },
+      {
+        "goal": [
+          0.4170561582903041,
+          -0.641129789953347
+        ],
+        "end": "limit",
+        "error": 0.2666408565040796,
+        "feet": 40
+      }
+    ]
+  },
+  "planar_gate": {
+    "held": [
+      {
+        "goal": [
+          0.6560130989120518,
+          -0.12113743297118842
+        ],
+        "end": "goal",
+        "error": 0.06392205379961852,
+        "feet": 32
+      },
+      {
+        "goal": [
+          0.6900648562875722,
+          0.42044323083381385
+        ],
+        "end": "limit",
+        "error": 0.1431724460284431,
+        "feet": 40
+      },
+      {
+        "goal": [
+          0.7182623312646771,
+          -0.11707042346517783
+        ],
+        "end": "goal",
+        "error": 0.07055334927259875,
+        "feet": 34
+      },
+      {
+        "goal": [
+          -0.6545793961938029,
+          0.05186464192214717
+        ],
+        "end": "limit",
+        "error": 0.21709603946017209,
+        "feet": 40
+      },
+      {
+        "goal": [
+          0.4297887730280434,
+          -0.32555214639445346
+        ],
+        "end": "limit",
+        "error": 0.09975569531370454,
+        "feet": 40
+      },
+      {
+        "goal": [
+          -0.5414702702042105,
+          0.7139625661394197
+        ],
+        "end": "limit",
+        "error": 0.21367720489400302,
+        "feet": 40
+      }
+    ],
+    "passed": false
+  },
+  "course": {
+    "planar_pass": false,
+    "promoted": null,
+    "stages": [
+      {
+        "mode": "learn_single",
+        "exam": {
+          "rows": [
+            {
+              "feet": 4,
+              "zero": 0,
+              "progress": 0.002087382785615488,
+              "end": null,
+              "ticks": 100
+            },
+            {
+              "feet": 4,
+              "zero": 0,
+              "progress": -0.0022113916058273952,
+              "end": null,
+              "ticks": 100
+            },
+            {
+              "feet": 4,
+              "zero": 0,
+              "progress": -0.0021989393721170147,
+              "end": null,
+              "ticks": 100
+            },
+            {
+              "feet": 4,
+              "zero": 0,
+              "progress": 0.011214028769237494,
+              "end": null,
+              "ticks": 100
+            }
+          ],
+          "passed": false
+        },
+        "stats": {
+          "mode": "learn_single",
+          "transitions": 512,
+          "actor": 240,
+          "critic": 240,
+          "actor_delta": 1.9012073278427124,
+          "ticks": 512,
+          "landings": 22,
+          "progress": 0.044573747786920526,
+          "zero_support_windows": 0,
+          "limit": 2
+        }
+      }
+    ]
+  }
+}

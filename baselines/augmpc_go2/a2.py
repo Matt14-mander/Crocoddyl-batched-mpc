@@ -85,14 +85,19 @@ class Controller:
                 desired = np.zeros(6) if self.stop else np.array([a[0],a[1],0.,0.,0.,a[2]])
             else:
                 desired = a[:6].copy()
-                if len(a)==10 and i%5 == 0:
+                if len(a)==10 and (self.robot.aligned or i%5 == 0):
                     req = [f for f,flag in zip(FEET,a[6:]) if flag <= 0.]
-            desired *= [.24,.10,.025,.08,.08,.48]
-            for pair in (desired[:2], desired[3:5]):
-                pair[:] = [c*pair[0]-s*pair[1],s*pair[0]+c*pair[1]]
-            prev = getattr(self, "last_twist", np.zeros(6))
-            limits = np.array([.012,.012,.005,.015,.015,.025])
-            self.last_twist = twist = prev + np.clip(desired-prev,-limits,limits)
+            if self.robot.aligned and len(a)==10:
+                from contact37 import world_twist
+                predicted = self.robot.ti.solution["q"][[0,1,2,6,3,4,5],1]
+                twist = world_twist(a,rotation(predicted),R)
+            else:
+                desired *= [.24,.10,.025,.08,.08,.48]
+                for pair in (desired[:2], desired[3:5]):
+                    pair[:] = [c*pair[0]-s*pair[1],s*pair[0]+c*pair[1]]
+                prev = getattr(self, "last_twist", np.zeros(6))
+                limits = np.array([.012,.012,.005,.015,.015,.025])
+                self.last_twist = twist = prev + np.clip(desired-prev,-limits,limits)
             cmd = twist[[0,1,5]]
         if (policy is None or len(policy) in (3,6)) and i >= 5 and (i-5)%12 == 0 and not self.stop:
             req = schedule(self.mode, 5 + ((i-5)//12)*(23 if self.mode == "walk" else 22))
@@ -104,7 +109,15 @@ class Controller:
         tau = r.ti.eval_efforts_on_node(1).flatten()
         p = sol["q"][:3,:2]
         pv = rotation(sol["q"][[0,1,2,6,3,4,5],1]) @ sol["v"][:3,1]
-        return dict(step=i, cmd=cmd.tolist(), stopping=self.stop, pred=p[:,1].tolist(),
+        telemetry = []
+        if r.aligned and twist is not None:
+            phases = np.zeros(31,dtype=int)
+            for bit,foot in enumerate(FEET):
+                ids = r.gm._contact_timelines[foot].getPhaseIdx(r.gm._flight_phases[foot])
+                phases[list(ids)] |= 1 << bit
+            fz = [sum(sol[w.getName()][2,1] for w in r.model.cmap[f]) for f in FEET]
+            telemetry = [*phases,*fz,*twist]
+        return dict(telemetry=telemetry, step=i, cmd=cmd.tolist(), stopping=self.stop, pred=p[:,1].tolist(),
                     dx=(p[:,1]-p[:,0]).tolist(), pv=pv.tolist(),
                     position=sol["q"][7:,2].tolist(), velocity=sol["v"][6:,2].tolist(),
                     torque=tau[-12:].tolist(), defect=float(np.linalg.norm(tau[:6])))

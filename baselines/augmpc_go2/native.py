@@ -1,6 +1,7 @@
 """Native Horizon bootstrap and one-iteration RTI, with deterministic no-policy requests."""
 from pathlib import Path
 import argparse
+import os
 import time
 import json
 import xml.etree.ElementTree as ET
@@ -37,8 +38,10 @@ class NativeGo2:
                                     codegen_workdir=str(folder / "codegen"))
         ti.setTaskFromYaml(str(folder / "native.yaml"))
         self.pm = pymanager.PhaseManager(31, debug=False)
-        self.gm = GaitManager(ti, self.pm, 4, flight_duration=swing, post_flight_stance=6,
-                              step_height=0.1, dh=0., phase_force_reg=0.02,
+        self.aligned = os.environ.get("GO2_A37_PROFILE") == "aug"
+        self.gm = GaitManager(ti, self.pm, 10 if self.aligned else 4, flight_duration=swing,
+                              post_flight_stance=3 if self.aligned else 6,
+                              step_height=.12 if self.aligned else .1, dh=0., phase_force_reg=0.02,
                               custom_opts={"is_open_loop": False})
         for var, initial in ((m.q, m.q0), (m.v, m.v0)):
             var.setBounds(initial, initial, nodes=0)
@@ -87,10 +90,15 @@ class NativeGo2:
         m.v.setBounds(v, v, nodes=0)
         self.pm.shift()
         for foot in FEET:
+            if self.aligned:
+                self.gm.set_f_reg(foot, scale=(4-len(requests)) or 4)
             if foot in requests:
                 self.gm.add_flight(foot, q)
             else:
                 self.gm.add_stand(foot)
+            if self.aligned:
+                self.gm.update_flight_info(foot)
+                self.gm.check_horizon_full(foot)
         self.gm.update()
         xy = [speed, 0.] if np.isscalar(speed) else speed
         ti.getTask("base_lin_velxy").setRef(np.asarray(xy).reshape(2, 1))

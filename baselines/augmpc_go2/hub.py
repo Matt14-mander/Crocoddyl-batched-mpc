@@ -24,7 +24,7 @@ JOINTS = [f[:2]+"_"+j+"_joint" for f in FEET for j in ("hip","thigh","calf")]
 
 def side(ns, n, server):
     x = SharedTWrapper(namespace=ns, basename="NavEpisode", is_server=server,
-                       n_rows=n, n_cols=27, safe=True)
+                       n_rows=n, n_cols=68, safe=True)
     x.run()
     return x
 
@@ -117,6 +117,8 @@ class Worker:
                 action.jnts_state.write_retry(out, i, 0)
                 meta.write_retry(np.array([[i,epoch,step,ms,result["defect"],result["stopping"],
                                             *result["cmd"],self.maps]],np.float32),i,6)
+                if result["telemetry"]:
+                    meta.write_retry(np.array([result["telemetry"]],np.float32),i,27)
                 trigger.ack()
         finally:
             for obj in [*resources,meta]:
@@ -199,6 +201,7 @@ class Hub:
                 raise RuntimeError("stale action")
             out.append(dict(id=i, epoch=r["epoch"],step=r["step"],ms=float(m[i,9]),
                             defect=float(m[i,10]),stopping=bool(m[i,11]),cmd=m[i,12:15].tolist(),
+                            telemetry=m[i,27:].tolist() if m[i,27]>=0 else [],
                             maps=int(m[i,15]),u=np.r_[j[:24],j[36:48]].tolist()))
         return dict(actions=out, batch_ms=(time.perf_counter()-t1)*1000,reset_ms=(t1-t)*1000,reset=reset)
 
@@ -237,7 +240,11 @@ if __name__=="__main__":
     p.add_argument("--persistent",action="store_true")
     p.add_argument("--reserve",action="store_true")
     p.add_argument("--gen",action="store_true")
+    p.add_argument("--aug",action="store_true")
     args=p.parse_args()
+    if args.aug:
+        import os
+        os.environ["GO2_A37_PROFILE"]="aug"
     folder=args.folder.resolve()
     if args.gen:
         ensure_codegen(folder)

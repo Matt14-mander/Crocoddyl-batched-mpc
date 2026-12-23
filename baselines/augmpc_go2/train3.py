@@ -94,6 +94,8 @@ def train(args,env):
                 progress+=r["start"]-r["distance"]
                 reward+=r["reward"]
                 print(json.dumps(dict(i=i,env=j,action=a,**r),allow_nan=False),file=f)
+            if (i+1)%500==0:
+                torch.save(agent.state_dict(),out/f"agent_{2*(i+1)}.pt")
             if i%32==0:
                 print(i,counts,feet,flush=True)
                 f.flush()

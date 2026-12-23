@@ -7,26 +7,32 @@ from curriculum35 import stage
 
 
 class LocalEnv(Env):
-    def __init__(self,folder,plant,solve):
-        self.dim=3
-        self.world=World(folder,3,17,sim=plant,hub=SimpleNamespace(step=solve))
+    def __init__(self,folder,plant,solve,aug=False):
+        self.dim=10 if aug else 3
+        self.world=World(folder,self.dim,17,sim=plant,hub=SimpleNamespace(step=solve))
+
+        if aug:
+            from contact37 import Gate
+            self.world.gates=[Gate(),Gate()]
 
     def exchange(self,data):
         if isinstance(data,dict):
+            self.world.mode=data.get("mode",self.world.mode)
             self.world.reset([0,1],data.get("goals"))
             return dict(obs=[self.world.obs(i) for i in range(2)])
         return self.world.advance(data)
 
 
-def online(folder,plant,solve,steps):
-    env=LocalEnv(folder,plant,solve)
-    stage(env,folder/"sac","fixed",steps)
+def online(folder,plant,solve,steps,aug=False):
+    env=LocalEnv(folder,plant,solve,aug)
+    stage(env,folder/"sac","learn_project" if aug else "fixed",steps,run_eval=False)
+    stand=[0.]*6+[1.]*4 if aug else [0.]*3
     # Synchronize pending automatic resets, then request an isolated reset.
-    env.exchange([[0.]*3]*2)
+    env.exchange([stand]*2)
     assert not any(env.world.epoch[i]!=env.world.sent[i] for i in range(2))
     epochs=env.world.sent.copy()
     env.world.reset([0])
-    env.exchange([[0.]*3]*2)
+    env.exchange([stand]*2)
     assert env.world.sent==[epochs[0]+1,epochs[1]]
     print("ONLINE_SAC_RESET",epochs,env.world.sent,flush=True)
 
