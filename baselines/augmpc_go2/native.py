@@ -1,0 +1,137 @@
+"""Native Horizon bootstrap and one-iteration RTI, with deterministic no-policy requests."""
+from pathlib import Path
+import argparse
+import time
+import json
+import xml.etree.ElementTree as ET
+
+import casadi as cs
+import numpy as np
+from casadi_kin_dyn import pycasadi_kin_dyn as ckd
+from horizon.problem import Problem
+from horizon.rhc.model_description import FullModelInverseDynamics
+from horizon.rhc.taskInterface import TaskInterface
+from horizon.utils import utils
+from phase_manager import pymanager
+from aug_mpc.controllers.rhc.horizon_based.gait_manager import GaitManager
+from model import FEET
+
+
+class NativeGo2:
+    def __init__(self, folder):
+        kd = self.kd = ckd.CasadiKinDyn((folder / "go2_mpc.urdf.xacro").read_text())
+        if (kd.nq(), kd.nv()) != (19, 18):
+            raise ValueError("Expected a free Go2 base")
+        home = {j.get("name"): float(j.get("value")) for j in
+                ET.parse(folder / "go2.srdf.xacro").findall("group_state/joint")}
+        base = np.array([0., 0., 0., 0., 0., 0., 1.])
+        q = np.r_[base, [home[j] for j in kd.joint_names()[2:]]]
+        self.fk = [kd.fk(foot) for foot in FEET]
+        base[2] = -float(self.fk[0](q=q)["ee_pos"][2])
+        problem = self.problem = Problem(30, receding=True, casadi_type=cs.SX)
+        problem.setDt(0.03)
+        m = self.model = FullModelInverseDynamics(problem, kd, home, base_init=base)
+        ti = self.ti = TaskInterface(problem, m, max_solver_iter=1,
+                                    codegen_workdir=str(folder / "codegen"))
+        ti.setTaskFromYaml(str(folder / "native.yaml"))
+        self.pm = pymanager.PhaseManager(31, debug=False)
+        self.gm = GaitManager(ti, self.pm, 4, flight_duration=20, post_flight_stance=6,
+                              step_height=0.1, dh=0., phase_force_reg=0.02,
+                              custom_opts={"is_open_loop": False})
+        for var, initial in ((m.q, m.q0), (m.v, m.v0)):
+            var.setBounds(initial, initial, nodes=0)
+            var.setInitialGuess(initial)
+        for forces in m.cmap.values():
+            for f in forces:
+                f.setInitialGuess(np.array([0., 0., kd.mass()*9.81/4]))
+        lim = kd.velocityLimits()[7:]
+        problem.createResidual("vel_lb_barrier", utils.barrier(lim - m.v[7:]))
+        problem.createResidual("vel_ub_barrier", utils.barrier1(-lim - m.v[7:]))
+        ti.finalize()
+        if ti.si.type != "ilqr":
+            raise ValueError(ti.si.type)
+        t = time.perf_counter()
+        ti.bootstrap()
+        self.bootstrap_ms = 1000 * (time.perf_counter() - t)
+        ti.init_inv_dyn_for_res()
+        ti.load_initial_guess()
+
+    def step(self, requests, speed, measured=None):
+        ti, m = self.ti, self.model
+        for key, var in (("x_opt", self.problem.getState()), ("u_opt", self.problem.getInput())):
+            old = ti.solution[key]
+            var.setInitialGuess(np.column_stack((old[:, 1:], old[:, -1])))
+        q, v = (ti.solution[key][:, 1] for key in ("q", "v"))
+        if measured is not None:
+            # AugMPC partial feedback. Root translation and joint velocities stay predicted.
+            q, v = q.copy(), v.copy()
+            q[3:7] = measured.qpos[[4, 5, 6, 3]]
+            q[7:] = measured.qpos[7:]
+            v[3:6] = measured.qvel[3:6]
+        m.q.setBounds(q, q, nodes=0)
+        m.v.setBounds(v, v, nodes=0)
+        self.pm.shift()
+        for foot in FEET:
+            if foot in requests:
+                self.gm.add_flight(foot, q)
+            else:
+                self.gm.add_stand(foot)
+        self.gm.update()
+        ti.getTask("base_lin_velxy").setRef(np.array([[speed], [0.]]))
+        ti.rti()
+        q1 = ti.solution["q"][:, 1]
+        if not np.isfinite(ti.solution["x_opt"]).all():
+            raise RuntimeError("Nonfinite state")
+        return [*q1, *[float(f(q=q1)["ee_pos"][2]) for f in self.fk]]
+
+
+def prepare(folder):
+    # Avoid external compilation of generated derivatives in this local smoke test.
+    text = (folder / "tasks.yaml").read_text().replace("ilqr.codegen_enabled: true",
+                                                       "ilqr.codegen_enabled: false")
+    (folder / "native.yaml").write_text(text)
+
+
+def schedule(mode, i):
+    if mode == "single" and i == 5:
+        return FEET[:1]
+    if mode == "walk" and i >= 5 and (i - 5) % 23 == 0:
+        return [(FEET[0], FEET[3], FEET[1], FEET[2])[((i - 5) // 23) % 4]]
+    if mode == "trot" and i >= 5 and (i - 5) % 22 == 0:
+        return (FEET[0], FEET[3]) if (i - 5) % 44 == 0 else (FEET[1], FEET[2])
+    return []
+
+
+def rollout(folder, mode, ticks, speed):
+    robot = NativeGo2(folder)
+    trace = []
+    for i in range(ticks):
+        requests = schedule(mode, i)
+        start = time.perf_counter()
+        state = robot.step(requests, speed if i >= 5 else 0.)
+        ms = 1000 * (time.perf_counter() - start)
+        sol = robot.ti.solution
+        tau = robot.ti.eval_efforts_on_node(1).flatten()
+        trace.append(dict(ms=ms, q=state[:19], clearance=state[19:],
+                          v=sol["v"][:, 1].tolist(), tau=tau[-12:].tolist(),
+                          f=[sol["f_" + f][:, 1].tolist() for f in FEET],
+                          requests=requests, defect=float(np.linalg.norm(tau[:6]))))
+        if state[2] < 0.15 or state[2] > 0.6:
+            break
+    data = dict(mode=mode, speed=speed, ticks=ticks, bootstrap_ms=robot.bootstrap_ms, trace=trace)
+    path = folder / f"{mode}_{speed}.json"
+    path.write_text(json.dumps(data, allow_nan=False))
+    print(mode, len(trace), state[:3], "height", np.max([r["clearance"] for r in trace], 0),
+          "defect", max(r["defect"] for r in trace), "timing",
+          np.percentile([r["ms"] for r in trace], [50, 95]), flush=True)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("folder", type=Path)
+    p.add_argument("--ticks", type=int, default=100)
+    p.add_argument("--speed", type=float, default=0.)
+    p.add_argument("--mode", choices=["stand", "single", "walk", "trot"], default="stand")
+    args = p.parse_args()
+    prepare(args.folder)
+    rollout(args.folder, args.mode, args.ticks, args.speed)

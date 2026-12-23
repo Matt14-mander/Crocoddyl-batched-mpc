@@ -1,6 +1,6 @@
 # Go2 平地随机目标导航基线
 
-当前完成 Go2 接口和离线检查。原版 Horizon 编译、MPCHive 闭环、训练收敛及导航成功率均待测。Go2 是论文外的移植平台。
+[Phase A1 本机记录](A1.md) 已完成 Horizon 单实例 RTI、无 RL 的 MuJoCo 闭环和 MPCHive 多实例测试。完整 IBRIDO、Isaac Sim 4.2、训练收敛及导航成功率仍待验证。Go2 是论文外的移植平台。
 
 ## 复现范围
 

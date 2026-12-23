@@ -35,7 +35,7 @@ def commands(src, out, ns, n, steps, seed, checkpoint=None):
                 "--robot_name", ns, "--physics_dt", 0.001, "--num_envs", n,
                 "--n_contacts", 4, "--seed", seed, "--use_custom_jnt_imp",
                 "--jnt_imp_config_path", out / "impedance.yaml"])
-    cluster = cmd("control_cluster", [*shared, "--ns", ns, "--size", n, "--cloop",
+    cluster = cmd("control_cluster", ["--urdf_path", out / "go2_mpc.urdf.xacro", *shared[2:], "--ns", ns, "--size", n, "--cloop",
                   "--cluster_client_fname", "go2_cluster", "--n_nodes", 31,
                   "--codegen_override_dir", "none"])
     train = cmd("train_env", ["--ns", ns, "--drop_dir", out, "--seed", seed,

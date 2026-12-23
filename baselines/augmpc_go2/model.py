@@ -59,4 +59,10 @@ def generate(out, template):
     for root, ext in ((robot, "urdf"), (semantic, "srdf")):
         ET.indent(root)
         ET.ElementTree(root).write(out / f"go2.{ext}.xacro", encoding="utf-8")
+    # KinDyn requires an explicit free joint. Isaac imports a free root implicitly.
+    ET.SubElement(robot, "link", name="world")
+    floating = ET.SubElement(robot, "joint", name="floating_base", type="floating")
+    ET.SubElement(floating, "parent", link="world")
+    ET.SubElement(floating, "child", link="base")
+    ET.ElementTree(robot).write(out / "go2_mpc.urdf.xacro", encoding="utf-8")
     return sum(float(m.get("value")) for m in robot.findall("link/inertial/mass"))
