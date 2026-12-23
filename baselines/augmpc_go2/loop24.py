@@ -15,7 +15,7 @@ def stats(ms, n):
 
 
 def run(plant, solve, dest, mode="sync", goals=((6,5),(5,6)), ticks=420, drop_at=75):
-    if mode not in ("sync","base","lag1","async","state1","state2","inject","deadline","cutoff"):
+    if mode not in ("sync","base","lag1","async","state1","state2","inject","deadline","cutoff","predict","async2","async_predict","mismatch","recover"):
         raise ValueError(mode)
     n = len(goals)
     epochs, steps = [0]*n,[0]*n
@@ -32,22 +32,29 @@ def run(plant, solve, dest, mode="sync", goals=((6,5),(5,6)), ticks=420, drop_at
             if reset:
                 plant.reset(reset)
             batch=[]
+            prediction=[]
+            tick_start=perf_counter()
             for i in range(n):
                 q,v=plant.state(i)
                 history[i].append((q,v))
-                if mode in ("state1","state2"):
-                    q,v=history[i][max(0,len(history[i])-1-int(mode[-1]))]
+                truth=np.asarray(q[:3])
+                age=min(steps[i],1 if mode=="state1" else 2)
+                if mode in ("state1","state2","async2","predict","async_predict","mismatch","recover") and active[i]:
+                    q,v=history[i][-1-age]
+                    if age and mode in ("predict","async_predict","mismatch","recover"):
+                        q,v=plant.predict(i,q,v,trace[i][-age:],mode=="mismatch")
+                prediction.append(float(np.linalg.norm(truth-q[:3])))
                 g=goals[i][min(epochs[i],len(goals[i])-1)]
                 batch.append(dict(epoch=min(epochs[i],len(goals[i])-1), step=steps[i],active=active[i],
                                   goal=targets()[g].tolist(),q=q,v=v,
-                                  delay=45 if i==0 and frame==drop_at and mode in ("inject","cutoff") else 0))
+                                  delay=45 if i==0 and frame==drop_at and mode in ("inject","cutoff","recover") else 0))
             def timed(request):
                 result=solve(request)
                 return result,perf_counter()
             t=perf_counter()
-            overlap=mode=="async" and not reset and all(u is not None for u in previous)
+            overlap=mode in ("async","async2","async_predict") and not reset and all(u is not None for u in previous)
             timed_out=False
-            if mode=="cutoff" and not reset and all(u is not None for u in previous):
+            if mode in ("cutoff","recover") and not reset and all(u is not None for u in previous):
                 future=pool.submit(timed,batch)
                 try:
                     reply,done=future.result(timeout=max(0.,.030-(perf_counter()-t)))
@@ -81,14 +88,14 @@ def run(plant, solve, dest, mode="sync", goals=((6,5),(5,6)), ticks=420, drop_at
                     used.append(a)
                 if used[-1]["epoch"] != epochs[i] or steps[i]-used[-1]["step"]>1:
                     raise RuntimeError("expired command")
-                if not overlap and hold and mode in ("inject","deadline","cutoff") and used[-1] is not a:
+                if not overlap and hold and mode in ("inject","deadline","cutoff","recover") and used[-1] is not a:
                     previous[i]=None
                 else:
                     previous[i]=a
             if not overlap and not timed_out:
                 measured=plant.advance(used)
             batches.append(dict(frame=frame, reset=reset, latency=latency,
-                         wall_ms=1000*(perf_counter()-t), batch_ms=reply["batch_ms"],
+                         prediction=prediction, preprocess_ms=1000*(t-tick_start), wall_ms=1000*(perf_counter()-t), batch_ms=reply["batch_ms"],
                          reset_ms=reply["reset_ms"], overlap=overlap, timed_out=timed_out))
             reset=[]
             for i,row in enumerate(measured):

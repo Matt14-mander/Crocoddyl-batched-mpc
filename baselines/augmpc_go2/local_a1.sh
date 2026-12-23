@@ -31,7 +31,7 @@ python3 -c 'from model import generate, Path; import sys; generate(Path("run"), 
 if [[ ${GO2_INDEX_COMPAT:-0} == 1 ]]; then
     python3 "$D/index_compat.py" "$A/horizon/horizon"
 fi
-if [[ ${1:-suite} == hub || ${1:-suite} == mj24 || ${1:-suite} == replay24 ]]; then
+if [[ ${1:-suite} == rlworld || ${1:-suite} == hub || ${1:-suite} == mj24 || ${1:-suite} == replay24 ]]; then
     # CPU NumPy server. Only edit this per-run extraction, not the installed sources.
     server="$A/MPCHive/mpc_hive/cluster_server/control_cluster_server.py"
     sed -i '1i from __future__ import annotations' "$server"
@@ -50,7 +50,7 @@ case "${1:-suite}" in
         done
         python3 -u "$D/closed.py" "$A/run" --ticks 340 --speed 0.3 --modes walk
         ;;
-    hub|replay24|mj24|a2|stress|study|worker|bench|closed|native)
+    rlworld|hub|replay24|mj24|a2|stress|study|worker|bench|closed|native)
         name=$1
         shift
         python3 -u "$D/$name.py" "$A/run" "$@"

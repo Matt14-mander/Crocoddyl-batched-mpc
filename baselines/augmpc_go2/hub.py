@@ -24,7 +24,7 @@ JOINTS = [f[:2]+"_"+j+"_joint" for f in FEET for j in ("hip","thigh","calf")]
 
 def side(ns, n, server):
     x = SharedTWrapper(namespace=ns, basename="NavEpisode", is_server=server,
-                       n_rows=n, n_cols=16, safe=True)
+                       n_rows=n, n_cols=27, safe=True)
     x.run()
     return x
 
@@ -50,7 +50,9 @@ class Worker:
             self.spare = Controller(self.folder, "trot_av_g6", codegen=client.gen)
 
     def reset(self):
-        if self.spare is None:
+        if self.c.persistent and hasattr(self, "controller"):
+            self.controller.reset()
+        elif self.spare is None:
             self.controller = Controller(self.folder, "trot_av_g6", codegen=self.c.gen)
         else:
             self.controller, self.spare = self.spare, None
@@ -104,7 +106,9 @@ class Worker:
                 v = np.r_[root[7:13],j[12:24]].astype(float)
                 self.controller.goal = np.array([gx,gy], dtype=float)
                 t = time.perf_counter()
-                result = self.controller.solve(int(step), q, v)
+                size = int(meta.get_numpy_mirror()[i,16])
+                policy = meta.get_numpy_mirror()[i,17:17+size].astype(float) if size else None
+                result = self.controller.solve(int(step), q, v, policy)
                 ms = (time.perf_counter()-t)*1000
                 if delay:
                     time.sleep(delay/1000)
@@ -125,7 +129,7 @@ class Clients(ControlClusterClient):
 
 
 class Hub:
-    def __init__(self, folder, n, gen, reserve=False):
+    def __init__(self, folder, n, gen, reserve=False, persistent=False):
         ns = "go2_a24_"+uuid.uuid4().hex[:12]
         self.ns = ns
         self.n = n
@@ -134,6 +138,7 @@ class Hub:
         self.s.run()
         self.meta = side(ns,n,True)
         c = self.c = Clients(namespace=ns, cluster_size=n)
+        c.persistent = persistent
         c.folder, c.gen, c.reserve = folder, gen, reserve
         c.ready = [mp.get_context("fork").Event() for _ in range(n)]
         c.shared_rhc_files = StringTensorServer(length=n, basename="SharedRhcFilesDropDir",name_space=ns)
@@ -172,6 +177,11 @@ class Hub:
             state.jnts_state.get_numpy_mirror()[i,:24]=q[7:]+v[6:]
             m[i,:6] = [0 if r.get("active",True) else 2,r["epoch"],r["step"],*r["goal"],r.get("delay",0)]
             m[i,6:]=-1
+            policy = r.get("policy", [])
+            if len(policy) not in (0,3,10) or not np.isfinite(policy).all():
+                raise ValueError("invalid policy action")
+            m[i,16]=len(policy)
+            m[i,17:17+len(policy)]=policy
         self.meta.synch_all(read=False,retry=True)
         s.write_robot_state()
         s.pre_trigger()
@@ -208,6 +218,14 @@ class Hub:
                 f.unlink(missing_ok=True)
 
 
+def ensure_codegen(folder):
+    if not list((folder/"codegen").glob("*.so")):
+        # Only populate the cache before forking, never compile into a shared directory concurrently.
+        import subprocess
+        subprocess.run([sys.executable,"-c",
+            "from a2 import *; Controller(Path(sys.argv[1]),'trot_av_g6',codegen=True)",str(folder)],check=True)
+
+
 def send(msg):
     print("GO2>"+json.dumps(msg,allow_nan=False),flush=True)
 
@@ -216,16 +234,14 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("folder",type=Path)
     p.add_argument("--n",type=int,default=2)
+    p.add_argument("--persistent",action="store_true")
     p.add_argument("--reserve",action="store_true")
     p.add_argument("--gen",action="store_true")
     args=p.parse_args()
     folder=args.folder.resolve()
-    if args.gen and not list((folder/"codegen").glob("*.so")):
-        # Only populate the cache before forking, never compile into a shared directory concurrently.
-        import subprocess
-        subprocess.run([sys.executable,"-c",
-            "from a2 import *; Controller(Path(sys.argv[1]),'trot_av_g6',codegen=True)",str(folder)],check=True)
-    hub=Hub(folder,args.n,args.gen,args.reserve)
+    if args.gen:
+        ensure_codegen(folder)
+    hub=Hub(folder,args.n,args.gen,args.reserve,args.persistent)
     try:
         send(dict(joints=JOINTS,n=args.n))
         for line in sys.stdin:

@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
-from native import NativeGo2, prepare, schedule
+from native import NativeGo2, prepare, schedule, FEET
 from metrics import report
 from nav_metrics import targets, settled, rotation
 
@@ -28,6 +28,19 @@ class Controller:
         self.prev = np.zeros(3)
         prepare(folder, 14, codegen=codegen)
         self.robot = NativeGo2(folder, swing=10)
+
+    def reset(self):
+        """Reset phases, SolverRTI and its bootstrap backup without rebuilding the OCP."""
+        self.stop = False
+        self.prev.fill(0.)
+        self.last_twist = np.zeros(6)
+        r = self.robot
+        r.gm.reset()
+        for task, size in (("base_lin_velz", 1), ("base_lin_velxy", 2), ("base_omega", 3)):
+            r.ti.getTask(task).setRef(np.zeros((size, 1)))
+        for var, val in ((r.model.q, r.model.q0), (r.model.v, r.model.v0)):
+            var.setBounds(val, val, nodes=0)
+        r.ti.load_initial_guess()
 
     def command(self, i, q):
         if self.task == "ref":
@@ -56,14 +69,36 @@ class Controller:
         self.prev += np.clip(desired - self.prev, [-.012,-.012,-.025], [.012,.012,.025])
         return self.prev
 
-    def solve(self, i, q, v):
-        cmd = self.command(i, q)
+    def solve(self, i, q, v, policy=None):
+        twist = None
         req = []
-        if i >= 5 and (i-5)%12 == 0 and not self.stop:
+        if policy is None:
+            cmd = self.command(i, q)
+        else:
+            # Policy twist is heading-aligned, the task reference is world-aligned.
+            R = rotation(q)
+            yaw = np.arctan2(R[1,0], R[0,0])
+            c,s = np.cos(yaw), np.sin(yaw)
+            a = np.clip(policy, -1., 1.)
+            if len(a)==3:
+                self.stop = np.linalg.norm(self.goal-q[:2]) < (.15 if self.stop else .09)
+                desired = np.zeros(6) if self.stop else np.array([a[0],a[1],0.,0.,0.,a[2]])
+            else:
+                desired = a[:6].copy()
+                if i%5 == 0:
+                    req = [f for f,flag in zip(FEET,a[6:]) if flag <= 0.]
+            desired *= [.24,.10,.025,.08,.08,.48]
+            for pair in (desired[:2], desired[3:5]):
+                pair[:] = [c*pair[0]-s*pair[1],s*pair[0]+c*pair[1]]
+            prev = getattr(self, "last_twist", np.zeros(6))
+            limits = np.array([.012,.012,.005,.015,.015,.025])
+            self.last_twist = twist = prev + np.clip(desired-prev,-limits,limits)
+            cmd = twist[[0,1,5]]
+        if (policy is None or len(policy)==3) and i >= 5 and (i-5)%12 == 0 and not self.stop:
             req = schedule(self.mode, 5 + ((i-5)//12)*(23 if self.mode == "walk" else 22))
         state = None if self.fb == "ol" else SimpleNamespace(qpos=q, qvel=v)
         r = self.robot
-        r.step(req, cmd[:2], state, blend=self.alpha, body_velocity=rotation(q).T @ v[:3],
+        r.step(req, cmd[:2], state, twist=twist, blend=self.alpha, body_velocity=rotation(q).T @ v[:3],
                anchor=self.fb in ("av", "direct", "cal"), omega=cmd[2] if self.goal is not None or self.task.startswith("r") else None)
         sol = r.ti.solution
         tau = r.ti.eval_efforts_on_node(1).flatten()

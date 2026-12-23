@@ -58,7 +58,7 @@ class NativeGo2:
         ti.init_inv_dyn_for_res()
         ti.load_initial_guess()
 
-    def step(self, requests, speed, measured=None, *, body_velocity=None, blend=0., omega=None, anchor=False):
+    def step(self, requests, speed, measured=None, *, body_velocity=None, blend=0., omega=None, anchor=False, twist=None):
         ti, m = self.ti, self.model
         # Rebase the translated warm start only for flat terrain with no absolute footholds.
         if anchor and measured is None:
@@ -96,6 +96,9 @@ class NativeGo2:
         ti.getTask("base_lin_velxy").setRef(np.asarray(xy).reshape(2, 1))
         if omega is not None:
             ti.getTask("base_omega").setRef(np.array([[0.], [0.], [omega]]))
+        if twist is not None:
+            ti.getTask("base_lin_velz").setRef(twist[2:3,None])
+            ti.getTask("base_omega").setRef(twist[3:6,None])
         if self.stride is not None:
             for foot in FEET:
                 # Apply a common velocity only on the phase manager's active flight nodes.
