@@ -1,0 +1,9 @@
+{
+  "AugMPC": "dbd32f6a00daa8fb9fcc8f12fbbf062be98346c8",
+  "AugMPCEnvs": "9785e0bd27939ebfdbfec112a29fee189371fb97",
+  "MPCHive": "45b4fc692850cef607020dda2e32fd708e7fff62",
+  "EigenIPC": "7c1c3ecd08716e61ed164a6e0bb788aa716705ca",
+  "horizon": "115c1a13bfef9fc1d7c8bec78093e59af0b5dcd8",
+  "phase_manager": "9925d18c0d7a55d013cbaa4998c61d85a3a8944f",
+  "KyonRLStepping": "0b45a62db9c754bc018223320789441e766c6f88"
+}
